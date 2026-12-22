@@ -1,8 +1,8 @@
 /* AquaLife v201 trial — network-first helper.
    Job: a fresh copy wins every time the network answers, so this app can
    never serve a stale build from its own shelf. The cache is only an
-   offline fallback. Scope: this folder (/aqualife/v201/) only. */
-const CACHE = "aqualife-v201-h214";
+   offline fallback. Scope: this folder (/aqualife/v201/) only.*/
+const CACHE = "aqualife-v201-h215";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
