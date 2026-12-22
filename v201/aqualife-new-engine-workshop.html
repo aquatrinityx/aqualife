@@ -1657,7 +1657,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h217";
+var BUILD_STAMP = "v201-h218";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -27636,6 +27636,7 @@ var Walk216 = {
       if (!w && Walk216.warmed && entry){
         w = Walk216.st[id] = Walk216.newWalker("presence", raw.room, entry);   // fresh arrival: pinned at the entry — this recompute's Crowd.sync places them at the door
         w.arriving = true; w.pinRoom = entry; w.settleRoom = entry;
+        if (typeof Drive218 !== "undefined") Drive218.begin(id, w);   // h218: a car on their record drives in first — Drive218 holds the walker at the Front Door line until they step out
       }
       if (w && w.kind === "presence"){
         w.wasPresent = true;
@@ -27676,6 +27677,7 @@ var Walk216 = {
       if (!w && Walk216.warmed && entry && rooms.indexOf(rawOut[id]) >= 0){
         w = Walk216.st[id] = Walk216.newWalker("residence", rawOut[id], entry);   // fresh arrival: pinned at the entry — Residence.syncCrowd places them at the door
         w.arriving = true; w.pinRoom = entry; w.settleRoom = entry;
+        if (typeof Drive218 !== "undefined") Drive218.begin(id, w);   // h218: a car on their record drives in first — Drive218 holds the walker at the Front Door line until they step out
       }
       if (w && w.kind === "residence"){ w.wasPresent = true; if (w.exiting) w.exiting = false; }
     });
@@ -27780,6 +27782,7 @@ var Walk216 = {
     var room = (typeof Crowd !== "undefined") ? Crowd.roomOf(id) : null;
     if (w.exiting){
       var kind = w.kind;
+      if (typeof Drive218 !== "undefined") Drive218.onExitDoor(id);   // h218: reached the door with their car at the curb — the drive-off starts in this same beat (the owner's sync below takes the figure, as h216 always did)
       delete Walk216.st[id];
       try {   // at the door: release the pin and let the owner's own sync take them — they leave THROUGH the door, never mid-room
         if (kind === "presence") presenceRecompute();
@@ -27949,6 +27952,236 @@ var Walk216 = {
     return clamp(ownerFig.pos.x + st.rx, 30, 870);
   }
 };
+/* =====================================================================
+   h218 — 🚗 DRIVE-IN ARRIVALS: PEOPLE WHO DRIVE SHOW THE DRIVE (the
+   owner's order, Dec 22 2026: "If someone drives somewhere on the map,
+   show the animation of someone driving in their car and then coming
+   out to the location."). ONE extension at the Walk216 layer —
+   PRESENTATION ONLY, exactly like h216:
+   · THE SEAM: Drive218 plugs into Walk216, never beside it. Walk216's
+     two pin post-passes (presencePin / residencePin) call
+     Drive218.begin at the fresh-arrival seam, and Walk216.finishWalk
+     calls Drive218.onExitDoor at the exit door. Every arrival door
+     that already flows through h216 (knock let-ins, the sitter,
+     partner / friend visits, household schedule flips, the Residence
+     cast) inherits the drive-in with no door of its own changed.
+   · WHO DRIVES: a person whose OWN record carries a car — the ONE
+     vehicle record, p.vehicle = {model, color} (the record Travel
+     reads for the player and the h199 Profile card reads for anyone:
+     "🚗 Car"). CENSUS, stated honestly: no shipped writer ever deals
+     a vehicle to a non-player person — every vehicle write in the
+     engine lands on S.player.vehicle (the buy door, the casino prize,
+     the theft doors), and the Residence cast's records carry no
+     vehicle field at all — so in shipped play the arriving cast's
+     car coverage on record is effectively zero today, and everyone
+     arrives on foot exactly as h216 until a person's record genuinely
+     carries a car. NO invented cars, NO taxis, NO change to who owns
+     what: Drive218 only ever READS p.vehicle.
+   · THE CAR IS THEIR CAR: painted by the shipped car painter
+     (drawCarBody) with the shipped specs (TRAFFIC_MODELS) in the
+     record's own color. The six-car catalogue (CARS201: Old Beater
+     $280 · Reliable Sedan $850 · Sporty Coupe $2,100 · Luxury SUV
+     $4,800 · Aqua GT Limited $26,000 · Sovereign One-of-One $60,000)
+     carries two models the traffic specs never drew — those two take
+     the nearest shipped spec's GEOMETRY only (Aqua GT Limited →
+     Sporty Coupe, Sovereign One-of-One → Luxury SUV); the model name
+     on the tag and the color stay the record's own.
+   · THE STREET EDGE: the drive plays only where the scene HAS one —
+     the Front Porch, whose backdrop carries the road band (sidewalk /
+     curb / asphalt, y 396–460) and whose wheel line and curb slots
+     are the traffic system's own (TRAFFIC_PARK_Y 436, slots
+     TRAFFIC_PARK_X 168 / 706, a third pull-up at 450 when both are
+     taken). Porch places: the family house and the boarding dorm
+     (HOUSE_ROOMS). Places with NO street edge — apartments (APT_ROOMS
+     has no porch), Hope House (Common Room entry), every non-home
+     place — get NO car leg at all: the h216 walk-in stands there
+     exactly as shipped. The visitor's slot is chosen clear of any
+     Traffic parked car standing in it at decision time.
+   · THE SHAPE OF IT: (a) DRIVE-IN — at the arrival seam the walker
+     is held on the "Front Door" line (the shipped knock / visit-
+     pending pattern: a Front Door line is never placed in a room, so
+     no figure stands anywhere yet) while their car glides in from
+     the street edge it faces, eases to a stop at the curb, and sits
+     a beat with the door opening; the hold then releases, the owner's
+     own sync places them on the porch, and Walk216's arrival chain
+     walks them through the rooms exactly as h216. (b) PARKED — the
+     car stays at that slot for the whole visit. (c) DRIVE-OFF — when
+     Walk216's exit walk delivers them to the front door, the figure
+     is taken by the owner's sync in that same beat (h216's law) and
+     the car glides off the street edge and is gone. A person who
+     arrived on foot has no Drive218 state and leaves on foot.
+   · STATE: runtime only (Drive218.st), derived from Presence /
+     Residence truth + the person's car record — NO new saved fields,
+     NO new writers, NO new intervals (motion rides the same armored
+     Scene.loop rAF, one tick behind Walk216.tick; painting rides the
+     porch pass beside drawTraffic). THE DERIVATION on (re)entry: a
+     save/load or scene change mid-visit starts the visitor inside,
+     and the sweep below deals them phase "parked" at a free curb
+     slot if — and only if — their record carries a car; a parked car
+     whose owner is no longer present here and has no walker drives
+     off on the same sweep (the backstop for exits no walk completed).
+     A place change drops all Drive218 state, exactly as Walk216
+     drops its walkers. THE PLAYER is never read, never moved:
+     carOf("player") is null by construction and the player's own
+     travel stays instant, untouched. Under reducedMotion201() the
+     pins never call begin and tick never runs — the world stands
+     exactly as h216 stood.
+   Scene.lastDrive218 is the frame's diagnostics mirror (per drive:
+     model, phase, interpolated x, slot).
+   ===================================================================== */
+var Drive218 = {
+  st: {},          // personId -> drive state (runtime only, never saved)
+  placeKey: "",
+  lastSweep: 0,
+  SPEC218: { "Aqua GT Limited": "Sporty Coupe", "Sovereign One-of-One": "Luxury SUV" },   // catalogue models the traffic specs never drew: nearest shipped geometry (name + color stay the record's)
+  carOf: function(id){
+    if (id === "player") return null;   // the player's own travel stays instant and untouched — this system never reads the player's record
+    var p = null; try { p = personById(id); } catch(e){}
+    if (!p || !p.vehicle || !p.vehicle.model) return null;
+    return { model: String(p.vehicle.model), color: (typeof p.vehicle.color === "string" && p.vehicle.color) ? p.vehicle.color : "#4f7ec9", name: p.name || "" };
+  },
+  streetHere: function(rooms){
+    return !!rooms && rooms.indexOf("Front Porch") >= 0 && Walk216.entryRoom(rooms) === "Front Porch";   // the porch is the one room whose backdrop carries the road — everywhere else there is no street edge to drive in on
+  },
+  freeSlot: function(selfId){
+    var used = {};
+    if (typeof Traffic !== "undefined" && Traffic.cars) Traffic.cars.forEach(function(c){ if (c.kind === "parked") used[TRAFFIC_PARK_X[c.lane]] = true; });
+    Object.keys(Drive218.st).forEach(function(id){ if (id !== selfId && Drive218.st[id]) used[Drive218.st[id].slot] = true; });
+    var prefs = [168, 706, 450];   // the traffic system's own curb slots first (168 sits nearest the door spot the exit walk ends on), then the pull-up in front of the steps
+    for (var i = 0; i < prefs.length; i++) if (!used[prefs[i]]) return prefs[i];
+    return 450;
+  },
+  begin: function(id, w){   // the Walk216 fresh-arrival seam (called by both pin post-passes, nowhere else)
+    if (!w || Drive218.st[id]) return;
+    if (!S || !S.player || S.player.place !== "home") return;
+    var rooms = Walk216.roomsHere();
+    if (!Drive218.streetHere(rooms)) return;   // no street edge at this place: the h216 walk-in stands alone
+    var car = Drive218.carOf(id);
+    if (!car) return;   // no car on record: they arrive on foot, exactly as h216 — no state, no car, ever
+    var slot = Drive218.freeSlot(id);
+    var dir = slot > 500 ? -1 : 1;
+    var fromX = dir > 0 ? -170 : 1070;
+    Drive218.st[id] = { model: car.model, color: car.color, name: car.name, phase: "in", x: fromX, fromX: fromX, toX: slot, slot: slot, dir: dir, t0: performance.now(), dur: Math.round(clamp(Math.abs(slot - fromX) / 0.30, 900, 2400)), outAt: 0 };
+    w.driveHold = true;
+    w.pinRoom = "Front Door";   // held at the door line while the car comes in — a Front Door line is never placed in a room (the knock / visit-pending pattern), so nobody stands on the porch waiting for their own car
+  },
+  stepOut: function(id){
+    var d = Drive218.st[id];
+    if (!d) return;
+    var w = Walk216.st[id];
+    if (!w || !w.driveHold){ Drive218.beginOut(id); return; }   // their arrival was overtaken while the car pulled in — nobody gets out; the car drives on
+    d.phase = "parked";
+    w.driveHold = false;
+    if (w.pinRoom === "Front Door") w.pinRoom = Walk216.entryRoom(Walk216.roomsHere()) || "Front Porch";
+    try { if (w.kind === "presence") presenceRecompute(); else if (typeof Residence !== "undefined" && Residence.syncCrowd) Residence.syncCrowd(); } catch(e){}   // the owner's own sync places them on the porch — Walk216's arrival chain takes it from here, exactly as h216
+  },
+  beginOut: function(id){
+    var d = Drive218.st[id];
+    if (!d || d.phase === "out") return;
+    d.phase = "out";
+    d.fromX = d.x;
+    d.toX = d.dir > 0 ? 1070 : -170;   // off the same street edge it faces, the traffic system's own off-stage line
+    d.t0 = performance.now();
+    d.dur = Math.round(clamp(Math.abs(d.toX - d.fromX) / 0.30, 900, 2600));
+  },
+  onExitDoor: function(id){   // Walk216.finishWalk's exit door: the leaver has reached the front door
+    var d = Drive218.st[id];
+    if (!d) return;   // arrived on foot (or never drove): they leave on foot, h216 unchanged
+    if (d.phase === "parked") Drive218.beginOut(id);   // they get in and the car drives off, in the same beat the owner's sync takes the figure
+    else if (d.phase === "in" || d.phase === "door"){ d.dir = d.fromX < 450 ? 1 : -1; Drive218.beginOut(id); }   // still pulling in as the exit lands: the car turns around and goes
+  },
+  sweep: function(now){
+    if (!S || !S.player || S.player.place !== "home") return;
+    var rooms = Walk216.roomsHere();
+    if (!Drive218.streetHere(rooms)) return;
+    // the parked derivation: a person already inside (seeded by
+    // Walk216, not mid-arrival or mid-exit) whose record carries a
+    // car has that car at the curb — this is the save/load and
+    // scene-entry derivation, and the only road to "parked" that
+    // does not pass through a witnessed drive-in.
+    Object.keys(Walk216.st).forEach(function(id){
+      var w = Walk216.st[id];
+      if (!w || w.kind === "crowd" || Drive218.st[id]) return;
+      if (w.arriving || w.exiting || w.driveHold) return;
+      var car = Drive218.carOf(id);
+      if (!car) return;
+      var slot = Drive218.freeSlot(id);
+      Drive218.st[id] = { model: car.model, color: car.color, name: car.name, phase: "parked", x: slot, fromX: slot, toX: slot, slot: slot, dir: slot > 500 ? -1 : 1, t0: 0, dur: 0, outAt: 0 };
+    });
+    // the backstop: a parked car whose owner is no longer present
+    // here and no longer has a walker drives off on its own — exits
+    // that never reached Walk216's door (a direct owner removal)
+    // still end with the car gone, never stranded at the curb.
+    Object.keys(Drive218.st).forEach(function(id){
+      var d = Drive218.st[id];
+      if (!d || d.phase !== "parked" || Walk216.st[id]) return;
+      var p = null; try { p = personById(id); } catch(e){}
+      if (!p){ delete Drive218.st[id]; return; }
+      var pr = (typeof Presence !== "undefined" && Presence.map) ? Presence.map[id] : null;
+      if (!pr || pr.place !== "home") Drive218.beginOut(id);
+    });
+  },
+  tick: function(now){
+    if (typeof inLife === "undefined" || !inLife || !S || !S.player) return;
+    if (typeof reducedMotion201 === "function" && reducedMotion201()) return;   // the h63 calm law, shared with Walk216: under reduced motion no car moves
+    var key = S.player.place + "|" + ((S.house && S.house.residence) || "") + "|" + (S.player.homeType || "");
+    if (key !== Drive218.placeKey){ Drive218.placeKey = key; Drive218.st = {}; }   // a place change drops every drive, exactly as Walk216 drops its walkers
+    Object.keys(Drive218.st).forEach(function(id){
+      var d = Drive218.st[id];
+      if (!d) return;
+      if (d.phase === "in"){
+        var t = (now - d.t0) / d.dur;
+        if (t >= 1){ d.x = d.toX; d.phase = "door"; d.outAt = now + 550; }   // stopped at the curb: a beat while the door opens and they step out
+        else { var e = t * t * (3 - 2 * t); d.x = d.fromX + (d.toX - d.fromX) * e; }
+      } else if (d.phase === "door"){
+        if (now >= d.outAt) Drive218.stepOut(id);
+      } else if (d.phase === "out"){
+        var t2 = (now - d.t0) / d.dur;
+        if (t2 >= 1){ delete Drive218.st[id]; return; }
+        var e2 = t2 * t2 * (3 - 2 * t2); d.x = d.fromX + (d.toX - d.fromX) * e2;
+      }
+    });
+    if (now - Drive218.lastSweep >= 500){ Drive218.lastSweep = now; Drive218.sweep(now); }
+    if (typeof Scene !== "undefined"){
+      var snap = {};
+      Object.keys(Drive218.st).forEach(function(id){ var d = Drive218.st[id]; snap[id] = { model: d.model, phase: d.phase, x: Math.round(d.x), slot: d.slot }; });
+      Scene.lastDrive218 = snap;
+    }
+  },
+  paint: function(ctx){   // the porch pass, beside drawTraffic: each drive's car body + its owner's tag, one unit, from the same record
+    Object.keys(Drive218.st).forEach(function(id){
+      var d = Drive218.st[id];
+      if (!d || d.x < -280 || d.x > 1180) return;   // off-stage: not visible, not painted (drawTraffic's own line)
+      var spec = TRAFFIC_MODELS[d.model] || TRAFFIC_MODELS[Drive218.SPEC218[d.model]] || TRAFFIC_MODELS["Reliable Sedan"];   // drawTraffic's own fallback shape, plus the two catalogue-only models' nearest shipped geometry
+      drawCarBody(ctx, { color: d.color, dir: d.dir }, spec, d.x, TRAFFIC_PARK_Y);
+      if (!d.name) return;
+      // — the tag, same record, drawTraffic's discipline: measured as
+      // one unit, clamped into the band, shrunk toward the floor
+      // instead of ever truncating —
+      var name = d.name, size = 16.5, tw = 0;
+      while (size > 11.5){
+        ctx.font = "900 " + size + "px Nunito, sans-serif";
+        tw = ctx.measureText(name).width + 18;
+        if (tw <= 300) break;
+        size -= 0.5;
+      }
+      ctx.font = "900 " + size + "px Nunito, sans-serif";
+      tw = ctx.measureText(name).width + 18;
+      var tagH = 25;
+      var bodyTop = TRAFFIC_PARK_Y - 12 - spec.bodyH - spec.cabH;
+      var tx = clamp(d.x - tw / 2, TRAFFIC_BAND.x + 4, TRAFFIC_BAND.x + TRAFFIC_BAND.w - tw - 4);
+      var ty = Math.max(2, bodyTop - tagH - 4);
+      ctx.fillStyle = "rgba(20,50,78,.95)";
+      roundRect(ctx, tx, ty, tw, tagH, 8); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.lineWidth = 1.5;
+      roundRect(ctx, tx, ty, tw, tagH, 8); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+      ctx.font = "900 " + size + "px Nunito, sans-serif";
+      ctx.fillText(name, tx + 9, ty + tagH - 7);
+    });
+  }
+};
+
 /* h216: the shipped Ambient stroll (one figure, the player's room only,
    on the minute bus) is superseded by Walk216 above — the ONE ambient-
    motion system now, driven on the rAF loop. This door stays as a live
@@ -40636,8 +40869,10 @@ var Scene = {
     // backdrop (incl. road surface/curb) and below the figures — the
     // Front Porch of a family house is the only street scene.
     if (room === "Front Porch") drawTraffic(ctx, now);   // h173: the cars ride at their classic road positions at every height — the road no longer moves (h158 translated the pass by wg)
+    if (room === "Front Porch" && typeof Drive218 !== "undefined") Drive218.paint(ctx);   // h218: DRIVE-IN ARRIVALS — a visitor's own car (driving in, parked for the visit, driving off) paints in the same street band, over the traffic pass, under the figures
     drawWeather(ctx, now);   // Wave 13B: the weather/season overlay — per frame, over the cached background, under the figures · h173: the weather pane paints on the room's window at its classic rect at every height (h158 scaled it by wa with the wall)
     try { if (typeof Walk216 !== "undefined" && Walk216.tick) Walk216.tick(now); } catch(e){ recordError("walk216", e); }   // h216: THE WORLD WALKS — the ambient-motion engine rides THIS armored rAF loop (no new timer, no new interval): active walks advance a frame and the arrival/departure/stroll reconcile runs, all BEFORE this frame's figures are gathered, so a walking figure is gathered mid-glide with its walk cycle on
+    try { if (typeof Drive218 !== "undefined" && Drive218.tick) Drive218.tick(now); } catch(e){ recordError("drive218", e); }   // h218: DRIVE-IN ARRIVALS — the drive-in engine rides the same armored rAF loop, right behind Walk216 (no new timer, no new interval): car glides advance a frame and the parked-car derivation sweep runs
     // figures, sorted back-to-front by baseline y
     var figs = [];
     Object.keys(Crowd.pos).forEach(function(id){
