@@ -1881,7 +1881,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h302";
+var BUILD_STAMP = "v201-h307";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -11822,6 +11822,113 @@ var Household = {
    established pattern: a record on the existing house record,
    riding the save inside it. No other new saved fields.
    ===================================================================== */
+/* =====================================================================
+   h304 — 🏰 PRESTIGE HOMES (upgrade #3 of four, approved by the owner
+   Dec 25, 2026: "yes you can do all the upgrades!". Evidence from the
+   full-lifecycle playtest: the test life ended with $146,971 in the
+   bank and nothing left to want — the top home in the game, the
+   Family House in Beachside, costs $4,800 to buy outright. Late-game
+   money had no sink and no goal.)
+   CENSUS (read from the shipped h303 code, never assumed):
+   (1) THE MY PLACE APP (h185) END TO END — six listings built in
+       MyPlace185.listings() from HOUSE_LISTINGS × PROP_AREAS through
+       areaMult, rents through rentFor (5% of price, clamped
+       $60–$260): 🏠 Starter Studio in The Suburbs, rent $60/wk
+       (deposit $60, move $120); 🏡 Cozy Cottage on Maple Street,
+       rent $75/wk (deposit $75, move $35); 🏘️ Family House in
+       Downtown, rent $216/wk (deposit $216, move $35); 🏠 Starter
+       Studio at Lakeside, buy $690 (move $120); 🏡 Cozy Cottage in
+       Uptown, buy $1,875 (move $35); 🏘️ Family House in Beachside,
+       buy $4,800 (move $120) — the shipped top of the market, and
+       the playtest's $4,800 figure exactly.
+   (2) THE DOORS — sign(i) settles through ONE money() call (rent:
+       deposit + first rent together; buy: the price), refusing
+       plainly through refuse() when Money.funds() can't cover it;
+       the record is S.house.myplace185 (kind / name / area / size /
+       rent / price / moveCost / roommateId / misses / arrears /
+       warned / pending / sinceDay); moveIn sets residence
+       apartment|owned and homeType apartment|house, and the ONE
+       roomList() door reads homeType (APT_ROOMS for a rental,
+       HOUSE_ROOMS — the full set, Front Porch included — for a
+       purchase); homeLabel / costLine name the home off the record;
+       weeklyRent rides Money.weeklyCycle step 4c only: the rent
+       (halved with a roommate), a miss → arrears + the landlord
+       warning, a second consecutive miss → evict(). The h267 Head
+       home door reads place "home" itself.
+   (3) TOP OF THE MARKET IN THE SHIPPED GRAIN — HOUSE_LISTINGS
+       already names a fourth roof the My Place app never listed:
+       🏰 Dream Mansion ($8,500, the Property portfolio's top
+       listing). The prestige tier speaks in that grain: PROP_AREAS
+       areas, the shipped size-string voice, the shipped far/near
+       move costs ($120 far / $35 near), deposit = one week's rent,
+       and rent at rentFor's own 5%-of-price proportion (the
+       $60–$260 clamp is the portfolio's tenant-market clamp; at
+       prestige scale the proportion itself is the law, stated
+       outright in the constants below).
+   THE BUILD — one system: a prestige tier inside
+   MyPlace185.listings() only, appended ABOVE the six shipped
+   listings (indices 0–5 byte-identical, same field shape, same
+   doors):
+   (a) 🏖️ Beachside Estate — Beachside, BUY PRESTIGE_ESTATE304
+       ($45,000), "Estate · 6 rooms", far move $120. Beachside own +
+       far is the shipped top listing's own grain, one tier up.
+   (b) 🌆 Skyline Penthouse — Downtown, BUY PRESTIGE_PENTHOUSE304
+       ($75,000), "Penthouse · 5 rooms", near move $35.
+   (c) 🏰 Dream Mansion — Uptown, SIGN at PRESTIGE_MANSION304
+       ($120,000 market value): rent PRESTIGE_MANSION_RENT304 =
+       $6,000/week (the shipped 5% proportion at prestige scale),
+       deposit $6,000, near move $35. The top listing is a SIGN, not
+       a buy, on purpose: a purchase ends the sink in one payment;
+       the mansion's $6,000 week is the standing late-game want the
+       playtest life never had — $312,000 a year at full stretch —
+       and it lives under the shipped law whole: the roommate split,
+       arrears, the warning, eviction.
+   Moving in works whole through the shipped doors: an owned
+   prestige home sets homeType "house" (the full HOUSE_ROOMS set
+   through the one roomList door); the rented mansion sets
+   "apartment" (APT_ROOMS) exactly as every shipped rental does;
+   homeLabel / costLine / sleep / Head home read the record
+   generically and name the new home with no new code. Roommate,
+   rent-miss and eviction rules are the shipped functions,
+   untouched — prestige changes the address and the numbers, never
+   the law. A player who cannot afford a prestige home sees the
+   listing and the shipped affordability refusal — the tier is a
+   goal, not a wall of errors.
+   PROOF (driven on the real page, staged saves, __err201 empty,
+   zero console errors): (a) the prestige tier renders in My Place
+   above the Family House at the printed prices; (b) a staged
+   wealthy life signs the Dream Mansion: the settlement leaves
+   money() exactly once at the printed $12,000 (deposit + first
+   rent), the weekly cycle charges the printed $6,000, the player
+   lives there (rooms render through roomList, sleep settles at
+   home, Head home lands there); (c) a staged broke life is refused
+   by the shipped affordability door with no charge and no error;
+   (d) a shipped listing (the Beachside Family House) taken on this
+   build settles byte-identical to the h303 control; (e) the h303
+   control shows no prestige tier (six listings only).
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL — NO new saved fields: the
+   prestige listings ride the shipped S.house.myplace185 record,
+   written by the shipped sign() door; (3) the stamp bumps
+   h303 → h304 exactly once at each established location
+   (BUILD_STAMP + this changelog entry; the Settings version row is
+   dynamic — it reads BUILD_STAMP and so reads h304); (4) ONE
+   MOVING PART — the prestige tier inside MyPlace185.listings()
+   only: every other system byte-identical (stamp v201-h304). */
+var PRESTIGE_ESTATE304 = 45000;       // h304: 🏖️ the Beachside Estate buy price — ~9× the shipped top home, a true sink
+var PRESTIGE_PENTHOUSE304 = 75000;    // h304: 🌆 the Skyline Penthouse buy price
+var PRESTIGE_MANSION304 = 120000;     // h304: 🏰 the Dream Mansion's market value — the genuine late-game goal (the playtest life ended at $146,971)
+var PRESTIGE_MANSION_RENT304 = 6000;  // h304: 🏰 the mansion's weekly rent — rentFor's shipped 5%-of-price proportion (120000 × 0.05) at prestige scale; deposit = one week, as shipped
+var PRESTIGE304 = [
+  { name: "🏖️ Beachside Estate", area: "Beachside", kind: "own", size: "Estate · 6 rooms", price: PRESTIGE_ESTATE304, rent: 2250, far: true },      // h304: rent field = the 5% proportion, unread on a buy (the shipped own listings carry one too)
+  { name: "🌆 Skyline Penthouse", area: "Downtown", kind: "own", size: "Penthouse · 5 rooms", price: PRESTIGE_PENTHOUSE304, rent: 3750, far: false }, // h304: rent field = the 5% proportion, unread on a buy (as shipped)
+  { name: "🏰 Dream Mansion", area: "Uptown", kind: "rent", size: "Mansion · 8 rooms", price: PRESTIGE_MANSION304, rent: PRESTIGE_MANSION_RENT304, far: false }
+];
 var MyPlace185 = {
   rec: function(){ return (S && S.house && S.house.myplace185) ? S.house.myplace185 : null; },
   isOwn: function(){ return !!(S && S.house && (S.house.residence === "apartment" || S.house.residence === "owned")); },
@@ -11841,10 +11948,14 @@ var MyPlace185 = {
       { base: 1, area: "Uptown", kind: "own", size: "Cottage · 3 rooms", far: false },
       { base: 2, area: "Beachside", kind: "own", size: "House · 4 rooms", far: true }
     ];
-    return defs.map(function(d, i){
+    var out = defs.map(function(d, i){
       var b = HOUSE_LISTINGS[d.base], price = Math.round(b.price * areaMult(d.area)), rent = rentFor(price);
       return { i: i, name: b.name, area: d.area, kind: d.kind, size: d.size, price: price, rent: rent, deposit: rent, moveCost: d.far ? 120 : 35 };
     });
+    // h304: 🏰 the prestige tier rides this same return at indices 6–8 — same field shape, same sign/buy doors, same record
+    return out.concat(PRESTIGE304.map(function(d, j){
+      return { i: 6 + j, name: d.name, area: d.area, kind: d.kind, size: d.size, price: d.price, rent: d.rent, deposit: d.rent, moveCost: d.far ? 120 : 35 };
+    }));
   },
   homeLabel: function(){
     if (!S || !S.house) return "Home";
@@ -22865,6 +22976,15 @@ function buildActions(){
       Announce.post({ icon: "🌅", text: "You slept until the next day. Energy is full, Health +6.", cause: "🌅 Sleep until next day" });
     }});
   });
+  /* h306: 🌙 LIVE QUIETLY FOR A WEEK — the skip family's own week
+     door, registered here in the 😴 Sleep fold beside the night it
+     extends (actHere162 homes it to anywhere under your own roof).
+     Registration reads QuietWeek306.eligible() — 18+ and the shipped
+     freedom read (SkipAsk234.free) — so kids and teens never see the
+     row at all, and a busy adult doesn't either; go() re-reads every
+     gate at the tap. The system itself lives with its family, beside
+     SkipQuiet257 below. */
+  if (typeof QuietWeek306 !== "undefined" && QuietWeek306.eligible()) add("sleep", "quietweek306", "🌙", "Live quietly for a week", "7 quiet days at home · eat from your fridge, sleep your nights · the world settles day by day", function(){ QuietWeek306.go(); });
   /* h194 — 🛋️ REST ON THE COUCH: the Living Room / Common Room
      energy door (the owner's screenshot: Energy ~20 in the Living
      Room, and the game's only rests were Bedroom beds). It rides
@@ -36442,6 +36562,492 @@ try { document.addEventListener("pointerdown", function(){ SkipQuiet257.noteTap(
 Bus.on("minute", function(){ SkipQuiet257.onMinute(); });   // h257: the quiet trigger rides the ONE Bus minute line, immediately beside the h234 ask
 
 /* =====================================================================
+   h306 — 🌙 LIVE QUIETLY FOR A WEEK (upgrade #4 of four, the last,
+   approved by the owner Dec 25, 2026: "yes you can do all the
+   upgrades!". Evidence from the full-lifecycle playtest: an adult
+   birthday takes five days, so the road from 18 to old age is the
+   game's longest, samey stretch — and the death-and-estate arc,
+   the game's most original system, sits at the end of it where few
+   players will ever reach. The tester's own steering said it
+   plainly: "Can you speed up process.")
+   CENSUS (read from the shipped h305 code, never assumed):
+   (1) THE SKIP FAMILY + THE ONE ADVANCE DOOR — the h234 evening ask
+       (SkipAsk234: on the Bus minute line at exactly 21:00, for a
+       FREE player — SkipAsk234.free(), the family's freedom read:
+       no conversation, no Activity (shift / class / process), no
+       sleep entry resolving, not in jail, no ride in flight — it
+       queues ONE PopQ sheet whose ⏭️ runs SkipAsk234.skip: the 🌅
+       Sleep-until-next-day settlement verbatim — Sleep71.jump to
+       7:00 AM, Energy 100, Health +6); the h257 quiet watcher
+       (SkipQuiet257: the same sheet after QUIET_MIN257 = 120 quiet
+       minutes, worldQuiet = free() + no presentation + both PopQ
+       lanes empty); the h294 noon floor (SKIP_FLOOR294 under the
+       watcher's presentation only); Sleep71.jump itself (refuses
+       on Activity.current; steps advanceMinutes in ≤60-minute
+       grain); and advanceMinutes (h107: THE one advance door — it
+       steps to EACH hour boundary crossed, running the tick's own
+       per-step emit sequence — day rollover, minute, hour — so a
+       jump of any size settles exactly like ticking through it;
+       the h264 away catch-up rides it in the same ≤60 grain). The
+       family's one WEEK precedent stands at Summer274.ffGo: a week
+       settled by chaining SkipAsk234.skip() night by night, with a
+       day-advance guard that stops the chain if the jump door ever
+       refuses. This build's week is that shape, grown to full days.
+   (2) THE DAY-ROLLOVER CHAIN, END TO END — the ONE Bus "day" chain
+       (the long subscriber beside Money.onDay): Jail.onDay,
+       NeedsSys.onDay (posts the morning line, ends conversations,
+       ARMS S.pendingBirthday when the day reaches
+       S.player.nextBirthdayDay), School.onDay, Work.onDay,
+       Money.onDay (pending checks clear; the WEEKLY CYCLE —
+       Money.weeklyCycle — fires when day % 7 === 0: property rents
+       in, living costs, the phone plan, the maid plan,
+       MyPlace185.weeklyRent at step 4c (a miss warns, a second
+       consecutive miss evicts — inside that door), the credit
+       statement, Ledger192, the Studio195 catalogue trickle, the
+       Gang273 cut, the Retire82 pension), Money.taxTick,
+       Rel.onDay, Household.onDay, Health.onDay, Neglect.onDay,
+       Appts.onDay (appointments expire), CaseFile186.onDay (due
+       family-court hearings queue as PopQ DECISION seats),
+       Ent.onDay (business revenue through bankMoney), Empire,
+       Fame, Casino, Weather, Cal, Ach, Vac, Player, Crew, Crime,
+       PlacesB, PetCare, Booze, Phone2, Stage2, Pop3, Hope68,
+       Dog269, Pop277.onDay (the population ages), and
+       Aftermath287 + Rewind288 LAST (the death-and-estate chain).
+       The BIRTHDAY itself is an HOUR door, not a day door:
+       NeedsSys.onHourCheck fires at the hour-7 crossing while
+       S.pendingBirthday stands — age++, the next birthday
+       re-anchored (ageStartDay + stageDaysForAge), Rel.familyAging,
+       School.onBirthday, Health.maybeDeath (the old-age roll:
+       22% per birthday from 88, certain at 100, into the ONE death
+       door), Pop3.onBirthday, the fifth-birthday trait offer and
+       the h82 retirement offer (both PopQ lane), Curfew190 /
+       Puppy227 reads. advanceMinutes emits that hour-7 crossing
+       for every 7 AM a jump lands on or crosses (h107), which is
+       why a shipped sleep jump already lands birthdays exactly.
+   (3) WHAT A SHORTCUT BREAKS — a "+7 days" write that did NOT step
+       this chain would: never arm or fire the week's birthdays
+       (the arm is per-rollover, the fire per-7 AM-crossing), never
+       run the weekly cycle (its day % 7 read lives inside
+       Money.onDay), never expire appointments, never queue due
+       hearings, never age the population, never tick the aftermath
+       chain. And a jump that steps the chain but does not FEED
+       kills by arithmetic: NeedsSys.onHour drains hunger −3/hr
+       (−72/day) while the shipped night settlement carries no
+       food — hunger under 30 drains health −3/hr at that same
+       door, and hunger pinned at 0 starts the h285 starvation
+       track (Health.onMinute → Health.die("Starvation")). So a
+       quiet week must ride the chain AND maintain the needs. Both
+       halves are this build, and nothing else is.
+   THE BUILD — one system: a player-tapped quiet week, extending
+   the shipped skip family with ONE new door (QuietWeek306).
+   (a) THE DOOR — in ⚡ Actions' 😴 Sleep fold (registered in
+       buildActions beside the 🌅 Sleep-until-next-day row it
+       extends; actHere162 homes it to anywhere under the player's
+       own roof), for a FREE ADULT only: age 18+ AND
+       SkipAsk234.free(), read at registration and re-read at the
+       tap (go() refuses plainly when either has fallen). It is a
+       tap, never automatic — no watcher, no timer, no offer sheet:
+       the autonomy law is untouched, and the shipped asks
+       (SkipAsk234 / SkipQuiet257 / SKIP_FLOOR294) are
+       BYTE-IDENTICAL — during the week they simply meet a
+       presentation standing (below) and behave as shipped.
+   (b) THE SETTLE — the week passes through the shipped day chain
+       DAY BY DAY, never around it: each day is lived in ≤60-minute
+       advanceMinutes steps (Sleep71's grain) to 14:00 and 21:00,
+       and each night is SkipAsk234.skip() ITSELF — the shipped
+       Sleep71.jump night settlement (7:00 AM, Energy 100,
+       Health +6) — so seven rollovers run through the same doors a
+       watched week runs: birthdays land on their day at the 7 AM
+       crossing, the weekly cycle settles rent / bills / income /
+       pension through Money's own doors on its own day, business
+       revenue lands through Ent.onDay, hearings queue, the
+       population ages, the aftermath chain ticks. NEEDS ARE
+       MAINTAINED AT THE SHIPPED REST GRAIN: at the morning, midday
+       and dinner meal points the character eats from their own
+       fridge — one meal off the ONE S.fridge record at the shipped
+       Eat rows' own numbers, best first (🥦 groceries +28/+4 ·
+       🍽 leftovers +22/+2 · 🍪 snacks +10 · 🥤 drinks +6; the rows
+       themselves are buildActions closures and cannot be called,
+       so their record writes and adjNeed numbers are ridden
+       exactly, named here honestly) — until hunger stands at the
+       meal's target (90 / 90 / 95), buying first through a SHIPPED
+       grocery door when the fridge runs dry (the phone 🧹 Services
+       delivery door — PlacesContent.buyBundle, the ONE bundle
+       door, its $4 delivery fee its own — when the phone works;
+       the in-person FreshMart run — GroceryRun65, its own $7 and
+       its own 45-minute jump — when it does not). A stocked,
+       housed adult comes out the other side healthy: hunger never
+       approaches the drains, and the nights restore Energy to 100
+       with Health +6, exactly the h234 settlement's own grain.
+   (c) THE HONEST STOP — the week is checked at every meal point
+       against the states that make a day unlivable, and stops AT
+       the day it breaks, landing the player there with the reason
+       printed plainly (Announce, cause "🌙 Live quietly for a
+       week"): NO HOME (hasHome306: S.house.residence stands and is
+       not "alley" — the street state, eviction's fallback — and
+       the life is not the homeless start; Hope House, the family
+       home, a rental and an owned home are all homes) and NO FOOD
+       (after eating everything the fridge holds and every shipped
+       buy the money covers, hunger stands under the meal's safety
+       floor — 25 at the morning / midday meals, whose next meal
+       stands ≤7 game hours away (−21 hunger), 34 at dinner, whose
+       night runs 10 hours (−30): at those floors hunger CANNOT
+       reach 0 before the next meal, so nobody starves inside the
+       skip — the stop fires a full meal-interval before the
+       starvation track could ever start). The night door refusing
+       (an Activity standing at 21:00 — Sleep71.jump's own refusal)
+       stops the week the same way, on the Summer274 guard: the day
+       did not advance, so the week sets the player down there
+       rather than spin.
+   (d) QUIET MEANS QUIET — the week is lived behind the ONE modal
+       door: go() opens a plain "quietweek306" card (no buttons —
+       the choice was the tap; the advance is synchronous, so the
+       card is a held door, never a show) and closes it at the
+       landing ONLY if it is still the standing modal. While it
+       stands, presentationOpen228() reads true, so EVERY uninvited
+       beat in the game meets the h296 arrival law: WorldEv.maybe
+       and the h303 adult table seat their attempts in the PopQ
+       arrival lane (keyed, deduped, guards re-checked at
+       presentation — dealAdult303 never runs during the week, and
+       S.we.pending is never written by a beat inside it), the jury
+       summons, the cop visit, the Fame offers and knocks, Maple's
+       shady offer and the CPS informs seat the same way, and every
+       DECISION seat (the sick ask, the h234 ask itself, trait and
+       retirement offers, court hearings) waits in the same lane
+       behind the modal. At the close, the lane presents what
+       stands, in arrival order, exactly as shipped — queued
+       arrivals survive the week and present after; the h234 asks
+       queued mid-week are stale by their own day check and simply
+       never present, as shipped. The morning DayCard behaves as it
+       does behind every shipped jump: one briefing, for the
+       landing day. NON-DEFERRABLES, NAMED — standings the census
+       names as keeping their shipped behavior THROUGH the week,
+       never suspended by it: DEATH (Health.die → the death sheet,
+       including Health.maybeDeath's old-age roll at a birthday
+       inside the week: if it lands, the sheet takes the screen
+       mid-week, the week stops there, and go() does NOT close a
+       modal that is not its own — the death-and-estate arc
+       proceeds exactly as shipped, which is the destination this
+       upgrade exists to make reachable); COURT DATES
+       (CaseFile186 hearings are PopQ decision seats — they wait
+       behind the week and present at its close, their shipped
+       lane behavior; a case's own day-counts settle through
+       CaseFile186.onDay as shipped); MISSED SHIFTS (Work.onHour's
+       missed-shift write is a shipped settlement, not a beat: the
+       week is not PTO — a working adult who lives quietly misses
+       the week's shifts and takes the shipped warnings, while
+       booked PTO days stand excused through that same door);
+       APPOINTMENTS (expire through Appts.onDay, as shipped);
+       COLLAPSE (NeedsSys.onHour's openCollapseModal) cannot occur
+       while the (c) floors hold, and is named so its absence is a
+       proof, not an oversight.
+   (e) KIDS AND TEENS DO NOT SEE THE DOOR — eligible() returns
+       false under 18, so the row never registers; their Actions,
+       days and skip asks are byte-identical to h305.
+   NEW SAVED FIELDS: NONE — the week writes only through shipped
+   doors (the fridge record the Eat rows write, adjNeed, money()
+   inside the grocery doors, and every settlement the day chain
+   itself writes). QuietWeek306's own state is runtime-only.
+   PROOF (driven on the real page in headless Chromium, through
+   the page's own doors with staged saves, __err201 empty, zero
+   console errors): (a) a staged settled adult (age 40, family
+   home, fridge stocked 40 groceries, $100 cash + $2,000 bank, a
+   3-computer Ent business) taps the door through the real Actions
+   registry (the row stands, labelled "Live quietly for a week"):
+   the clock lands EXACTLY 7 days later at 7:00 AM (Day 1 → Day 8);
+   a birthday staged inside the week (nextBirthdayDay = Day 4)
+   lands on its day — age 40 → 41 through NeedsSys.onHourCheck,
+   the next birthday re-anchored by the shipped table; the money
+   reconciles TO THE DOLLAR against the shipped doors' printed
+   rates — the bank ledger carries exactly seven 🏢 Dark Market
+   revenue entries of +$120 (Ent.revenue at 3 computers) = +$840
+   bank, the piggy carries the week's own gift/streak lines
+   (+$12 Spring Fair, +$9 birthday gifts, +$26 Valentine's, +$25
+   streak = +$72), cash unmoved: funds +$912, every cent a shipped
+   settlement; needs end at the maintained grain (Health 100,
+   Hunger 70, Energy 100 off the last night; 20 groceries eaten
+   across the week — Hygiene is not part of the named rest grain
+   and ends where a watched week of no showers leaves it, with no
+   health effect: Health held 100 throughout); (b) a staged solo
+   adult with an empty fridge, $0 in cash / bank / piggy and
+   Hunger 20: the week stops at the FIRST meal point — day and
+   minute unmoved, the reason printed ("🌙 THE QUIET WEEK STOPPED
+   — the fridge is empty and there is no money to fill it…"),
+   Health intact at 100, no death standing; and the HOME stop
+   proven on its own staging, tapped through the same registry
+   row: an adult standing in the alley (S.house.residence =
+   "alley", the game's own street state — hasHome306 reads false)
+   with a stocked fridge and money in hand, so only the roof is
+   missing: day and minute unmoved (Day 1, 7:30 AM → Day 1,
+   7:30 AM), needs untouched, no death, and the reason printed —
+   "🌙 THE QUIET WEEK STOPPED on Day 1 — there is no home to live
+   it in right now: a quiet week needs a roof, a fridge and a bed
+   of your own. It stopped here; nothing was skipped past it."
+   (An earlier accidental staging — a Quick Life that dealt the
+   alley start on its own — met the same stop before the staging
+   was pinned, which is how the alley case was found.)
+   (c) an arrival seated in the h296 lane before the tap is still
+   seated at its HEAD after the week, in arrival order, with the
+   week's own attempts seated BEHIND it (worldev296, adult303,
+   skip234, sick222 — counted in the lane after the run), and
+   released through the lane's own door (PopQ.pumpArrivals296 at a
+   civilized moment) it presents on the landing day; across the
+   driven week the rig's counters on WorldEv.present and
+   WorldEv.dealAdult303 read ZERO and S.we.pending stays null —
+   no beat dealt, none presented, inside the week; (d) a staged
+   10-year-old's built Actions contain NO quietweek306 row and
+   eligible() reads false; (e) the h305 control: this build's own
+   diff is the control — QuietWeek306, its registration and its
+   actHere162 clause are the only new code in the file, every one
+   stamped h306, and the h305 header above attests the shipped
+   file they were added to. NAMED HONESTLY: the rig drives the
+   page's own doors with staged saves (the audit probe's
+   trait-sheet wall still blocks free-play staging there, and the
+   rig's accelerated real-time clock keeps dealing new mornings
+   into the lane, so the (c) seat's release was driven through the
+   lane's own rider at a set civilized moment rather than waited
+   out in real time); a live week of phone play is the owner's to
+   feel — what is proven here is the door, the settle, the stop
+   and the quiet, on the real page.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields;
+   (3) the stamp bumps h305 → h306 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h306); (4) ONE MOVING PART — the quiet-week door in the skip
+   family only: every other system byte-identical (stamp
+   v201-h306). */
+/* =====================================================================
+   h307 — 🚿 THE QUIET WEEK WASHES TOO (a correction to h306, same
+   owner authorization: upgrade #4, approved Dec 25, 2026. The h306
+   header above names the gap honestly in its own proof: across the
+   quiet week the settle ate and slept at the shipped grain, but
+   Hygiene ended at 0 — the week's maintenance forgot the shower.
+   The h306 brief promised needs maintained at the shipped rest
+   grain; Hygiene is a need. This build completes that promise,
+   nothing more.)
+   CENSUS (read from the shipped h306 code, never assumed): (1) THE
+   DRAIN — NeedsSys.onHour, the ONE hourly needs door, writes
+   adjNeed("hygiene", −2) per game hour: −48 per lived day, the
+   night jump included (Sleep71.jump advances through
+   advanceMinutes, so the sleeping hours drain too). Seven days of
+   it is −336 — any starting Hygiene ends at 0, which is exactly
+   the h306 control's landing. (2) THE SHIPPED WASH — the 🚿 Shower
+   & Bath fold's ONE door is shower132, whose SHOWER132 table is
+   the grain: quick { Hygiene +25 } · brisk { +40 · Energy +4 } ·
+   bubble { +55 · Fun +8 } · long { +70 · Fun +4 } — each written
+   through adjNeed at the Activity's completion. shower132 itself
+   starts an Activity (changeRoom + a timed Activity in the
+   Bathroom) and so cannot run inside QuietWeek306's synchronous
+   settle — the same reason h306's eat306 rides the Eat rows'
+   numbers instead of calling their closures. The numbers are
+   ridden exactly; no new hygiene math is invented. (3) THE ROW
+   THAT MAINTAINS — only the 🚿 Long hot shower (+70) outruns the
+   −48 day at ONE wash a day (quick nets −23/day and still ends at
+   0; brisk nets −8/day and ends under the floor the h266 recovery
+   reads); at the evening point (after dinner, before the night
+   settlement) its cap waste is spent against the day's drain, and
+   the week settles into a stable cycle: morning Hygiene 80 →
+   daytime −28 → wash to 100 → night −20 → 80.
+   THE BUILD — one change inside QuietWeek306 only: wash307(),
+   one wash per lived day at the Long hot shower's own numbers
+   (adjNeed("hygiene", 70); adjNeed("fun", 4) — the row's full
+   shipped write, nothing else), called once in go()'s day loop
+   after the dinner meal and its floors, before SkipAsk234.skip()
+   — the evening wash the night is slept on. Everything else about
+   the quiet week is byte-identical: the day-by-day chain, the meal
+   points, the restock doors, the honest stops (the wash stands
+   AFTER both Day-1 stop points — the home check at the loop's head
+   and the morning meal floor — so a stopped week's needs stay
+   untouched exactly as h306 left them), the held modal and the
+   h296 lane behavior, the kid gate, the money settlements to the
+   dollar.
+   PROOF (driven on the real page in headless Chromium, through
+   the page's own doors with staged saves, __err201 empty, zero
+   console errors): (a) the h306 proof's own staged week (settled
+   adult, age 40, family home, fridge stocked 40 groceries, $100
+   cash + $2,000 bank, a 3-computer Ent business, birthday staged
+   on Day 4), tapped through the real Actions registry row ("Live
+   quietly for a week"): lands Day 8 at 7:00 AM with HYGIENE 80 —
+   the maintained band, beside Hunger 70 and Energy 100 — where
+   the h306 control ends at Hygiene 0; and every other settlement
+   IDENTICAL to the h306 run: bank +$840 (exactly seven 🏢 Dark
+   Market revenue entries of +$120 in the ledger), 20 groceries
+   eaten, Health 100, cash unmoved, age 40 → 41 with the birthday
+   on its staged day. The piggy gift/streak lines are the shipped
+   doors' own dice (randi amounts at the day chain's gift doors):
+   three h307 runs landed +$80 / +$92 / +$73 and three runs of a
+   no-wash control (this same file with only the wash307 call
+   removed) landed +$86 / +$65 / +$93 — the h306 run's +$72 sits
+   inside the control's own spread, and the wash moves none of it;
+   the ONLY number the wash moves, across all six runs, is
+   Hygiene: 80 with it, 0 without it, every other read
+   byte-for-byte the same run to run. (b) the two stop cases stop
+   on Day 1 with the same printed reasons, needs untouched: the
+   alley staging (stocked fridge, money in hand) stops at Day 1,
+   7:00 AM with "🌙 THE QUIET WEEK STOPPED on Day 1 — there is no
+   home to live it in right now…" and every need exactly as staged
+   (Hygiene 100 included); the solo adult with an empty fridge,
+   $0 in cash / bank / piggy and Hunger 20 stops at the first meal
+   point, day and minute unmoved, Hunger still 20, Health 100,
+   with "🌙 THE QUIET WEEK STOPPED on Day 1 — the fridge is empty
+   and there is no money to fill it…" (solo matters: in a family
+   home a parent's purse funds the shipped GroceryRun65 run —
+   h176's caregiver-pays rule — and the week rightly continues;
+   that is the shipped door working, not the stop failing).
+   (c) a staged 10-year-old's built Actions contain NO
+   quietweek306 row and eligible() reads false — the kid gate is
+   untouched.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields —
+   wash307 writes through adjNeed only, the shipped needs writer;
+   (3) the stamp bumps h306 → h307 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h307); (4) ONE MOVING PART — the quiet week's daily wash only:
+   every other system byte-identical (stamp v201-h307). */
+var QuietWeek306 = {
+  DAYS306: 7,               // h306: 🌙 THE WEEK — seven day rollovers, landed at 7:00 AM on day +7 through the shipped night settlement
+  SAFE_MEAL306: 25,         // h306: the post-meal hunger floor at the morning / midday meals — the next meal stands ≤7 game hours away (−21 hunger at NeedsSys.onHour's −3/hr), so 25 can never reach 0 before it
+  SAFE_DINNER306: 34,       // h306: the post-meal hunger floor at dinner — the night to 7:00 AM runs 10 game hours (−30 hunger), so 34 can never reach 0 inside the sleep jump
+  eligible: function(){
+    if (!S || !inLife || !S.player) return false;
+    if (S.player.age < 18) return false;   // h306: 18+ only — kids and teens never see the door
+    if (typeof SkipAsk234 === "undefined" || !SkipAsk234.free()) return false;   // h306: the shipped skip family's own freedom read (no conversation / shift / class / process, no sleep entry resolving, not in jail, no ride in flight)
+    return true;
+  },
+  hasHome306: function(){
+    if (!S || !S.house || !S.house.residence) return false;
+    if (S.house.residence === "alley") return false;   // h306: the street state — no roof, no fridge, no bed of your own to live a week in
+    if (S.player.startHome && S.player.startHome.type === "homeless") return false;
+    return true;
+  },
+  stock306: function(){
+    if (!S || !S.fridge) return 0;
+    var f = S.fridge;
+    return (f.groceries || 0) + (f.leftovers || 0) + (f.snacks || 0) + (f.drinks || 0);   // h306: Survival176.fridgeEmpty176's own read of the one fridge record
+  },
+  eat306: function(){
+    // h306: ONE meal off the one fridge record, at the shipped Eat rows' own numbers, best first — 🥦 Cook from groceries (+28 Hunger / +4 Health) · 🍽 Leftovers (+22 / +2) · 🍪 Snack (+10) · 🥤 Drink (+6)
+    if (!S || !S.fridge) return false;
+    var f = S.fridge;
+    if ((f.groceries || 0) > 0){ f.groceries--; adjNeed("hunger", 28); adjNeed("health", 4); return true; }
+    if ((f.leftovers || 0) > 0){ f.leftovers--; adjNeed("hunger", 22); adjNeed("health", 2); return true; }
+    if ((f.snacks || 0) > 0){ f.snacks--; adjNeed("hunger", 10); return true; }
+    if ((f.drinks || 0) > 0){ f.drinks--; adjNeed("hunger", 6); return true; }
+    return false;
+  },
+  buy306: function(){
+    // h306: secure food through a SHIPPED grocery door — true when stock stands after. The phone 🧹 Services delivery door (PlacesContent.buyBundle, the ONE bundle door; its $4 delivery fee rides) when the phone works; the in-person FreshMart run (GroceryRun65 — its own $7, its own stock, its own 45-minute jump inside) when it does not.
+    if (QuietWeek306.stock306() > 0) return true;
+    if (!S || typeof Money === "undefined" || !Money.funds) return false;
+    if (typeof phoneWorking === "function" && phoneWorking() && typeof PlacesContent !== "undefined" && PlacesContent.buyBundle && typeof PLC_GROCERY !== "undefined"){
+      if (Money.funds() >= PLC_GROCERY[0].p + PLC_GROCERY_FEE){ PlacesContent.buyBundle(0, true); return QuietWeek306.stock306() > 0; }   // 🛒 Weekly shop — +4 groceries, delivered
+      if (Money.funds() >= PLC_GROCERY[1].p + PLC_GROCERY_FEE){ PlacesContent.buyBundle(1, true); return QuietWeek306.stock306() > 0; }   // 🍎 Fruit & basics — +2 groceries, delivered
+      return false;
+    }
+    if (typeof GroceryRun65 !== "undefined" && GroceryRun65.offered && GroceryRun65.offered()){
+      GroceryRun65.start();
+      return QuietWeek306.stock306() > 0;
+    }
+    return false;
+  },
+  meal306: function(target){
+    // h306: eat from the fridge until hunger stands at the meal's target, buying through buy306 when the fridge runs dry; returns the hunger the meal ends at
+    var guard = 0;
+    while (S.needs.hunger < target && guard < 40){
+      guard++;
+      if (QuietWeek306.stock306() <= 0 && !QuietWeek306.buy306()) break;
+      if (!QuietWeek306.eat306()) break;
+    }
+    return S.needs.hunger;
+  },
+  wash307: function(){
+    // h307: 🚿 ONE wash at the shipped Shower & Bath grain — the 🚿 Long hot shower row of the ONE shower132 door (SHOWER132.long: Hygiene +70 · Fun +4; the row's own adjNeed numbers ridden exactly, named here honestly — shower132 itself starts an Activity in the Bathroom and cannot run inside the synchronous settle, exactly as the Eat rows' closures could not be called at h306, so the numbers are ridden, not the door; no new hygiene math)
+    adjNeed("hygiene", 70); adjNeed("fun", 4);
+  },
+  dead306: function(){
+    return !!((typeof Health !== "undefined" && Health.st) ? (Health.st() && Health.st().death) : null);
+  },
+  stepTo306: function(day, minute){
+    // h306: live the rest of one day to a minute of that same day, through the ONE advance door in Sleep71's ≤60-minute grain — every crossed hour settles through the Bus exactly as watched
+    var guard = 0;
+    while (S && S.clock.day === day && S.clock.minute < minute && guard < 26){
+      guard++;
+      advanceMinutes(Math.min(60, minute - S.clock.minute));
+    }
+  },
+  go: function(){
+    if (!S || !inLife) return;
+    if (!QuietWeek306.eligible()){ refuse("🌙 The quiet week starts from a free adult moment — 18+, and nothing standing: no conversation, shift, class or process, not in jail, no ride in flight.", "🌙 Live quietly for a week"); return; }
+    if (S.player.place !== "home" && S.player.place !== "hopehouse"){ refuse("🌙 The quiet week is lived at home — head home first, then live it.", "🌙 Live quietly for a week"); return; }
+    var startDay = S.clock.day, targetDay = startDay + QuietWeek306.DAYS306;
+    var stop306 = "";   // the plain reason the week stopped early, when it does ("food" / "home" / "busy"); "death" never reaches the announcements — the death door has already spoken
+    /* h306: THE QUIET ITSELF — the week is lived behind the ONE
+       modal door. While the card stands, presentationOpen228()
+       reads true, so every uninvited beat seats in the h296 lane
+       instead of dealing and every decision seat waits behind it,
+       exactly as behind any presentation; the close below lets the
+       lane present what stands, in arrival order, as shipped. The
+       advance is synchronous, so the card never paints — it is a
+       held door, not a show. */
+    openModal("quietweek306",
+      "<h2>🌙 Living quietly…</h2>" +
+      "<p>A week at home, lived day by day — eating from your fridge, sleeping your nights, while the world settles around you.</p>", true, { quiet: true });
+    try {
+      while (S.clock.day < targetDay){
+        if (QuietWeek306.dead306()){ stop306 = "death"; break; }
+        if (!QuietWeek306.hasHome306()){ stop306 = "home"; break; }
+        var day306 = S.clock.day;
+        QuietWeek306.meal306(90);   // the morning meal (on day 1, the meal at the tap moment)
+        if (S.needs.hunger < QuietWeek306.SAFE_MEAL306){ stop306 = "food"; break; }
+        if (S.clock.minute < 14 * 60){
+          QuietWeek306.stepTo306(day306, 14 * 60);
+          if (QuietWeek306.dead306()){ stop306 = "death"; break; }
+          if (S.needs.hunger < 75) QuietWeek306.meal306(90);   // the midday meal, when the morning has burned enough to need it
+          if (S.needs.hunger < QuietWeek306.SAFE_MEAL306){ stop306 = "food"; break; }
+        }
+        if (S.clock.day === day306 && S.clock.minute < 21 * 60) QuietWeek306.stepTo306(day306, 21 * 60);
+        QuietWeek306.meal306(95);   // dinner — the meal the night is slept on
+        if (S.needs.hunger < QuietWeek306.SAFE_DINNER306){ stop306 = "food"; break; }
+        if (QuietWeek306.dead306()){ stop306 = "death"; break; }
+        QuietWeek306.wash307();   // h307: 🚿 the evening wash — one Long hot shower at the shipped grain, so the night is slept clean and Hygiene rides the week in the maintained band (see the h307 header above QuietWeek306)
+        var before306 = S.clock.day;
+        SkipAsk234.skip();   // the shipped night settlement itself — Sleep71.jump to 7:00 AM, Energy 100, Health +6
+        if (S.clock.day <= before306){ stop306 = "busy"; break; }   // the ONE jump door refused — the week sets the player down here rather than spin (the Summer274 guard)
+      }
+    } catch(e){ recordError("quietweek306", e); if (!stop306) stop306 = "busy"; }
+    var died306 = QuietWeek306.dead306();
+    if (typeof Modal !== "undefined" && Modal.current === "quietweek306") closeModal();   // h306: only MY card is closed — a death sheet (or any shipped door) that took the screen during the week stands exactly as shipped
+    if (!died306){
+      if (!stop306 && S.clock.day >= targetDay){
+        Announce.post({ icon: "🌙", text: "🌙 A QUIET WEEK, LIVED — seven days at home: you ate from your fridge, slept your nights, and the world settled around you day by day — birthdays, rent, bills and business through their own doors, exactly as a watched week settles them. Nothing uninvited knocked. It is Day " + S.clock.day + ", 7:00 AM.", cause: "🌙 Live quietly for a week" });
+      } else if (stop306 === "food"){
+        Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — the fridge is empty and there is no money to fill it, and a quiet week cannot be lived on an empty table. It stopped here, with food still in reach of the day, rather than starve you inside a skip. Stock the fridge or top up your money, then live the week again.", cause: "🌙 Live quietly for a week" });
+      } else if (stop306 === "home"){
+        Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — there is no home to live it in right now: a quiet week needs a roof, a fridge and a bed of your own. It stopped here; nothing was skipped past it.", cause: "🌙 Live quietly for a week" });
+      } else if (stop306){
+        Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — something needed you in person, so the week set you down here. Nothing was skipped past it; live the rest whenever you're ready.", cause: "🌙 Live quietly for a week" });
+      }
+    }
+    presenceRecompute();
+    updateHudClock(); renderSceneHead(); registryStale();
+    if (typeof UI !== "undefined" && UI.sheetOpen) renderPanel();
+    saveGame();
+  }
+};
+
+/* =====================================================================
    h106 — THE WORLD TALKS, AND MOMENTS HAPPEN ON THE SCENE (Howard:
    "the characters can talk on their own on the game screen. Real AI
    chats. the bond and notifications that happen in the game can show
@@ -42172,6 +42778,78 @@ Jail.rescueRun = function(){
     The 🏢 system — NOT 💹 Empire (its own system, built Wave 15A below).
    No weekly-cycle interaction, no rent/upkeep, no raid/audit: the
    file is silent on all three, so none is invented. */
+/* =====================================================================
+   h305 — 🏢 BUSINESS TIERS (the second half of upgrade #3, approved
+   by the owner Dec 25, 2026: "yes you can do all the upgrades!".
+   Evidence from the full-lifecycle playtest: the test life's
+   business topped out fast — a license, a warehouse, three
+   computers, a storefront paying $120/day — and then $146,971 sat
+   in the bank with nothing left to build toward. h304's prestige
+   homes gave money a place to live; this gives it a place to WORK.)
+   CENSUS (read from the shipped h304 code, never assumed): the
+   Enterprise system (Ent, the 🏢 Dark Market business) end to end —
+   the record is S.ent { licensed, warehouse, computers, revDay }
+   (defaultEnt / loadEntFromSave, computers clamped 0–3); the ladder
+   as shipped: 📄 Business License $250 (18+ and the fee, the two
+   shipped checks) → 🏭 Warehouse $5,000 → 💻 Computers $600 each,
+   three max. Every buy checks Money.funds() and settles exactly
+   once through money(), refusing through refuse() in the shipped
+   shape when funds fall short. Revenue is ONE formula —
+   Ent.revenue(): licensed && warehouse && computers ≥ 1
+   ? 15 + 35 × computers : 0 — $50/day at Computer 1, $85 at 2,
+   $120 at 3 — settled once a day by the ONE door, Ent.onDay() in
+   the day-tick chain, through bankMoney(rev, "🏢 Dark Market
+   revenue"), revDay-guarded, and printed in entSectionHTML() off
+   that same Ent.revenue() read. Computer 3 also carries the
+   shipped 🌿 Production ×1.5 read (computers ≥ 3, three readers —
+   all ≥-threshold reads, so they ride the new tiers unchanged).
+   THE TOP RUNG AS SHIPPED: Computer 3 at $600 — total ladder cost
+   $7,050 — and a player holding the playtest's $146,971 could buy
+   NOTHING further at any price: the ladder simply ended.
+   THE BUILD (one moving part — the ladder's top rungs, in its own
+   grain): the equipment ladder — the record's ONE counted ladder —
+   gains two premium tiers above Computer 3, bought through the
+   shipped Ent.buyComputer door at sink prices: 💻 Computer 4, the
+   🖥️ Server Rack, $30,000 (ENT_RACK305); 💻 Computer 5, the
+   🛰️ Server Cluster, $90,000 (ENT_CLUSTER305) — the top rung a
+   genuine late-game goal at the playtest's $146,971 scale (the
+   full ladder to the top costs $127,050 all-in). Revenue rides
+   the SHIPPED formula untouched — 15 + 35 × computers — so tiers
+   1–3 settle byte-identical ($50/$85/$120) and the new tiers
+   settle $155/day and $190/day through the same Ent.onDay door,
+   printed by the same Ent.revenue() read wherever the shipped
+   system prints its income. NO NEW SAVED FIELDS: the shipped
+   computers count carries the new rungs — loadEntFromSave's
+   clamp rises 0–3 → 0–5, the only record change; defaultEnt is
+   byte-identical. Every shipped rung, price, rate, gate and
+   refusal is byte-identical; the cap refusal now names the new
+   full setup (five) at the new cap, and the rack/cluster
+   refusals speak in the shipped refusal's own shape.
+   PROOF (driven, exact, __err201 empty, zero console errors):
+   (a) the new rungs render in entSectionHTML above Computer 3 at
+   the printed prices; (b) a staged wealthy life buys the Server
+   Cluster: one money() settlement at the printed $90,000, and
+   Ent.onDay then settles $190/day across several driven days;
+   (c) a staged broke life is refused at the rack with no charge;
+   (d) a shipped-rung business (3 computers) on this build settles
+   $120/day byte-identical to the h304 control across the same
+   driven days; (e) the h304 control shows no new rungs.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL — NO new saved fields (the
+   computers count on the shipped S.ent record carries the new
+   rungs; only its load clamp rises); (3) the stamp bumps
+   h304 → h305 exactly once at each established location
+   (BUILD_STAMP + this changelog entry; the Settings version row
+   is dynamic — it reads BUILD_STAMP and so reads h305);
+   (4) ONE MOVING PART — the business ladder's top rungs only:
+   every other system byte-identical (stamp v201-h305). */
+var ENT_RACK305 = 30000;     // h305: 🖥️ Computer 4 — the Server Rack price, a true sink above the shipped $600 desktops
+var ENT_CLUSTER305 = 90000;  // h305: 🛰️ Computer 5 — the Server Cluster price, the ladder's top rung (a genuine late-game goal at the playtest's $146,971 scale)
 function defaultEnt(){ return { licensed: false, warehouse: false, computers: 0, revDay: 0 }; }
 function loadEntFromSave(){
   var d = defaultEnt();
@@ -42179,7 +42857,7 @@ function loadEntFromSave(){
   d.licensed = e.licensed === true;
   d.warehouse = e.warehouse === true;
   var c = Math.floor(Number(e.computers));
-  d.computers = isFinite(c) ? clamp(c, 0, 3) : 0;
+  d.computers = isFinite(c) ? clamp(c, 0, 5) : 0;   // h305: the clamp rises 0–3 → 0–5 — the shipped count carries the two new tiers, no new field
   var rd = Math.floor(Number(e.revDay));
   d.revDay = isFinite(rd) ? Math.max(0, rd) : 0;
   S.ent = d;
@@ -42212,16 +42890,24 @@ var Ent = {
   buyComputer: function(){
     var E = S.ent; if (!E) return;
     if (!E.warehouse){ refuse("💻 Computers need the warehouse's desks first.", "🏢 Dark Market"); return; }
-    if (E.computers >= 3){ refuse("💻 Three computers is the full setup — the operation runs at capacity.", "🏢 Dark Market"); return; }
-    if (Money.funds() < 600){ refuse("💻 A computer is $600 — you have $" + Money.funds() + " total.", "🏢 Dark Market"); return; }
-    if (!money(-600, "💻 Computer — 🏢 Dark Market")) return;
+    if (E.computers >= 5){ refuse("💻 Five computers is the full setup — the operation runs at capacity.", "🏢 Dark Market"); return; }
+    // h305: tiers 1–3 keep the shipped $600 desktop price and refusal verbatim; tier 4 is the 🖥️ Server Rack, tier 5 the 🛰️ Server Cluster
+    var price305 = E.computers === 3 ? ENT_RACK305 : (E.computers === 4 ? ENT_CLUSTER305 : 600);
+    if (Money.funds() < price305){
+      if (E.computers === 3){ refuse("🖥️ The server rack is $30,000 — you have $" + Money.funds() + " total.", "🏢 Dark Market"); return; }
+      if (E.computers === 4){ refuse("🛰️ The server cluster is $90,000 — you have $" + Money.funds() + " total.", "🏢 Dark Market"); return; }
+      refuse("💻 A computer is $600 — you have $" + Money.funds() + " total.", "🏢 Dark Market"); return;
+    }
+    if (!money(-price305, E.computers === 3 ? "🖥️ Server Rack — 🏢 Dark Market" : (E.computers === 4 ? "🛰️ Server Cluster — 🏢 Dark Market" : "💻 Computer — 🏢 Dark Market"))) return;
     E.computers++;
     // Computer 2's crew management is DEFERRED with crew (see the
     // header) — the purchase, the desk and the revenue tier are real.
     var lines = {
       1: "💻 COMPUTER 1 ONLINE — the storefront is LIVE: revenue starts with the day tick, $50/day to your Bank.",
       2: "💻 COMPUTER 2 ONLINE — the second desk hums and the storefront runs hotter: $85/day to your Bank.",
-      3: "💻 COMPUTER 3 ONLINE — the full rig: revenue $120/day, and 🌿 Production yields jump by half from here."
+      3: "💻 COMPUTER 3 ONLINE — the full rig: revenue $120/day, and 🌿 Production yields jump by half from here.",
+      4: "🖥️ SERVER RACK ONLINE — the storefront scales: revenue $155/day to your Bank.",
+      5: "🛰️ SERVER CLUSTER ONLINE — the full machine: revenue $190/day, and the operation runs itself."
     };
     Announce.post({ icon: "💻", text: lines[E.computers], cause: "🏢 Dark Market" });
     Scene.bgDirty = true;
@@ -42284,11 +42970,11 @@ function entSectionHTML(ph){
     h += "<p><b>🏭 Warehouse — $5,000.</b> One big payment, yours forever — no rent, no landlord. A real place (🚶 Places) with desks for the 💻 computers that run the whole operation.</p>" +
       '<button class="big-btn" data-en="warehouse">🏭 Buy the warehouse — $5,000</button>';
   } else {
-    h += "<p>🏭 <b>Warehouse: owned</b> — it's a 🚶 Places place. Computers: <b>" + E.computers + " / 3</b>.</p>";
-    var tiers = ["", "🛍️ Storefront — sells daily, revenue ON", "📡 Remote Work — the second desk", "⚙️ Production Sync — 🌿 Production +50%"];
-    for (var i = 1; i <= 3; i++){
+    h += "<p>🏭 <b>Warehouse: owned</b> — it's a 🚶 Places place. Computers: <b>" + E.computers + " / 5</b>.</p>";
+    var tiers = ["", "🛍️ Storefront — sells daily, revenue ON", "📡 Remote Work — the second desk", "⚙️ Production Sync — 🌿 Production +50%", "🖥️ Server Rack — the storefront scales", "🛰️ Server Cluster — the operation runs itself"];
+    for (var i = 1; i <= 5; i++){
       h += '<div class="rel-row"><div class="rel-main"><div class="rel-name">💻 Computer ' + i + (E.computers >= i ? " — online ✓" : "") + '</div><div class="rel-sub">' + tiers[i] + "</div></div>" +
-        (E.computers === i - 1 ? '<button class="talk-btn" data-en="computer">Buy $600</button>' : "") + "</div>";
+        (E.computers === i - 1 ? '<button class="talk-btn" data-en="computer">Buy $' + (i === 4 ? "30,000" : (i === 5 ? "90,000" : "600")) + '</button>' : "") + "</div>";
     }
     var rev = Ent.revenue();
     h += rev > 0
@@ -47338,7 +48024,7 @@ var WORLD_EVENTS49 = [
   { t: "🔥 Your old comment went mini-viral", b: "Something you typed weeks ago just caught fire — the replies are still climbing.", w: ["phone"], cs: [["🔥 Ride the wave", "viral", "Followers poured in while you watched."], ["🌿 Log off anyway", "fun8", "You let it burn without you. Suspiciously healthy behavior."]] }
 ];
 function defaultWorldEv(){
-  return { lastHour: -9999, pending: null, drugDoor: false, drugDoorDay: 0, socialDoor: false, socialDoorDay: 0, connect: null };
+  return { lastHour: -9999, pending: null, drugDoor: false, drugDoorDay: 0, socialDoor: false, socialDoorDay: 0, connect: null, recentBeats303: [] };   // h303: the ONE new field — the recent-beats ring on the dealt-event home (S.we); old saves carry (it starts empty)
 }
 function loadWorldEvFromSave(){
   var d = defaultWorldEv();
@@ -47349,9 +48035,10 @@ function loadWorldEvFromSave(){
   d.drugDoorDay = num(w.drugDoorDay, 0);
   d.socialDoor = w.socialDoor === true;
   d.socialDoorDay = num(w.socialDoorDay, 0);
+  if (Array.isArray(w.recentBeats303)) d.recentBeats303 = w.recentBeats303.filter(function(x){ return typeof x === "string"; }).slice(-5);   // h303: the ring rides the load reconcile (unknown ids are harmless — eligibility re-checks every deal)
   if (w.connect && typeof w.connect === "object" && w.connect.name)
     d.connect = { name: String(w.connect.name).slice(0, 30), girl: w.connect.girl === true, metDay: num(w.connect.metDay, 0) };
-  if (w.pending && typeof w.pending === "object" && ["pool", "door1", "door2", "jump272"].indexOf(w.pending.kind) >= 0){   // h272: the jump-in door's pending kind rides this same whitelist, so a reload mid-sheet keeps the beat standing
+  if (w.pending && typeof w.pending === "object" && ["pool", "door1", "door2", "jump272", "adult303"].indexOf(w.pending.kind) >= 0){   // h272: the jump-in door's pending kind rides this same whitelist, so a reload mid-sheet keeps the beat standing
     d.pending = {
       kind: w.pending.kind,
       t: typeof w.pending.t === "string" ? w.pending.t : null,
@@ -47425,6 +48112,7 @@ var WorldEv = {
   },
   onHour: function(){
     if (Math.random() < 0.13) WorldEv.maybe();
+    WorldEv.adultTick303();   // h303: 🎲 the adult beat table rides this same hourly door — its own daily roll lives inside
   },
   maybe: function(){
     if (!S || !inLife || !S.we) return;
@@ -47631,6 +48319,268 @@ var WorldEv = {
       Announce.post({ icon: "🙈 Not yet. The app waits. It is very good at waiting.", cause: "🚪 Everybody is on it" });
     }
     saveGame();
+  }
+};
+
+/* =====================================================================
+   h303 — 🎲 MORE LIFE IN THE ADULT DAYS (upgrade #2 of four, approved
+   by the owner Dec 25, 2026: "yes you can do all the upgrades!".
+   Evidence from the full-lifecycle playtest: adult and old-age days
+   blur — "the daily loop is the dull part: cook three times, shower,
+   sleep, decline the same offers, dismiss the same pop-ups; a birthday
+   only every five days makes the road long and samey. The game is at
+   its best when something NEW happens." Kids' days are full (school,
+   beats, family); adult days deal almost nothing of their own.)
+   CENSUS (read from the shipped h302 code, never assumed):
+   (1) THE DEALT-EVENT SYSTEM — WorldEv is the ONE dealt-event door:
+       onHour rolls 0.13/hour into maybe(), which checks its DOORS
+       before the pool (Door 1 the street connection, 14+ on Maple
+       Street; Door 2 social media; Door 3 the h272 jump-in, minors
+       only), then deals uniformly from WORLD_EVENTS49 filtered by
+       WorldEv.tag() — "school" at school, "street" on Maple Street,
+       "vac" on vacation, "any" EVERYWHERE ELSE. The pool's 13 events
+       carry w-tags school / street / college / work / vac / phone —
+       and NO event carries "any", and tag() never returns "work" or
+       "college". So the real per-day dealing rate for an adult AT
+       HOME (tag "any") is ZERO — the pool is empty there; an adult
+       only ever meets the street subset (vending / twenty / dog /
+       busker) while standing on Maple Street, behind the 3-game-hour
+       cooldown (S.we.lastHour) and the 0.13 hourly roll. School
+       events are kids' days by place; work/college events are
+       unreachable by tag. That is the drought, in the code's own
+       numbers.
+   (2) THE h279 POPULATION DRAMA happens AROUND the player: beats
+       land between the POP277 city residents (couples form, feuds,
+       appointments kept) and are stamped on the RESIDENTS' records
+       (f.beat279); the player can only WITNESS it — a gossip line, a
+       Presence reason on a profile. Nothing in h279 happens TO the
+       player: no sheet, no choice, no settlement on the player's
+       own records. The adult table below is the complement: small
+       things that happen TO the player, with the player's own pick.
+   (3) THE h296 ARRIVAL LANE LAW — every uninvited beat rides it:
+       arrivalBlocked296() (a presentation up, a Busy card running,
+       the phone open) sends the attempt to PopQ.queueArrival296,
+       which presents only at a civilized moment and marks the
+       shipped Pace144 gap. WorldEv.present itself rides Pace144.
+       The adult table obeys both, below.
+   THE BUILD — one system: an adult beat table on the ONE dealt-event
+   door (WorldEv).
+   (a) THE TABLE — ADULT_BEATS303, dealt to players 18+ only, at the
+       named daily chance ADULT_BEAT_CHANCE303 = 0.5 (roughly every
+       other day): WorldEv.onHour — the shipped hourly door — runs
+       adultTick303, which rolls ONCE per game day (the day marker
+       WorldEv._adultDay303 is runtime-only, never saved, exactly
+       like the shipped _paceOk144 flag). A dealt beat presents
+       through the shipped doors: S.we.pending {kind:"adult303"}
+       (the shipped pending shape, its kind whitelisted in
+       loadWorldEvFromSave beside pool/door1/door2/jump272),
+       WorldEv.present → the ONE modal door + the Pace144 gate, the
+       shipped 3-hour cooldown stamp, and the shipped "Decide later"
+       deferral (WorldEv.dismiss's fall-through restores the
+       cooldown and clears pending — ✕ on an adult beat is that same
+       deferral, never a settlement). Settlements ride ONLY the
+       shipped writers: money() for cash, Rel.bumpBond for people,
+       adjNeed for needs, Announce.post for the journal line.
+       Flavors, in the world's own voice: an old friend back in
+       town, a work story, a neighbor favor asked and (its own beat)
+       returned, family news that is actually news, a town happening
+       on Maple Street (a real place), a small found-money moment, a
+       small setback, a stranger kindness. RETIREES (the shipped
+       career read: S.work.retired82) draw their own flavors of the
+       same table — a pension-day beat, an old-colleague beat, and a
+       grandchild-generation beat — and never the work story.
+       FLAVORS READ REAL RECORDS: the friend beat needs a met person
+       standing in S.people, the family beat needs a family record
+       (Rel.treePeople's own roles: grandma/grandpa/mom/dad/sibling/
+       kid + spouse/partner), the work beat needs S.work.job
+       standing, the grandchild beat needs a grandchild record
+       standing in S.people — where a record doesn't stand, the beat
+       doesn't deal. NAMED HONESTLY: no shipped system writes a
+       grandchild-role record into S.people today (the player's
+       children stand as role "kid"; h278's babies belong to city
+       residents, a different store), so the grandchild flavor
+       stands ready behind its gate and deals only when such a
+       record stands — the rig stages one to prove the gate both
+       ways (proof (c)).
+   (b) THE VARIETY LAW — a beat cannot re-deal while it stands in
+       the recent-beats ring: S.we.recentBeats303, the ONE new field
+       (the brief's named latitude — S.we is the dealt-event home
+       the census names), a FIFO ring of the last
+       ADULT_BEAT_RING303 = 5 dealt beat ids, written at deal time
+       (a dismissed beat still stands in the ring — it was dealt).
+       No same beat twice in a row, ever; if the ring ever covers
+       the whole eligible pool, only the ring's OLDEST entry may
+       re-deal, so the table can never deadlock shut.
+   (c) THE PLAYER'S BEAT, ALWAYS — every beat is engage-or-dismiss
+       through the shipped doors; nothing auto-settles: the tick
+       only deals, settlements happen only inside chooseBeat303 on
+       the player's own tap. Beats never fire during a Busy card or
+       a presentation: a tick that lands while arrivalBlocked296()
+       stands seats the DEAL in the h296 lane
+       (PopQ.queueArrival296 "adult303") and the beat is selected
+       when its moment comes — the shipped maybe() queue semantics
+       exactly — and WorldEv.present's own Pace144 gate spaces it
+       behind the last presentation.
+   (d) KIDS AND TEENS ARE BYTE-IDENTICAL — adultTick303 returns
+       before any roll under 18; their days deal from their own
+       pools exactly as in h302.
+   FIELD LATITUDE (named): ONE new field, recentBeats303, on S.we
+   (the dealt-event home). GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL; old saves carry (the ring
+   starts empty — loadWorldEvFromSave defaults it).
+   PROOF (the build rig, headless Chromium on the shipped page,
+   __err201 empty, zero console errors): (a) a staged adult life
+   driven across 20 dealt days through WorldEv.onHour: beats land
+   at roughly the named rate (counted against ADULT_BEAT_CHANCE303
+   = 0.5/day), no beat repeats inside the ring window, and every
+   settlement matches its beat's printed numbers to the dollar/
+   point (cash beats read against S.cash, bond beats against
+   Rel.bondOf, need beats against S.needs); (b) a beat forced
+   during a staged Busy card waits in the lane and presents after
+   the card finishes (the h296 law); (c) a retiree life
+   (retired82 standing) draws retiree flavors and never the work
+   story; a staged grandchild record opens the grandchild beat;
+   an adult with no family records never draws the family beat
+   across the same span; (d) a kid life across the same span draws
+   ZERO adult beats and its WorldEv dealing is byte-identical to
+   h302; (e) the h302 control adult run — the shipped pool at home
+   tag "any" — deals zero pool events across the same span (the
+   drought, counted). Named honestly: a live random deal over days
+   of real play is phone-proof — what the rig proves is the deal
+   door itself (onHour → adultTick303 → deal/present/choose)
+   driven on the real page with staged saves, source paths
+   verified in the census above.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL — new saved state ONLY as
+   named in the field latitude (recentBeats303 on S.we); (3) the
+   stamp bumps h302 → h303 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h303); (4) ONE MOVING PART — the adult beat table on the one
+   dealt-event door only: every other system byte-identical
+   (stamp v201-h303). */
+var ADULT_BEAT_CHANCE303 = 0.5;   // h303: 🎲 the ONE daily chance — a typical adult day has a real chance of one beat, roughly every other day
+var ADULT_BEAT_RING303 = 5;       // h303: 🎲 the variety ring — a beat cannot re-deal while it stands among the last 5 dealt
+var ADULT_BEATS303 = [
+  { id: "oldfriend303", gate: "friend", t: "📬 An old friend, back in town", b: "{name} is back in Aquora for a few days and asked after you — the real ask, not the polite one.", cs: [["☕ Catch up properly", "bondMood", "Hours gone like minutes. Some people are just home with a face."], ["📱 Rain-check it", "mood2", "You kept the evening. The rain-check is real, though — they will not be in town forever."]] },
+  { id: "workstory303", gate: "work", t: "💼 A story from work", b: "The shift threw up one of those days people retell — a save, a mess, a laugh in the wrong meeting — and you were in the middle of it.", cs: [["🙋 Lean in and help carry it", "cash12", "It landed well. A small bonus found its way to you — good days at work sometimes pay twice."], ["🍵 Keep your head down", "mood3", "You watched it like weather. Sometimes that is the whole job."]] },
+  { id: "neighbor303", gate: null, t: "🪜 A neighbor's favor", b: "Next door needs a hand — a ladder held, a heavy thing moved, ten minutes of somebody else's problem.", cs: [["🪜 Lend the hand", "energyMood", "Ten minutes, one held ladder, and the street feels smaller in the good way."], ["🚪 Not today", "fun3", "You kept your day. The favor went to somebody else's afternoon."]] },
+  { id: "neighborback303", gate: null, t: "🥧 The favor comes back", b: "The neighbor from down the way appears at your door with a dish still warm — thanks, delivered the way this town delivers it.", cs: [["🥧 Accept it warm", "hunger15", "Dinner, solved by kindness. It tastes like that, too."], ["🙏 Thank them warmly", "mood3", "They insisted you take the thanks if not the dish. You took both, in the end, in spirit."]] },
+  { id: "familynews303", gate: "family", t: "📞 Family news, actually news", b: "{name} called — and for once it is not logistics. There is real news on the line, the kind that changes a season.", cs: [["📞 Stay on the line", "bondMood", "You heard all of it, properly. That is what the line is for."], ["💬 Text back later", "bondSmall", "A short text for now. The news keeps — mostly."]] },
+  { id: "townhap303", gate: null, t: "🎉 Something on Maple Street", b: "Maple Street has closed a block for a little fair — stalls, a band that knows three songs well, half the town out in the good light.", cs: [["🎉 Go wander it", "fun10", "You knew eleven people by sight and four by name by the end. That is a town working."], ["🏠 Enjoy it from home", "mood3", "The band carried through the window. Attendance by ear counts."]] },
+  { id: "foundmoney303", gate: null, t: "💵 Folded bills, coat pocket", b: "A coat you have not worn in weeks gives up folded bills you do not remember putting there. Past you, providing.", cs: [["🤲 Pocket it, gratefully", "cash15", "Fifteen dollars, courtesy of a you who planned ahead and forgot beautifully."], ["🎁 Pass it on", "mood8", "You left it where somebody having a worse week would find it. It felt better than spending it."]] },
+  { id: "setback303", gate: null, t: "🔧 A small setback at home", b: "A drip under the sink, patient as rent. Nothing dramatic — just the house asking for its ten dollars of attention.", cs: [["🔧 Fix it properly", "cashNeg10", "Ten dollars of parts and twenty minutes. The drip is a memory."], ["🪣 Bucket under it, for now", "moodNeg3", "The bucket works. The sound moves in rent-free."]] },
+  { id: "stranger303", gate: null, t: "🌧️ A stranger's kindness", b: "The rain starts sideways and a stranger tilts an umbrella your way at the crossing without making a thing of it.", cs: [["☂️ Walk under it a while", "mood8", "Dry shoulders, restored faith, no names exchanged. A perfect transaction."], ["🙏 Thank them, take the rain", "mood3", "You got wet and did not mind as much as expected."]] },
+  { id: "pension303", gate: "retired", t: "🏖️ Pension day", b: "The pension landed, quiet as ever — the week's money arriving like an old friend who never knocks anymore.", cs: [["☕ Take the morning slow", "slowMorning", "Coffee at the speed of somebody who earned the speed."], ["🧾 Sort the week's papers", "mood3", "Everything filed, nothing owed a thought. A clean desk is a kind of wealth."]] },
+  { id: "oldcol303", gate: "retired", t: "📇 An old colleague writes", b: "A name from the working years surfaces — a card, a message, a 'saw this and thought of you' from somebody who knew you when the alarm clock ran your life.", cs: [["✍️ Write back properly", "mood7", "A real reply, not a reaction. The working years feel closer and kinder."], ["📬 Mean to, later", "mood2", "You mean it, too. Later has a long list, but the name is on it."]] },
+  { id: "grandkid303", gate: "grandkid", t: "🧒 The next generation", b: "{name} — the generation after your generation — has a drawing, a question, and news that could only be told to you. The line continues, and it has your number.", cs: [["🧒 Give it your whole attention", "bondMood", "You did. It will be remembered longer than you think."], ["📞 A shorter call, this time", "bondSmall", "Short, warm, and a promise of a longer one. Kept, usually."]] }
+];
+WorldEv._adultDay303 = 0;   // h303: runtime-only day marker for the ONE daily roll (never saved — like the shipped _paceOk144 flag)
+WorldEv.beatById303 = function(id){
+  for (var i = 0; i < ADULT_BEATS303.length; i++) if (ADULT_BEATS303[i].id === id) return ADULT_BEATS303[i];
+  return null;
+};
+WorldEv.retired303 = function(){ return !!(S && S.work && S.work.retired82); };   // h303: the shipped career read (h82's retirement state on the work record)
+WorldEv.beatPerson303 = function(gate){
+  if (!S || !Array.isArray(S.people)) return null;
+  var fam = { grandma: 1, grandpa: 1, mom: 1, dad: 1, sibling: 1, kid: 1, spouse: 1, partner: 1, stepparent: 1, coparent: 1 };
+  var i, p;
+  if (gate === "family"){ for (i = 0; i < S.people.length; i++){ p = S.people[i]; if (p && fam[p.role]) return p; } return null; }
+  if (gate === "grandkid"){ for (i = 0; i < S.people.length; i++){ p = S.people[i]; if (p && (p.role === "grandkid" || p.role === "grandchild")) return p; } return null; }
+  if (gate === "friend"){ for (i = 0; i < S.people.length; i++){ p = S.people[i]; if (p && !fam[p.role]) return p; } for (i = 0; i < S.people.length; i++){ p = S.people[i]; if (p) return p; } return null; }
+  return null;
+};
+WorldEv.beatEligible303 = function(){
+  var retired = WorldEv.retired303();
+  return ADULT_BEATS303.filter(function(b){
+    if (b.gate === "retired") return retired;
+    if (b.gate === "grandkid") return retired && !!WorldEv.beatPerson303("grandkid");
+    if (retired && b.gate === "work") return false;   // a retiree's days hold no work story
+    if (b.gate === "work") return !!(S.work && S.work.job);
+    if (b.gate === "family") return !!WorldEv.beatPerson303("family");
+    if (b.gate === "friend") return !!WorldEv.beatPerson303("friend");
+    return true;
+  });
+};
+WorldEv.adultTick303 = function(){
+  if (!S || !inLife || !S.we || !S.player) return;
+  if (S.player.age < 18) return;   // h303: 18+ only — kids and teens are byte-identical to h302
+  if (typeof Jail !== "undefined" && Jail.isIn && Jail.isIn()) return;
+  if (S.clock.day === WorldEv._adultDay303) return;   // the ONE roll per game day
+  if (S.we.pending) return;   // a shipped beat already stands — the attempt waits for a free day, the roll unconsumed
+  WorldEv._adultDay303 = S.clock.day;
+  if (Math.random() >= ADULT_BEAT_CHANCE303) return;
+  if (arrivalBlocked296()){ PopQ.queueArrival296("adult303", function(){ WorldEv.dealAdult303(); }); return; }   // h303: the h296 lane law — the deal seats and is selected when its moment comes
+  WorldEv.dealAdult303();
+};
+WorldEv.dealAdult303 = function(){
+  if (!S || !inLife || !S.we || !S.player || S.player.age < 18) return;
+  if (S.we.pending) return;
+  if (typeof Jail !== "undefined" && Jail.isIn && Jail.isIn()) return;
+  var W = S.we;
+  if (!Array.isArray(W.recentBeats303)) W.recentBeats303 = [];
+  var eligible = WorldEv.beatEligible303();
+  if (!eligible.length) return;
+  var fresh = eligible.filter(function(b){ return W.recentBeats303.indexOf(b.id) < 0; });
+  var pool303 = fresh.length ? fresh : eligible.filter(function(b){ return b.id === W.recentBeats303[0]; });   // the ring covers the whole pool: only its OLDEST entry may re-deal — the table never deadlocks
+  if (!pool303.length) return;
+  var beat = pick(pool303);
+  var person = (beat.gate === "family" || beat.gate === "friend" || beat.gate === "grandkid") ? WorldEv.beatPerson303(beat.gate) : null;
+  if ((beat.gate === "family" || beat.gate === "friend" || beat.gate === "grandkid") && !person) return;   // the record fell between eligibility and deal — the beat doesn't deal
+  W.recentBeats303.push(beat.id);
+  while (W.recentBeats303.length > ADULT_BEAT_RING303) W.recentBeats303.shift();
+  var nowH = S.clock.day * 24 + Math.floor(S.clock.minute / 60);
+  W.pending = { kind: "adult303", t: beat.id, name: person ? person.name : null, prevHour: W.lastHour };
+  W.lastHour = nowH;
+  Announce.post({ icon: "🎲", text: "🎲 Life event: " + beat.t, cause: "🎲 Life event", lane: "journal" });
+  var body = person ? beat.b.replace("{name}", esc(person.name)) : beat.b;
+  WorldEv.present(
+    "<h2>" + esc(beat.t) + "</h2><p>" + body + "</p>" +
+    beat.cs.map(function(c, i){
+      return '<button class="big-btn' + (i === 0 ? "" : " alt") + '" data-cmd="we-abeat-' + i + '">' + esc(c[0]) + "</button>";
+    }).join("") +
+    '<button class="big-btn alt" data-cmd="we-later">Decide later</button>');
+  saveGame();
+};
+WorldEv.chooseBeat303 = function(i){
+  if (!S || !S.we || !S.we.pending || S.we.pending.kind !== "adult303") return;
+  var beat = WorldEv.beatById303(S.we.pending.t);
+  if (!beat){ S.we.pending = null; closeModal(); return; }
+  var c = beat.cs[i];
+  if (!c) return;
+  var person = null;
+  if (S.we.pending.name && Array.isArray(S.people))
+    for (var k = 0; k < S.people.length; k++) if (S.people[k] && S.people[k].name === S.we.pending.name){ person = S.people[k]; break; }
+  S.we.pending = null;
+  closeModal();
+  WorldEv.applyBeatFx303(beat, c, person);
+  Announce.post({ icon: "🎲", text: "🎲 " + beat.t + " — " + c[2], cause: "🎲 Adult beat" });
+  saveGame();
+};
+WorldEv.applyBeatFx303 = function(beat, c, person){
+  var key = c[1], cause = "🎲 " + beat.t;
+  switch (key){
+    case "bondMood": if (person) Rel.bumpBond(person, 4, cause); adjNeed("mood", 8); break;
+    case "bondSmall": if (person) Rel.bumpBond(person, 1, cause); adjNeed("mood", 2); break;
+    case "cash15": money(15, "🎲 Folded bills, coat pocket"); break;
+    case "cash12": money(12, "🎲 A good day at work"); break;
+    case "cashNeg10": money(-10, "🎲 Fixed the drip"); break;
+    case "mood8": adjNeed("mood", 8); break;
+    case "mood7": adjNeed("mood", 7); break;
+    case "mood6": adjNeed("mood", 6); break;
+    case "mood3": adjNeed("mood", 3); break;
+    case "mood2": adjNeed("mood", 2); break;
+    case "moodNeg3": adjNeed("mood", -3); break;
+    case "fun10": adjNeed("fun", 10); break;
+    case "fun3": adjNeed("fun", 3); break;
+    case "hunger15": adjNeed("hunger", 15); break;
+    case "energyMood": adjNeed("energy", -5); adjNeed("mood", 6); break;
+    case "slowMorning": adjNeed("energy", 6); adjNeed("mood", 8); break;
   }
 };
 
@@ -54983,6 +55933,7 @@ function actHere162(a){
     return true;   // vac-eat130 spots (vac-only registration) + plc-bagfood (your Bag travels with you)
   }
   if (a.cat === "sleep" && a.id === "couchrest194") return inRoom(place === "hopehouse" ? "Common Room" : "Living Room");   // h194: the couch rest is homed to the couch's room, not the Bedroom
+  if (a.cat === "sleep" && a.id === "quietweek306") return homeLike;   // h306: 🌙 the quiet week is lived at home — its row stands anywhere under your own roof (home or Hope House), not only at the bed
   if (a.cat === "sleep") return inRoom(place === "hopehouse" ? "Kids' Bedroom" : "Bedroom");
   if (a.cat === "shower") return inRoom("Bathroom");
   if (a.cat === "play"){
@@ -58242,6 +59193,8 @@ function handleCmd(cmd){
     case "we-choice-0": WorldEv.choose(0); break;   // Wave 13A: world-event sheet options
     case "we-choice-1": WorldEv.choose(1); break;
     case "we-choice-2": WorldEv.choose(2); break;   // h269: the runaway dog's third pick (🐕 Try to tame it) rides this same door
+    case "we-abeat-0": WorldEv.chooseBeat303(0); break;   // h303: 🎲 the adult beat sheet's picks ride this same dispatcher
+    case "we-abeat-1": WorldEv.chooseBeat303(1); break;   // h303: 🎲 the adult beat sheet's second pick
     case "dog269-tag-save": Dog269.saveTag269(); break;   // h269: 🏷️ the new name tag is written
     case "dog269-tag-keep": Dog269.keepTag269(); break;   // h269: 🏷️ the old tag's name stands
     case "dog269-give": Dog269.give269(); break;   // h269: 🤲 hand the dog back to its owner
