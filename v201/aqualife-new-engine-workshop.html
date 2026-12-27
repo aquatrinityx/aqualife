@@ -1881,7 +1881,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h307";
+var BUILD_STAMP = "v201-h315";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -2580,6 +2580,124 @@ try { document.addEventListener("pointerdown", function(){ Pace144.lastTapAt144 
    view-render repaint, the Announce lane's presentation-time
    reads, the receipt's named figure): every other system
    byte-identical (stamp v201-h298). */
+/* =====================================================================
+   h313 — 🧾 BANNERS READ THE BALANCE WHEN THEY SHOW (fix round
+   item #6, ordered by the owner Dec 26, 2026). Evidence from the
+   Dec 26 live playtest of h307, verbatim in substance: "the bottom
+   transaction/receipt banners print stale balances, replaying old
+   transactions: Day 302 'Dark Market +$120 (bank $147211)' while
+   the header bank was $147,931; Day 334 banner bank $147,931 vs
+   header $151,651; Day 399 pension banner total $151,390 vs header
+   $164,136; Day 418 banner total $152,017 vs header $166,303. They
+   lag by thousands of dollars." h298 taught the fridge banner and
+   the delivery receipt to resolve their figures at PRESENTATION
+   time — but the money announcements that ride this lane still
+   baked the balance into the text at POST time, and a busy lane
+   presents them minutes later against a moved balance.
+   CENSUS (read from the shipped h312 code, never assumed — every
+   Announce.post whose text binds a live balance read, and every
+   "(bank $…)" / "(balance $…)" tail in the file): THE MONEY
+   FAMILY, six posts, two doors plus siblings — (1) the money()
+   headline: "±$A — cause (balance $T total — $C cash + $B bank
+   [+ $P piggy])", ALL figures bound at post; this is the receipt
+   every cash settlement prints — deliveries and purchases ride
+   it (Phone2.service settles through money()), and so do the
+   business / pension / passive-income settlements of the weekly
+   cycle, whose banners ARE this headline under their own causes;
+   (2) bankMoney()'s headline: "±$A — cause (bank $B)" — the Dark
+   Market line of the playtest; (3) money()'s piggy-draw line
+   "(🐷 piggy bank $P)"; (4) money()'s bank-cover line "(cash $C)";
+   (5)+(6) Estate309.draw309's two sibling posts, in the same two
+   shapes ("(🐷 piggy bank $P)" and the bare "(balance $T total)").
+   Every one of them can present later than it posts: this lane
+   serializes (one toast at a time, TOAST_LIFETIME_MS each), holds
+   behind presentations (heldNow245 / the held245 backlog) and
+   paces uninvited posts (Pace144) — the lag is structural, not a
+   per-banner accident. CHECKED AND NOT IN THE FAMILY: the gang
+   cut's "$X on hand" (the pre-cut count the transaction itself is
+   about — a fact of the deal, not a standing balance); the Empire
+   credit line's "line balance $X" (that system's own used-figure,
+   not cash/bank/total); the Bank ledger rows' per-entry bal (the
+   ledger's own historical record, rendered from the record); the
+   money-milestone SHEET (a modal whose HTML is built when it
+   presents, from live reads — it never carried the lag). THE LIVE
+   READ THAT TELLS THE TRUTH: the h298 pattern's own stores —
+   Money.funds() (the ONE total), S.cash, S.bank.bank,
+   S.bank.piggy74 — the exact figures the dock strip (moneyStrip83)
+   prints, read at presentation.
+   THE BUILD — one system: figures resolve when they show.
+   liveBalance313 (beside renderToasts, this lane's ONE
+   presentation renderer) rewrites ONLY the standing-balance
+   tails in the showing entry's text, at the moment of showing,
+   from those live reads — the headline tail rebuilt whole (its
+   piggy part riding exactly while a piggy balance stands, the
+   post-time shape rule read live), the bare "(balance $T total)",
+   "(bank $B)", "(cash $C)" and "(🐷 piggy bank $P)" tails each
+   re-read from their own store. renderToasts runs it over the
+   resolved text (posted text or a liveText298 resolution alike).
+   What a banner says about the TRANSACTION — the +$120 that just
+   settled, the item bought, the price paid — is never touched:
+   the patterns match only the parenthetical tails, so the
+   transaction line is byte-identical, and a banner that presents
+   immediately re-reads the figures it just wrote (byte-identical
+   to h312). No amounts, prices, income rates or settlement
+   timing change. The journal keeps the post-time line as the
+   timestamped record (h298's law, untouched); the dedupe key,
+   the batching/grouping and the pump are untouched. NEW SAVED
+   FIELDS: NONE (the read is a pure function of live state at
+   presentation — runtime-only).
+   PROOF (the build rig, headless Chromium, the shipped page's
+   own doors with staged state, __err201 empty, zero console
+   errors — the only failed requests were the sandbox proxy
+   refusing the Google Fonts stylesheet and the tracker's own
+   Google Form pings, identical on the control; control = the
+   h312 file driven identically): (a) STALE, REPRODUCED on h312 —
+   a bankMoney(+120, "🌑 Dark Market") headline posted behind a
+   modal hold, the bank then moved +$3,720 through bankMoney
+   itself: h312 presents "+$120 — 🌑 Dark Market (bank $60120)"
+   while the on-screen dock reads "🏦 $63840"; the money()
+   headline likewise: a −$35 grocery delivery posted in a hold,
+   the bank moved +$5,000 — h312 presents "(balance $65805
+   total — $1965 cash + $63840 bank)" against live $70,805 /
+   $68,840. (b) h313, the identical sequences: the Dark Market
+   banner presents "(bank $63840)" — the dock's own figure to
+   the dollar ("💵 $2000 · 🏦 $63840 · 🐷 $0"); the delivery
+   receipt presents "(balance $70805 total — $1965 cash +
+   $68840 bank)", every part equal to the live read at the
+   moment of presentation. (c) the transaction parts are
+   byte-identical in both runs ("+$120 — 🌑 Dark Market",
+   "−$35 — 🛒 Grocery delivery" — only the tails moved). (d) an
+   immediately-presented banner (no hold, the player's own tap
+   feedback) is byte-identical to h312: "🏦 +$50 — 🏦 Interest
+   (bank $68890)" on both. (e) the h298 seats land exactly as
+   proven there: the fridge banner posted on a truly empty
+   fridge and stocked before presentation never shows (the
+   journal keeps its line); still empty at presentation it
+   presents byte-identical to h312; the low-battery warning
+   posted at the 20% crossing presents "at 4%" on both builds.
+   NAMED HONESTLY: the piggy-draw, bank-cover and estate-draw
+   tails ride the same one read and their shapes are verified
+   in the source above, but the rig did not drive them live —
+   the piggy/cover lines fire only inside money()'s walletless
+   and auto-cover resolutions and the estate tails only inside
+   a death-switch settlement, none of which the rig staged;
+   the two doors the playtest evidence names (bankMoney and
+   the money() headline, deliveries included) are driven and
+   proven above.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the
+   owner's Google Form under type "Other", random install ID
+   only, Settings → Data & Save toggle ON by default, explicit
+   OFF = zero pings (owner, Nov 9, 2026: "Keep my stats tracker
+   ON by default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields;
+   (3) the stamp bumps h312 → h313 exactly once at each
+   established location (BUILD_STAMP + this changelog entry;
+   the Settings version row is dynamic — it reads BUILD_STAMP
+   and so reads h313); (4) ONE MOVING PART — the announcement
+   lane's balance read only (liveBalance313 + its one call in
+   renderToasts): every other system byte-identical (stamp
+   v201-h313). */
 var Announce = {
   queue: [],   // h75: WAITING toast-lane entries {id, icon, text, cause} — the lane shows ONE at a time (showing75)
   nextId: 1,
@@ -2873,6 +2991,43 @@ function annLine75(icon, text){
   var t = annStrip75(ic, text);
   return ic ? (ic + " " + t) : t;
 }
+/* h313 — 🧾 THE ONE PRESENTATION READ FOR STANDING BALANCES: the
+   money family's announcement lines carry their standing-balance
+   figures as a parenthetical tail — the money() headline's
+   "(balance $T total — $C cash + $B bank[ + $P piggy])", bankMoney's
+   "(bank $B)", money()'s bank-cover line "(cash $C)", the piggy
+   draw lines' "(🐷 piggy bank $P)", and the estate draw's bare
+   "(balance $T total)" — every one of them bound at POST time, while
+   the lane above serializes, holds (held245) and paces, so a banner
+   can present minutes later against a moved balance and print a
+   figure the header no longer holds (the Dec 26 playtest: "Dark
+   Market +$120 (bank $147211)" under a $147,931 header). This read
+   is the h298 law extended to that family AT THE LANE'S ONE
+   PRESENTATION SEAT: renderToasts runs it over the showing entry's
+   text at the moment the banner shows, and each tail is rebuilt
+   from the same live stores the dock strip prints (Money.funds() /
+   S.cash / S.bank.bank / S.bank.piggy74 — the headline's piggy part
+   rides exactly while a piggy balance stands, the post-time shape
+   rule read live). ONLY the tails are rewritten: the transaction
+   the line reports (the ±$ amount, the cause, the item, the price)
+   is never touched, a line carrying no tail passes through
+   byte-identical, and a banner that presents in the same breath it
+   posts re-reads the figures it just wrote — byte-identical to
+   h312. The journal keeps the post-time line as the timestamped
+   record, exactly as h298 left it. */
+function liveBalance313(txt){
+  if (!S || typeof txt !== "string" || txt.indexOf("$") < 0) return txt;
+  var bank313 = (S.bank && isFinite(S.bank.bank)) ? S.bank.bank : 0;
+  var piggy313 = (S.bank && isFinite(S.bank.piggy74)) ? (S.bank.piggy74 || 0) : 0;
+  var total313 = (typeof Money !== "undefined" && Money.funds) ? Money.funds() : (S.cash + bank313 + piggy313);
+  var out313 = txt.replace(/\(balance \$-?[\d,]+ total — \$-?[\d,]+ cash \+ \$-?[\d,]+ bank( \+ \$-?[\d,]+ piggy)?\)/,
+    function(){ return "(balance $" + total313 + " total — $" + S.cash + " cash + $" + bank313 + " bank" + (piggy313 > 0 ? " + $" + piggy313 + " piggy" : "") + ")"; });   // a replacer FUNCTION, never a $-string: a balance like $1965 would otherwise read its own "$1" as a group reference and eat a digit
+  out313 = out313.replace(/\(balance \$-?[\d,]+ total\)/g, function(){ return "(balance $" + total313 + " total)"; });
+  out313 = out313.replace(/\(bank \$-?[\d,]+\)/g, function(){ return "(bank $" + bank313 + ")"; });
+  out313 = out313.replace(/\(cash \$-?[\d,]+\)/g, function(){ return "(cash $" + S.cash + ")"; });
+  out313 = out313.replace(/\(🐷 piggy bank \$-?[\d,]+\)/g, function(){ return "(🐷 piggy bank $" + piggy313 + ")"; });
+  return out313;
+}
 function renderToasts(){
   var el = document.getElementById("toasts");
   if (!el) return;
@@ -2883,6 +3038,7 @@ function renderToasts(){
      it is read. A resolver that throws falls back to the posted text. */
   var txt298 = t ? t.text : "";
   if (t && t.liveText298){ try { txt298 = String(t.liveText298()); } catch(err298){ txt298 = t.text; } }
+  if (t) txt298 = liveBalance313(txt298);   // h313: whatever text presents — posted or liveText298-resolved — has its standing-balance tails re-read live at this same moment (see liveBalance313 above); a line with no tail is untouched
   el.innerHTML = t
     ? '<div class="toast">' + esc(annLine75(t.icon, txt298)).replace(/\n/g, "<br>") +
       (t.cause ? '<span class="why">↳ Why: ' + esc(t.cause) + "</span>" : "") + "</div>"
@@ -3217,6 +3373,144 @@ function celebrate141(title, sub, size){
    pending owner pick (age 0–2 socials) and is skipped on purpose;
    (4) ONE MOVING PART — the uninvited-beat arrival law only: every
    other system byte-identical (stamp v201-h296). */
+/* =====================================================================
+   h308 — 🚪 POP-UP LAW, ROUND 2: CLOSE THE HOLE (fix round item #1,
+   ordered by the owner Dec 26, 2026. Evidence: the Dec 26 live
+   playtest of the published h307 build — "Pop-ups WAIT during
+   shower/cook/PIN — BROKEN. Drug-deal, brand-deal, camera and
+   viral-comment modals fired constantly and interrupted actions
+   mid-flight… Nothing was ever held for afterward." h296 seated
+   ten census paths and its rig proved seating during a STAGED
+   Busy card — real play broke it anyway. This build found the
+   actual bypasses.)
+   CENSUS (the shipped h307 code, read — and every mechanism below
+   REPRODUCED in the build rig on the h307 file before a line
+   moved; headless Chromium driving the real page's own doors with
+   staged lives, __err201 empty, zero console errors):
+   (1) Pop3.buyerTick — THE DRUG-DEAL / LSD-SALE OFFERS (the
+       "buyer-ask" sheet: named regulars — Hector, Quinn… — and
+       the GIRL/BOY name pool — Sherry, Kamaria, Aisha, Naomi…).
+       NEVER IN THE h296 CENSUS AT ALL. It rides Pop3.onMinute on
+       the Bus "minute" line and checked Modal.current ONLY before
+       opening buyerSheet() directly. A Busy card is not a modal
+       and the phone surface is not a modal, so the check passed
+       mid-action. RIG-PROVEN ON h307: forced during a real shower
+       (shower132) → "buyer-ask" opened over the running shower;
+       forced during a real cook (a Line Cook work shift) → opened
+       over the shift; forced at the phone unlock with PIN "12"
+       entered → opened over the lock pad. The same minute-bus
+       seat explains the quiet-week / Hospital-travel / check-in /
+       flu-shot sightings: those taps' flows stand no modal while
+       the bus fires inside them.
+   (2) WorldEv.present — THE VIRAL-COMMENT MODAL (the pool's
+       mini-viral event; Doors 1–3 and the h303 adult beats
+       present through this same seat). maybe() reads the h296 law
+       at ROLL time, but present()'s h144 pacing deferral
+       (Pace144.defer144 — a SECOND presentation system: its own
+       queue, its own timer) re-presents when the 20 s gap passes
+       with NO arrival re-check. RIG-PROVEN ON h307: a pool sheet
+       presented while free-but-paced deferred (Pace queue 1, no
+       modal); the player started a shower; the gate's pump then
+       opened "worldev" over the running shower. (Control:
+       maybe() itself during a shower seats correctly — the hole
+       is only the deferral's re-presentation.)
+   (3) Money.openMilePop — THE SIBLING sharing bypass (1)'s exact
+       mechanism: the money-milestone announcement sheet, fired
+       from checkMilestones inside money() (any flow, the day
+       chain included) and drained by renderPanel, Modal.current
+       the only check at both doors. RIG-PROVEN ON h307: funds
+       crossed a milestone mid-shower → "milestone" opened over
+       the running shower.
+   (4) THE FAME FAMILY (brand deal 🤝, the 🎤 on-camera interview,
+       fame-deal132) — NO BYPASS AT ITS DOORS: rig-forced on h307
+       during a real shower, at the phone unlock (brand deal AND
+       interview, PIN "12" entered) and inside a quiet-week tap,
+       every offer SEATED in the lane under the h296 law and the
+       PIN stayed undisturbed. The playtest's brand-deal sighting
+       is not reproducible at any law member; it traces to a day
+       roll landing at a moment no law member stands (the midnight
+       tick while the player works the dock sheet — a surface the
+       h228 census deliberately never counted, the player's own
+       navigation), which is the shipped law's own scope, not a
+       bypass of it. NO Fame code changes in this build.
+   EXAMINED AND LEFT, NAMED: the WYWO recap drain (fires only at
+   the player's own homecoming / modal-close moments, never
+   bus-fired); the birthday wish sheet (the birthday beat's own
+   sheet, born inside its held presentation moment); the trait
+   offers (their own shipped deferral law, decision grain);
+   Stage2.knockPresent's Pace deferral (its deferred call
+   re-enters knockPresent, whose head re-reads the arrival law —
+   no unchecked re-presentation); Calls (incoming calls keep
+   their shipped behavior, per the brief); every genuine PopQ
+   DECISION seat (byte-identical, per the brief).
+   THE BUILD — one system, the arrival law completed at the three
+   proven seats; no second queue, no per-modal patch:
+   · Pop3.buyerTick: the h296 arrival read stands where the
+     Modal-only check stood. While the law stands, the tick seats
+     in the ONE PopQ lane as an arrival ("buyer308") and the roll
+     stays unconsumed; the seat re-runs buyerTick at the civilized
+     moment (the Maple / WorldEv re-run grain), so the buyer, the
+     roll and the day stamp settle at presentation exactly as a
+     modal-deferred tick always did. Free and clear, the tick is
+     byte-identical to h307.
+   · WorldEv.present: the arrival read stands at the head of the
+     ONE presenter, before the h144 pacing check. While the law
+     stands, the settled sheet seats in the lane
+     ("worldev-present308") — pending, contents and effects
+     untouched — and the seat re-enters present(), so the shipped
+     Pace144 grain still governs the actual open; a sheet the gap
+     defers from a free moment can no longer land mid-action,
+     because the deferral's re-entry passes this same read.
+   · Money.openMilePop: the shipped Modal check stands; behind it,
+     while the arrival law otherwise stands, the sheet seats in
+     the lane ("milestone308") and milePop — the shipped pending
+     record — stays set, so the seat is lossless (a reload drains
+     it through renderPanel exactly as shipped) and the seat
+     re-runs this same door. The seat is also taken whenever the
+     lane already holds a waiting seat, so this door's own
+     renderPanel drain can never leapfrog an earlier arrival
+     (rig-proven on the first h308 pass: the drain fired at an
+     Activity's finish, ahead of the lane); free, clear and
+     lane-empty, the sheet presents exactly as shipped.
+   NOTHING IS DELETED AND NOTHING IS MADE RARER: every offer
+   still arrives — at a civilized moment, in arrival order, under
+   the shipped Pace144 gap (pumpSheets' arrival discipline is
+   untouched). Player-tapped doors, incoming calls and genuine
+   PopQ DECISION sheets are byte-identical.
+   PROOF (the build rig, headless Chromium on the real page,
+   __err201 empty, zero console errors): (a) the h307 control
+   reproduced the shower, cook-shift and PIN interruptions with
+   the named buyer offer, the milestone sheet mid-shower, and
+   the viral sheet's deferral landing mid-shower (the census
+   above); (b) on h308, the same forced offers during a real
+   shower, a real cook shift, the phone unlock (PIN "12" entered
+   — the entry undisturbed, pinBuf still "12") and a quiet-week
+   tap: NOTHING presents mid-action; each presents exactly once
+   afterward, in arrival order; (c) idle and free, the same
+   offers present as shipped; (d) a PopQ decision sheet (the
+   sick ask) and an incoming call behave byte-identically to
+   h307. NAMED HONESTLY: a live random deal over days of play is
+   phone-proof — the rig forces each family's own door with its
+   rolls staged, the source paths verified in the census; the
+   travel/check-in/flu-shot sightings share buyerTick's proven
+   minute-bus seat and were not separately driven.
+   NEW SAVED FIELDS: NONE (the three lane seats are runtime-only,
+   as the shipped PopQ lane already is; milePop and buyerDay are
+   the doors' own shipped records, written exactly where shipped
+   code writes them). ONE MOVING PART: the arrival law's
+   completion only.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields;
+   (3) the stamp bumps h307 → h308 exactly once at each
+   established location (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic and reads h308); (4) ONE
+   MOVING PART — the arrival law's completion only: every other
+   system byte-identical (stamp v201-h308). */
 function arrivalBlocked296(){
   if (typeof presentationOpen228 === "function" && presentationOpen228()) return true;   // a presentation is up (modal / PopQ pop / day card / ringing call / drive scene / Settings — the h228 read)
   if (typeof Activity !== "undefined" && Activity.current) return true;                    // a Busy/process card is running (cook, shower, work, sleep…) — the h296 member presentationOpen228 never read
@@ -7744,6 +8038,202 @@ function setPlan(id){
   Announce.post({ icon: p.icon, text: "Plan: " + p.name + tail, cause: "📶 Phone plan" });
 }
 
+/* =====================================================================
+   h315 — ✍️ THE WORDS MATCH THE FAMILY (fix round item #8, the last
+   of the round, ordered by the owner Dec 26, 2026). Evidence from
+   the Dec 26 live playtest of h307: a newborn dealt a SINGLE DAD
+   family (Santiago, 25) — "The reveal itself did NOT name the
+   parents — the dad's name appears later in carry banners and in
+   ❤️ Social → Family"; and "'Mom & Dad' wording appears throughout
+   despite the Single Dad deal (Care Circle weekend 'Mom & Dad
+   home', Emma 'covered until Mom and Dad get home', '$20 — Mom &
+   Dad paid for the sitter')". And from Leg 1: the death screen said
+   only "Ricardo passed at 98" — the cause ("passed away
+   peacefully… 🕊️ Old age") existed only in the Journal. Three copy
+   faults, one family: the words didn't read the life that was
+   actually dealt.
+   CENSUS (read from the shipped h314 code, never assumed):
+   (1) THE PARENTS ON RECORD — the dealt parents stand in S.people
+   with roles mom / dad (buildWorld deals them from the origin:
+   origin "dad" deals NO mom, origin "mom" deals NO dad; the
+   existing-family swap in Birth291.maybe seats the population
+   couple under their own pop277 ids with mom/dad roles and first
+   names), plus stepparent / coparent records where dealt. The
+   shipped ordered read is CareCircle187.parents() (mom, dad,
+   stepparent, coparent); parents315() below mirrors that exact
+   order over the same records. anyCaregiverHome() reads mom/dad
+   Presence for "home". Household.caregiver()/caregiverName()
+   already read mom-else-dad by name (the ask-for-a-phone sheet
+   already names the real caregiver — left byte-identical).
+   (2) EVERY HARD-CODED TWO-PARENT SURFACE the sweep found (code
+   only; changelog prose and the static SCRIPTED dialogue pools are
+   named separately): the kid-device gift doors (refusals ×3, the
+   phone snap, the phone/tablet gift announcements, the add-service
+   cause) and their Me-tab buttons (kidDeviceBtnsHTML ×3); Coverage
+   (the errand-return arrival, the $20 booking payer line, the
+   resolveEarly "Mom came home", the endShift "are back", the
+   letIn arrival); SitterWatch174's two caught/found "who" lines
+   (party + neglect, the "home" branch); the Care Circle board's
+   weekend line for the player-as-little-one; the 🧸 Babysitter
+   card's four states (covered-home / booked / present / lapsed);
+   and the SCRIPTED sibling + sitter dialogue pools, adapted at
+   their ONE pick door (scriptedEntry). NOT two-parent surfaces,
+   left byte-identical: the ORIGINS origin labels (the "two"
+   origin IS Mom + Dad, dealt as such), roleLabel's Mom/Dad role
+   words, the creator's hidden Mom/Dad name fields (h291: hidden,
+   undealt names are never read), and every Hope House / foster /
+   dorm surface that names Ms. Rivera / Mr. Chen / the house
+   rather than parents (the CPS lines' "your parents are no longer
+   your household" speaks of parents as a class at the moment they
+   stop standing — shipped words kept).
+   (3) THE REVEAL — openBornInto read ONLY the existing-family
+   marker (bornInto291 → Pop277.personRecord for momId/dadId) and
+   only when BOTH resolved; a fresh-dealt family got NO parent
+   line at all — just the origin label ("Single Dad") and its
+   description.
+   (4) THE DEATH RECORD — Health.die writes H.death = {cause, day,
+   age, level, name} and posts the cause lines to the Journal
+   through Announce (oldage: "🕊️ {name} passed away peacefully at
+   {age}, after a full life…" with cause "🕊️ Old age"; Starvation:
+   the starved line; every other cause: "{icon} {TITLE} — {name},
+   age {age}…"), and S.rel.history carries def.title as the cause.
+   Health.showDeathSheet rendered heading + body from the same
+   record but printed NO cause line in the oldage-with-a-child
+   shape (the playtest's shape) — the cause lived only in the
+   Journal and the family tree.
+   THE BUILD — one system: copy reads the record. The reads below
+   (parents315 and its phrase helpers, bornIntoParentsLine315,
+   deathCauseLine315) are pure reads over records that already
+   stand — S.people parent roles, the bornInto291 marker +
+   Pop277 records, the H.death record + Health.DEATH_CAUSES.
+   (a) THE REVEAL names the dealt parent(s) by their real names on
+   BOTH paths: the existing-family line keeps its shipped words
+   when both parents resolve (and names the one when only one
+   does); a fresh-dealt family now gets its own line — both
+   parents named when both stand, the one parent named when one
+   stands ("Santiago — Dad carries it all", in the shipped grain),
+   and an honest house line when neither stands (Hope House names
+   Ms. Rivera and the house; the dorm names Mr. Chen; the alley
+   names itself — no invented parents anywhere).
+   (b) EVERY SURFACE IN CENSUS (2) speaks of the family that
+   stands, through the same helpers: both parents named when both
+   stand, the one parent named when one stands (grammar follows
+   the count — isn't/aren't, gets/get, is/are), and the honest
+   household word when neither does ("the grown-ups" / "the
+   household" / Hope House). The named surfaces settle
+   IDENTICALLY — only the words change: Coverage.book still books
+   the same sitting (the $20 line still says $20, now naming the
+   parent(s) who pay), coverage still ends when it ends, the gift
+   doors still refuse and grant through the same gates.
+   (c) THE DEATH SHEET prints the cause line the Journal already
+   carries — deathCauseLine315 returns, word for word, the
+   Announce text Health.die posts for that cause (old age,
+   starvation, and every shipped cause through the one
+   DEATH_CAUSES table), and showDeathSheet prints it under the
+   body in every shape. No numbers, gates, settlements, or
+   structures change anywhere — words only, each read live from
+   the record it describes.
+   PROOF (driven on the real page in the build rig, staged saves
+   through the shipped doors, __err201 empty, zero console errors):
+   (a) a staged Single Dad birth (Santiago): the reveal names
+   Santiago and no "Mom" appears in the opening, the Care Circle
+   weekend line, or the sitter lines; the sitter-payment line
+   names Santiago and the booking settles the same $20 shape;
+   (b) a staged two-parent birth: the same surfaces name both
+   parents; (c) a Hope House life: the house surfaces keep their
+   shipped words and the reveal names the house, never a parent;
+   (d) a staged death by old age: the death sheet prints the
+   cause line matching the Journal's line for the same death;
+   (e) the h314 control shows the faults (unnamed reveal,
+   "Mom & Dad" in a Single Dad life, causeless death sheet).
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields —
+   every h315 read is off records that already stand (S.people,
+   bornInto291, H.death) and the helpers are runtime-only;
+   (3) the stamp bumps h314 → h315 exactly once at each
+   established location (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic — it reads BUILD_STAMP and so
+   reads h315); (4) ONE MOVING PART — the named copy reads only:
+   every other system byte-identical (stamp v201-h315). */
+function parents315(){
+  if (!S || !S.people) return [];
+  var order315 = { mom: 0, dad: 1, stepparent: 2, coparent: 3 };   // h315: the CareCircle187.parents() order, over the same S.people parent records
+  return S.people.filter(function(p){ return p && order315[p.role] !== undefined; }).sort(function(a, b){ return order315[a.role] - order315[b.role]; });
+}
+function parentsJoin315(){
+  var n = parents315().map(function(p){ return p.name; });
+  if (!n.length) return "";
+  if (n.length === 1) return n[0];
+  return n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+}
+function householdWord315(){
+  // h315: the honest household word when NO parent stands — the house that actually stands, never an invented parent
+  if (S && ((S.house && S.house.residence === "hopehouse") || (S.player && S.player.origin === "orphan"))) return "Hope House";
+  if (S && ((S.house && S.house.residence === "boarding") || (S.player && S.player.origin === "boarding"))) return "the dorm";
+  return "the household";
+}
+function parentsSubject315(){ var j = parentsJoin315(); return j ? j : householdWord315(); }
+function parentsSubjectCap315(){ var s = parentsSubject315(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function parentsNotHome315(){
+  var ps = parents315();
+  if (!ps.length) return "No parent is home to ask right now.";
+  return parentsJoin315() + (ps.length === 1 ? " isn't" : " aren't") + " home to ask right now.";
+}
+function untilParentsHome315(){
+  var ps = parents315();
+  if (!ps.length) return "until the grown-ups get home";
+  return "until " + parentsJoin315() + (ps.length === 1 ? " gets" : " get") + " home";
+}
+function parentsBack315(){
+  var ps = parents315();
+  if (!ps.length) return "The grown-ups are back.";
+  return parentsJoin315() + (ps.length === 1 ? " is" : " are") + " back.";
+}
+function caregiverHome315(){
+  // h315: the mom/dad the Presence truth places AT HOME right now (anyCaregiverHome's own read, returning the person)
+  if (!S || !S.people) return null;
+  var out = null;
+  S.people.forEach(function(p){
+    if (out || !p || (p.role !== "mom" && p.role !== "dad")) return;
+    var pr = (typeof Presence !== "undefined" && Presence.map) ? Presence.map[p.id] : null;
+    if (pr && pr.place === "home") out = p;
+  });
+  return out;
+}
+function roleWord315(p){ return p.role === "mom" ? "mom" : p.role === "dad" ? "dad" : p.role === "stepparent" ? "step-parent" : "co-parent"; }
+function roleWordCap315(p){ var w = roleWord315(p); return w.charAt(0).toUpperCase() + w.slice(1); }
+function bornIntoParentsLine315(){
+  // h315: 👶 the reveal names the dealt parent(s) from the record — the existing-family path first (the bornInto291 marker + the Pop277 records, the shipped h291 read)
+  if (S && S.player && S.player.bornInto291 && typeof Pop277 !== "undefined" && Pop277.personRecord){
+    var bm315 = Pop277.personRecord(S.player.bornInto291.momId), bd315 = Pop277.personRecord(S.player.bornInto291.dadId);
+    if (bm315 && bd315) return "<p>👶 <b>You were born into a family that already lives in Aquora</b> — " + esc(bm315.name) + " and " + esc(bd315.name) + " are your parents, and their children are your brothers and sisters.</p>";   // h291's shipped line, byte-identical when both stand
+    if (bm315 || bd315){ var one315 = bm315 || bd315; return "<p>👶 <b>You were born into a family that already lives in Aquora</b> — " + esc(one315.name) + " is your parent, and their children are your brothers and sisters.</p>"; }
+  }
+  var ps = parents315();
+  if (ps.length === 1) return "<p>👶 <b>" + esc(ps[0].name) + "</b> — " + roleWordCap315(ps[0]) + " carries it all. " + esc(ps[0].name) + " is your " + roleWord315(ps[0]) + ".</p>";
+  if (ps.length >= 2){
+    var clauses315 = ps.map(function(p){ return esc(p.name) + " is your " + roleWord315(p); }).join(", ");
+    return "<p>👶 <b>" + esc(parentsJoin315()) + "</b> are your parents — " + clauses315 + ".</p>";
+  }
+  // neither parent stands: the house that stands, named honestly — never an invented parent
+  if (householdWord315() === "Hope House") return "<p>👶 <b>Hope House</b> is home — Ms. Rivera and the house. No parents stand on your record.</p>";
+  if (householdWord315() === "the dorm") return "<p>👶 <b>The dorm</b> is home — Mr. Chen and the house. No parents stand on your record.</p>";
+  if (S && S.player && S.player.origin === "alley") return "<p>👶 No parents stand on your record — the alley is where this life begins.</p>";
+  return "<p>👶 <b>The household</b> is home — no parents stand on your record.</p>";
+}
+function deathCauseLine315(rec){
+  // h315: 🕊️ the cause line the Journal already carries for this death — word for word the Announce text Health.die posts for the cause, read off the ONE death record + the ONE DEATH_CAUSES table
+  var def315 = (typeof Health !== "undefined" && Health.DEATH_CAUSES) ? (Health.DEATH_CAUSES[rec.cause] || Health.DEATH_CAUSES.gangwar) : { icon: "🕊️", title: "Passed away peacefully" };
+  if (rec.cause === "Starvation") return "🕊️ " + rec.name + " starved at " + rec.age + " — hunger sat at zero until the body simply stopped. An empty table is a cause of death.";
+  if (rec.cause === "oldage") return "🕊️ " + rec.name + " passed away peacefully at " + rec.age + ", after a full life. The journal holds the whole story.";
+  return def315.icon + " " + def315.title.toUpperCase() + " — " + rec.name + ", age " + rec.age + ". The journal holds the whole story, right up to the last page.";
+}
+
 /* ---------------- kid devices: the gift line (Me tab) ----------------
    Canon: parents buy & give at ages 2–3; the PARENTS pay (the money
    never touches the child's cash — the sitter-$20 payer pattern).
@@ -7753,29 +8243,29 @@ function giftKidPhone(){
   if (!S) return;
   var r = S.phoneRec || defaultPhoneRec();
   if (r.model){ refuse("You already have a " + (PHONE_MODELS[r.model] ? PHONE_MODELS[r.model].name : "phone") + ".", "🧒 Kid devices"); return; }
-  if (!anyCaregiverHome()){ refuse("Mom & Dad aren't home to ask right now.", "🧒 Kid devices"); return; }
+  if (!anyCaregiverHome()){ refuse(parentsNotHome315(), "🧒 Kid devices"); return; }
   setPhoneState({ model: "kid", plan: "none", battery: 100, wallpaper: "midnight", fingerprint: false, face: false });
-  if (typeof Phone2 !== "undefined") Phone2.snap("📱 First phone — a Kid Phone from Mom & Dad, Day " + S.clock.day + ".", "firstphone", 600);   // h62: a first phone frames itself (the gift door refuses when a phone is already held — this is always a first)
-  Announce.post({ icon: "📱", text: "Mom & Dad bought you a Kid Phone — $15", cause: "🎁 Gift — Mom & Dad paid $15" });
+  if (typeof Phone2 !== "undefined") Phone2.snap("📱 First phone — a Kid Phone from " + parentsSubject315() + ", Day " + S.clock.day + ".", "firstphone", 600);   // h62: a first phone frames itself (the gift door refuses when a phone is already held — this is always a first)
+  Announce.post({ icon: "📱", text: parentsSubject315() + " bought you a Kid Phone — $15", cause: "🎁 Gift — " + parentsSubject315() + " paid $15" });
   if (UI.sheetOpen) renderPanel();
 }
 function giftKidTablet(){
   if (!S) return;
   var r = S.phoneRec || defaultPhoneRec();
   if (r.tablet){ refuse("You already have a Kid Tablet.", "🧒 Kid devices"); return; }
-  if (!anyCaregiverHome()){ refuse("Mom & Dad aren't home to ask right now.", "🧒 Kid devices"); return; }
+  if (!anyCaregiverHome()){ refuse(parentsNotHome315(), "🧒 Kid devices"); return; }
   setPhoneState({ tablet: true });   // record-only this wave — no tablet apps exist yet (flagged)
-  Announce.post({ icon: "🧒", text: "Mom & Dad bought you a Kid Tablet — $25", cause: "🎁 Gift — Mom & Dad paid $25" });
+  Announce.post({ icon: "🧒", text: parentsSubject315() + " bought you a Kid Tablet — $25", cause: "🎁 Gift — " + parentsSubject315() + " paid $25" });
   if (UI.sheetOpen) renderPanel();
 }
 function giftAddService(dataPick166){
   if (!S) return;
   var r = S.phoneRec || defaultPhoneRec();
   if (r.model !== "kid"){ refuse("There's no Kid Phone waiting for service.", "📶 Add service"); return; }
-  if (!anyCaregiverHome()){ refuse("Mom & Dad aren't home to ask right now.", "📶 Add service"); return; }
+  if (!anyCaregiverHome()){ refuse(parentsNotHome315(), "📶 Add service"); return; }
   if (S.player.age < 18 && typeof dataPick166 !== "number"){ DataAge166.ask(function(age){ giftAddService(age); }); return; }   // h166: the Kid Phone has no data surface of its own — the moment it becomes a real phone, the data age is set ONCE at this door, like every buy/claim door
   setPhoneState({ model: "basic", plan: "household", battery: 100, wallpaper: "midnight", fingerprint: false, face: false, pin: null, dataAge: S.player.age >= 18 ? null : dataPick166 });   // h166: the picked data age rides the ONE record
-  Announce.post({ icon: "📶", text: "Service added — your Kid Phone is now a 📟 AquaBasic!", cause: "📶 Add service — Mom & Dad put you on the household plan" });
+  Announce.post({ icon: "📶", text: "Service added — your Kid Phone is now a 📟 AquaBasic!", cause: "📶 Add service — " + parentsSubject315() + " put you on the household plan" });
   startPhoneSetup();
 }
 
@@ -14986,6 +15476,31 @@ var Money = {
   openMilePop: function(){
     if (!S || !S.bank || !S.bank.milePop) return;
     if (typeof Modal !== "undefined" && Modal.current) return;   // stays queued — renderPanel drains it, the file's render-door pattern
+    /* h308: 🚪 POP-UP LAW, ROUND 2 — the milestone sheet is an
+       uninvited announcement fired from inside money() (any flow,
+       the day chain included) and drained by renderPanel, and both
+       doors checked Modal.current ONLY: a milestone crossed during
+       a Busy card opened the sheet over it (rig-proven on h307,
+       mid-shower). While the h296 arrival law otherwise stands
+       (a Busy card, the phone, a presentation) the sheet now SEATS
+       in the ONE PopQ lane as an arrival instead: milePop — the
+       shipped pending record — stays set, so the seat is lossless
+       (a reload drains it through renderPanel exactly as shipped),
+       and the seat re-runs this same door at the civilized moment.
+       The same seat is taken whenever the lane already holds a
+       waiting seat, so this door's own renderPanel drain can never
+       leapfrog an earlier arrival (rig-proven on the first h308
+       pass: the drain fired at an Activity's finish, ahead of the
+       lane). Free, clear and lane-empty, it presents exactly as
+       shipped. */
+    if (typeof arrivalBlocked296 === "function" && arrivalBlocked296()){
+      if (typeof PopQ !== "undefined" && PopQ.queueArrival296) PopQ.queueArrival296("milestone308", function(){ Money.openMilePop(); });
+      return;
+    }
+    if (typeof PopQ !== "undefined" && PopQ.sheets && PopQ.sheets.length && PopQ.queueArrival296){
+      PopQ.queueArrival296("milestone308", function(){ Money.openMilePop(); });
+      return;
+    }
     var amt = S.bank.milePop; S.bank.milePop = 0;
     var ex = Money.buyExamples(amt);
     confettiBurst();   // Parity D Stage 1: the file fires confettiBurst() at the milestone sheet's open
@@ -15731,6 +16246,7 @@ var Flow201 = {
     return list.filter(function(e){
       if (!e || e.cat !== "travel") return true;
       if (e.id.indexOf("goto-") === 0) return true;
+      if (f.loc === "hospital" && e.id === "plb-hosp-flu") return true;   // h312: 💉 the flu row STANDS in its fold during entry — rendered in the locked grain with its requirement on its face (actBtnHTML's h312 arm) and speaking at the tap (the panel seat), instead of vanishing from the fold with no word until check-in. The gate's rule is unchanged: the shot itself still settles only once the visit is through the desk (stage "area"), exactly as every other care row.
       return !!(d.heads && d.heads.indexOf(e.id) >= 0);
     });
   }
@@ -16893,7 +17409,11 @@ var Rel = {
     Object.keys(S.rel.byId).forEach(function(id){ if (S.rel.byId[id]) S.rel.byId[id].romance = null; });
     if (typeof defaultWork === "function") S.work = defaultWork();   // the file's reset list: job and college state cleared
     var total = Money.funds();
-    var text = "🌱 GENERATION " + S.rel.generation + " — you now play as " + kidName + ", child of " + parentName + ". The house, the $" + total + " inheritance, the car and the family history carry over. " + parentName + "'s story is written in the family tree — yours starts now.";
+    var estG309 = (typeof Player !== "undefined") ? Player.load().estate286 : null;   // h309: 💰 on the DEATH path the estate settled at the switch door before this switch ran (Estate309.settle309), so the funds standing are the successor's own settled share — the modal names THAT, never the gross; the voluntary pass-on writes no applied309, so its text below is byte-identical to h308
+    var appliedG309 = (estG309 && estG309.applied309 && estG309.applied309.as === firstKid.id) ? estG309.applied309 : null;
+    var text = appliedG309
+      ? "🌱 GENERATION " + S.rel.generation + " — you now play as " + kidName + ", child of " + parentName + ". The house, the car and the family history carry over, and your share of " + parentName + "'s estate — $" + total + ", the net the ledger settled — stands in the accounts. " + parentName + "'s story is written in the family tree — yours starts now."
+      : "🌱 GENERATION " + S.rel.generation + " — you now play as " + kidName + ", child of " + parentName + ". The house, the $" + total + " inheritance, the car and the family history carry over. " + parentName + "'s story is written in the family tree — yours starts now.";
     Announce.post({ icon: "🌱", text: text, cause: "🌱 Pass the story on" });
     confettiBurst();   // Parity D Stage 1: the file's generation-continue confetti at this door
     presenceRecompute();
@@ -16923,13 +17443,22 @@ var Rel = {
      so no grandparent button can exist here — flagged, not faked.
      Inheritance on this path is the file's: 100% by save
      persistence, RECORD-ONLY beyond the history lines — no money
-     moves, because there is nothing to move it from. */
+     moves, because there is nothing to move it from.
+     h309 SUPERSEDES the record-only line above (flagged, not
+     buried): the estate now SETTLES at this door — Estate309.
+     settle309 runs the h286 ledger against the accounts (debts →
+     funeral → admin → the other shares) and Estate309.seam309
+     ends the deceased's personal records, both called from this
+     function before the death record clears (see the h309 header
+     at Estate309). */
   passOnFromDeath: function(personId){
     if (!S || !S.health201 || !S.health201.death) return;
     var person = personById(personId);
     if (!person || person.id === "player") return;
     var deadName = S.player.name;
     if (typeof Aftermath287 !== "undefined") Aftermath287.arm(person);   // h287: 🚓 THE AFTERMATH — continuing as someone (a child through _switchToKid below, anyone else through the takeover) arms the notice chain on the h286 estate record, BEFORE the death record clears; the voluntary pass-on door never passes through here, so it never arms
+    var applied309 = (typeof Estate309 !== "undefined") ? Estate309.settle309(person) : null;   // h309: 💰 THE SETTLEMENT — the ledger runs against the accounts HERE, at the one death-switch door, while the death record still stands (debts → funeral → admin → the other shares, through the shipped money doors, in ledger order — see the Estate309 header); the voluntary pass-on never passes through here, so it never settles
+    if (typeof Estate309 !== "undefined") Estate309.seam309();   // h309: 🧵 THE SEAM — the deceased's personal records (the health record with its flu cover, the appointments, the neglect self file, the wanted stars, the carried needs) end at this switch; the successor's own records stand untouched
     S.health201.death = null;
     if (typeof Health !== "undefined") Health._died = false;
     if (person.role === "kid"){ Rel._switchToKid(person); return; }
@@ -16953,7 +17482,12 @@ var Rel = {
     var targets = { hunger: 80, energy: 85, fun: 75, mood: 75, health: 90, hygiene: 85 };
     Object.keys(targets).forEach(function(k){ adjNeed(k, targets[k] - S.needs[k]); });
     if (S.player.place !== "home" && S.player.place !== "school"){ S.player.place = "home"; }
-    var text = "👨‍👧 THE STORY CONTINUES — you are " + nm + " now, age " + age + ". The family, the house and the money carry over; the life is yours to steer. " + deadName + "'s story stays in the family tree.";
+    var estT309 = (typeof Player !== "undefined") ? Player.load().estate286 : null;   // h309: 💰 the takeover's words tell the ledger's story too — an heir's settled share, or a non-heir's payout, by the record
+    var text = (applied309 && estT309)
+      ? (applied309.heir
+        ? "👨‍👧 THE STORY CONTINUES — you are " + nm + " now, age " + age + ". The family and the house carry over, and your share of " + deadName + "'s estate — $" + applied309.kept + " — stands in the accounts, settled exactly as the ledger on the death sheet showed. The life is yours to steer. " + deadName + "'s story stays in the family tree."
+        : "👨‍👧 THE STORY CONTINUES — you are " + nm + " now, age " + age + ". The family and the house carry over; " + deadName + "'s estate paid out as its ledger showed — the net $" + estT309.inheritable + " to " + (estT309.heirs.length ? Estate309.heirNames(estT309) : "the Government Treasury") + " — so the accounts hold what is yours: $" + applied309.kept + ". The life is yours to steer. " + deadName + "'s story stays in the family tree.")
+      : "👨‍👧 THE STORY CONTINUES — you are " + nm + " now, age " + age + ". The family, the house and the money carry over; the life is yours to steer. " + deadName + "'s story stays in the family tree.";
     Announce.post({ icon: "👨‍👧", text: text, cause: "🕊️ Death — the story continues" });
     presenceRecompute();
     registryStale();
@@ -17381,7 +17915,7 @@ var Coverage = {
         if (Coverage.state === "booked" || Coverage.state === "enroute" || Coverage.state === "knocking"){
           Coverage.state = "present"; Coverage.sitterRoom = S.player.room;
           var es172 = Coverage.sitter();
-          Announce.post({ icon: "🧸", text: (es172 ? es172.name : "The sitter") + " is here to watch you until Mom and Dad get home.", cause: "🧸 Sitter arrived" });
+          Announce.post({ icon: "🧸", text: (es172 ? es172.name : "The sitter") + " is here to watch you " + untilParentsHome315() + ".", cause: "🧸 Sitter arrived" });
           presenceRecompute();
           Bus.emit("coverage", {});
           saveGame();
@@ -17519,15 +18053,15 @@ var Coverage = {
     Coverage.reknocked = false;
     // parents return at 17:00 on a workday shift
     Coverage.shiftEnd = S.clock.day * 1440 + 17 * 60;
-    // payer truth: a player aged ≤5 is a minor — Mom & Dad pay, and the words say so.
-    Announce.post({ icon: "🧸", text: "Mom & Dad paid for the sitter — $20. " + sitter.name + " is booked for today.", cause: "🧸 Sitter booking — Mom & Dad paid $20" });
+    // payer truth: a player aged ≤5 is a minor — the parent(s) on record pay, and the words say so (h315: parentsSubject315 names who stands).
+    Announce.post({ icon: "🧸", text: parentsSubject315() + " paid for the sitter — $20. " + sitter.name + " is booked for today.", cause: "🧸 Sitter booking — " + parentsSubject315() + " paid $20" });
     Bus.emit("coverage", {});
     saveGame();
   },
   resolveEarly: function(){
     var sitter = Coverage.sitter();
     Coverage.state = "covered-home"; Coverage.sitterRoom = null;
-    Announce.post({ icon: "↩️", text: "Sitter booking refunded — Mom came home. " + (sitter ? sitter.name : "The sitter") + " doesn't need to come after all.", cause: "↩️ Sitter booking refunded — Mom came home" });
+    Announce.post({ icon: "↩️", text: "Sitter booking refunded — " + (caregiverHome315() ? caregiverHome315().name : "a parent") + " came home. " + (sitter ? sitter.name : "The sitter") + " doesn't need to come after all.", cause: "↩️ Sitter booking refunded — " + (caregiverHome315() ? caregiverHome315().name : "a parent") + " came home" });
     presenceRecompute();
     Bus.emit("coverage", {});
     saveGame();
@@ -17535,7 +18069,7 @@ var Coverage = {
   endShift: function(){
     var sitter = Coverage.sitter();
     Coverage.state = "covered-home"; Coverage.sitterRoom = null;
-    Announce.post({ icon: "👋", text: (sitter ? sitter.name : "The sitter") + " headed home — Mom and Dad are back.", cause: "🧸 Sitter shift ended" });
+    Announce.post({ icon: "👋", text: (sitter ? sitter.name : "The sitter") + " headed home — " + parentsBack315(), cause: "🧸 Sitter shift ended" });
     presenceRecompute();
     Bus.emit("coverage", {});
     saveGame();
@@ -17596,7 +18130,7 @@ var Coverage = {
     Coverage.state = "present";
     Coverage.sitterRoom = S.player.room;
     presenceRecompute();
-    Announce.post({ icon: "🧸", text: sitter.name + " is here to watch you until Mom and Dad get home.", cause: "🧸 Sitter arrived" });
+    Announce.post({ icon: "🧸", text: sitter.name + " is here to watch you " + untilParentsHome315() + ".", cause: "🧸 Sitter arrived" });
     Bus.emit("coverage", {});
     if (UI.tab === "actions" && UI.sheetOpen) renderPanel();
     saveGame();
@@ -17861,7 +18395,7 @@ var SitterWatch174 = {
     var guestNames = P.guests.map(function(id){ var g = personById(id); return g ? g.name : "A guest"; });
     SitterWatch174.party = null;
     P.guests.forEach(function(id){ SitterWatch174.removeGuest174(id); });
-    var who = how === "neighbour" ? "A neighbour heard the music through the wall and called it in" : (how === "early" ? "A grown-up came home early" : "Mom and Dad came home");
+    var who = how === "neighbour" ? "A neighbour heard the music through the wall and called it in" : (how === "early" ? "A grown-up came home early" : (parents315().length ? parentsJoin315() + " came home" : "The grown-ups came home"));
     Announce.post({ icon: "🚨", text: "🚨 CAUGHT — " + who + ", and the party at " + S.player.name + "'s house was over in a breath: " + guestNames.join(", ") + " sent home, music off, and " + sp.name + " with a lot of explaining to do. " + S.player.name + " had been ignored in the middle of it the whole time.", cause: "🚨 Sitter party caught" });
     if (Math.random() < 0.4){   // escalation: drinking at the party → the police are in it
       var arrested = SitterWatch174.arrest174(sp, 2);
@@ -17908,7 +18442,7 @@ var SitterWatch174 = {
     var g = personById(Ng.guest);
     SitterWatch174.neglect = null;
     SitterWatch174.removeGuest174(Ng.guest);
-    var who = how === "neighbour" ? "A neighbour, hearing a little one unwatched through the wall, called it in" : (how === "early" ? "A grown-up came home to it" : "Mom and Dad came home to it");
+    var who = how === "neighbour" ? "A neighbour, hearing a little one unwatched through the wall, called it in" : (how === "early" ? "A grown-up came home to it" : (parents315().length ? parentsJoin315() + " came home to it" : "The grown-ups came home to it"));
     Announce.post({ icon: "🚨", text: "🚨 CHILD ENDANGERMENT — " + who + ": " + sp.name + " in the other room with " + (g ? g.name : "a guest she brought over") + ", and " + S.player.name + " alone and ignored for the whole stretch. Leaving a baby like that has a name in law, and the name is a crime.", cause: "🚨 Sitter neglect found" });
     if (typeof Neglect !== "undefined") Neglect.caseFor174(null, 45, 0);   // the case routes through the ONE Neglect store
     var arrested = SitterWatch174.arrest174(sp, 2);
@@ -18620,7 +19154,7 @@ var CareCircle187 = {
       for (var wd2 = 0; wd2 < 7; wd2++){
         var who = wd2 <= 4
           ? (sp && !sp.fired93 ? "🧸 " + esc(sp.name) + " the sitter — booked when the house empties" : "⚠️ No sitter picked for this house — a gap risk")
-          : "👨‍👩‍👧 Mom & Dad home";
+          : (parents315().length >= 2 ? "👨‍👩‍👧 " + esc(parentsJoin315()) + " home" : parents315().length === 1 ? (parents315()[0].role === "mom" ? "👩 " : parents315()[0].role === "dad" ? "👨 " : "🧑 ") + esc(parentsJoin315()) + " home" : householdWord315() === "Hope House" ? "🏠 Hope House — Ms. Rivera and the house" : householdWord315() === "the dorm" ? "🏫 The dorm — Mr. Chen and the house" : "🏠 The household — the grown-ups at home");
         h += '<div class="rel-sub" style="margin:3px 0"><b>' + WEEKDAYS[wd2].slice(0, 3) + (wd2 === twd ? " · today" : "") + "</b> — " + who + "</div>";
       }
       var myFocus = CareCircle187.focusOf(S.player.id);
@@ -22827,7 +23361,19 @@ function buildActions(){
       if (!changeRoom("Kitchen", cause)) return true;
       serve241();   // h241: the served food leaves the fridge — exactly 1 off the tapped counter
       adjNeed("hunger", 26);
-      var cg77 = (typeof Tod !== "undefined" && Tod.caregiverName) ? Tod.caregiverName() : "A grown-up";
+      /* h311 (audit correction, within this same feed door): the line
+         below names the grown-up who ACTUALLY fed — the present-
+         caregiver read taken here, after the carry (caregiverPresentIn
+         in the Kitchen the pair just walked to, else anywhere at
+         home), with the carriedBy name the carry itself set behind
+         it. Through h310 the name came from Tod.caregiverName (the
+         household's caregiver OF RECORD): when the on-duty sitter
+         carried the baby and served the food, the line still credited
+         the parent of record ("Marcus fed you") for Emma Rios's feed.
+         The parent's own feeds read exactly as before — the present
+         read names the same person the record did. */
+      var feeder311 = caregiverPresentIn("Kitchen") || caregiverPresentIn(null);
+      var cg77 = feeder311 ? feeder311.name : (S.carriedBy || ((typeof Tod !== "undefined" && Tod.caregiverName) ? Tod.caregiverName() : "A grown-up"));
       Announce.post({ icon: "🍽️", text: "🍽️ The fridge is a big-kid thing (age 5+) — " + cg77 + " fed you instead, like always. Hunger +26.", cause: cause });
       registryStale(); if (UI.sheetOpen) renderPanel(); saveGame();   // h241: repaint the true count the moment the food is served (the h225 pattern)
       return true;
@@ -22871,6 +23417,164 @@ function buildActions(){
       if (!sp[2] || !sp[2].hunger) return;   // the place's FOOD doors only — its swim / hike / show spots stay on the Travel list, where they already live
       add("eat", "vac-eat130-" + i, sp[0].split(" ")[0], sp[0], (sp[1] ? "$" + sp[1] : "Free") + " · Hunger +" + sp[2].hunger, (function(ii){ return function(){ Vac.spot(ii); }; })(i));
     });
+  }
+  /* =====================================================================
+     h311 — 🍼 A BABY CAN EAT (fix round item #4, ordered by the owner
+     Dec 26, 2026). Evidence from the Dec 26 live playtest of h307,
+     Leg 2: a newborn (Alex, age 0, Single Dad household) — "the baby
+     cannot eat — the Eat fold has no feed action (only 'Grocery run —
+     send a grown-up' and 'Order out — order on your phone', which he
+     doesn't have); the Grocery run button was inert (two taps, ~50
+     game-minutes each, no modal, no banner, no groceries) while
+     Alex's hunger fell 6→3 across the morning of Day 2 with no
+     caregiver feeding him."
+     CENSUS (read from the shipped h310 code, never assumed — and the
+     tester's morning REPRODUCED on the h310 build in the build rig,
+     headless Chromium driving the real page: a staged newborn, Single
+     Dad, Day 2, hunger 6):
+     (1) FEEDING TODAY, AGES 0–4: the ONLY feed path in the game is
+     fridgeGate77, standing inside the four fridge rows' run() — the
+     caregiver serves the tapped stock (serve241: that counter drops
+     by exactly 1) and hunger settles at the gate's shipped toddler
+     meal, +26 (with the h92 wake-a-sleeper path behind it). But
+     actHere162 homes those four rows to the KITCHEN, and a baby
+     lives in the crib room (Bedroom / Living Room — a room-tab tap
+     does not move a cribbed baby; only a carry does, and nothing
+     carries a baby to the Kitchen unasked). So in the room the baby
+     actually sits in, the Eat fold holds EXACTLY two rows —
+     grocrun65 and plc-order-out (rig-verified, the tester's own
+     list). The feed exists; the baby can never see it. That is the
+     softlock: hunger only falls, against the h285 starvation clock.
+     (2) THE GROCERY RUN: GroceryRun65's handler chain is sound —
+     offered() renders the row at home with no working phone;
+     start() speaks on EVERY no-go branch (not home / phone works /
+     a run already out / no grown-up / the purse or the household
+     funds short) and settles a real run otherwise (the runner's
+     purse charged $7 through chargePurse176 — the h240/h176 payer
+     law — the runner out 45 minutes, onMinute stocks +2 groceries).
+     Driven three ways on h310 (dad at work, dad home, the exact
+     Leg 2 shape — apartment, Santiago 25, sitter Emma on the
+     roster), a tap that REACHES the handler settles every time:
+     groceries 5→7→9, purse 120→113→106, hunger still falling 6→3
+     across the jumps because nobody FEEDS the baby. The tester's
+     inert taps never reached the handler — the Actions sheet
+     repaints its panel DOM on every minute tick and presence
+     change, and a tap landing across a repaint hits a detached
+     node and dies with no handler, no banner, nothing (this rig's
+     own coordinate taps timed out on this very surface the same
+     way: "element is not visible / not stable"). No code in
+     start()'s chain swallows a reached tap; the deadness lives
+     between the painted button and the handler on a repainting
+     sheet — named honestly here; the systemic repaint question is
+     fix-round item #5's ground (the dead-button pockets), not this
+     build's one moving part.
+     (3) NO CAREGIVER ANYWHERE: the shipped code has NO plain word
+     for it on the Eat surface — the gate's refusal ("no grown-up is
+     home to feed you right now") only exists behind the Kitchen
+     rows the baby can't see, and it says "not home" even when the
+     truth is "no grown-up in this life at all". The Care Circle /
+     sitter doors stand in the ❤️ Social tab (the Leg 2 report saw
+     them there: Family panel → Care Circle, Services).
+     THE BUILD — one system: the feed door for the under-5 band, on
+     the existing Eat surface, registered here in buildActions and
+     homed by ONE new actHere162 clause to anywhere at home (the
+     baby's own rooms — the Kitchen homing is the bug, so the feed
+     is NOT Kitchen-homed):
+     (a) CAREGIVER PRESENT OR ON RECORD: one 🍼 row per fridge stock
+     that holds food — "🍼 Ask <Name> for a feed" (<Name> is the
+     caregiver the game's own reads name: caregiverPresentIn first
+     — a parent or the on-duty sitter, awake and home — else the
+     first caregiver of record in S.people, mom/dad/sitter, a fired
+     sitter skipped). Its run() is the shipped fridge-row shape
+     (the Activity busy refusal, then fridgeGate77 with that stock's
+     key241): the caregiver serves THAT stock through serve241 —
+     the counter drops by exactly 1 and hunger settles at the
+     gate's shipped +26, the woken-sleeper path included, exactly
+     as h241 proved for the wider under-5 band. If the named
+     grown-up is out (at work), the tap lands on the gate's own
+     plain refusal — it speaks, never sits inert.
+     (b) EMPTY FRIDGE: the fold says so on its face — a 🧊 "The
+     fridge is empty" row naming the caregiver, whose tap speaks
+     the plain line and points at the 🧺 Grocery run standing in
+     the same fold; that shipped door (byte-identical) settles the
+     run — groceries land, the payer law applies — and if genuinely
+     nobody can go, its own shipped refusals say why on its face.
+     (c) NO CAREGIVER IN THE CHILD'S LIFE AT ALL: a 🍼 "No grown-up
+     to feed you" row states it plainly, and its tap says it again
+     with the way forward — the shipped Care Circle / sitter doors
+     in the ❤️ Social tab stand one tap away, byte-identical.
+     The staff-run residences (Hope House, boarding — Ms. Rivera /
+     Mr. Chen's own care machinery, whose roles the caregiver reads
+     have never covered) are NOT seated here: their under-5 Eat
+     folds stay exactly as h310 shipped them. Ages 5+ never
+     register a feed311 row, and the one actHere162 clause matches
+     feed311 ids only — the 5+ Eat fold is byte-identical to h310.
+     AUDIT CORRECTION (the h311 audit's P1, inside this same feed
+     door): the gate's served line named Tod.caregiverName — the
+     caregiver OF RECORD — so a feed the on-duty sitter actually
+     carried and served still announced the parent ("Marcus fed
+     you" over Emma Rios's feed, reproduced in this build's rig).
+     The line now names the feeder the present-caregiver read finds
+     in the Kitchen after the carry (the carriedBy name behind it,
+     the of-record name last) — a parent's own feed announces
+     exactly as it did at h310, because the present read names the
+     same person. The h92 wake branch already named the woken
+     feeder and is untouched.
+     The starvation clock (h285) is untouched: this build gives the
+     player the tool the clock assumes exists.
+     NEW SAVED FIELDS: NONE. LOCKED SPECS ATTESTED: (1) the
+     anonymous-stats tracker block ships BYTE-IDENTICAL — install /
+     daily_open pings to the owner's Google Form under type "Other",
+     random install ID only, Settings → Data & Save toggle ON by
+     default, explicit OFF = zero pings (owner, Nov 9, 2026: "Keep
+     my stats tracker ON by default"); (2) GAME_VERSION 201 and
+     SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL, no new saved
+     fields; (3) the stamp bumps h310 → h311 exactly once at each
+     established location (BUILD_STAMP + this changelog entry; the
+     Settings version row is dynamic — it reads BUILD_STAMP and so
+     reads h311); (4) ONE MOVING PART — the under-5 feed door and
+     its Grocery run surface only (stamp v201-h311). */
+  function feedCaregiver311(){
+    // the caregiver the feed names: present first (the gate's own
+    // read — a parent or the on-duty sitter, awake and home), else
+    // the first caregiver of record in the child's life.
+    var present311 = (typeof caregiverPresentIn === "function") ? caregiverPresentIn(null) : null;
+    if (present311) return present311;
+    var rec311 = null;
+    (S.people || []).forEach(function(p){
+      if (rec311) return;
+      if (p.role !== "mom" && p.role !== "dad" && p.role !== "sitter") return;
+      if (p.role === "sitter" && p.fired93) return;   // a fired sitter is not a caregiver on record (Coverage's own skip)
+      rec311 = p;
+    });
+    return rec311;
+  }
+  if (!onVac130 && S.player.age < 5 && S.player.place === "home" && !(S.house && (S.house.residence === "hopehouse" || S.house.residence === "boarding"))){
+    var cg311 = feedCaregiver311();
+    if (!cg311){
+      add("eat", "feed311-nocare", "🍼", "No grown-up to feed you", "No parent, caregiver or sitter in your life yet", function(){
+        refuse("🍼 There's no grown-up in your life to feed you — no parent, caregiver or sitter yet. The ❤️ Social tab holds the Care Circle and the Services doors that can bring a grown-up into your life.", "🍼 Feed");
+      });
+    } else {
+      var stocks311 = [["leftovers", "Leftovers"], ["groceries", "Groceries, cooked"], ["snacks", "A snack"], ["drinks", "A drink"]];
+      var anyStock311 = false;
+      stocks311.forEach(function(st311){
+        var n311 = (S.fridge && S.fridge[st311[0]]) || 0;
+        if (n311 < 1) return;
+        anyStock311 = true;
+        add("eat", "feed311-" + st311[0], "🍼", "Ask " + cg311.name + " for a feed", st311[1] + " · Fridge ×" + n311 + " · Hunger +26", (function(key311, label311){
+          return function(){
+            if (Activity.current){ refuse("You're busy right now — one thing at a time.", "🍼 Feed"); return; }
+            fridgeGate77("🍼 Feed — " + label311, key311);   // h311: the shipped caregiver path itself — serve241 drops the tapped counter by exactly 1, hunger settles at the gate's shipped +26
+          };
+        })(st311[0], st311[1]));
+      });
+      if (!anyStock311){
+        add("eat", "feed311-empty", "🧊", "The fridge is empty", "Nothing for " + cg311.name + " to feed you — a grown-up can stock it", function(){
+          refuse("🧊 The fridge is empty — there's nothing for " + cg311.name + " to feed you until a grown-up stocks it. The 🧺 Grocery run in this fold sends a grown-up to FreshMart.", "🍼 Feed");
+        });
+      }
+    }
   }
   if (!onVac130) add("eat", "leftovers", "🍽", "Leftovers", "Fridge ×" + (S.fridge ? S.fridge.leftovers : 0) + " · Hunger +22 · Health +2", function(){
     if (Activity.current){ refuse("You're busy right now — one thing at a time.", "🍽 Leftovers"); return; }
@@ -26396,7 +27100,7 @@ var PlacesContent = {
   },
   eatBag: function(i){
     var C = S.crime; if (!C) return;
-    var it = C.loot[i]; if (!it || !PlacesContent.isBagFood(it.name)) return;
+    var it = C.loot[i]; if (!it || !PlacesContent.isBagFood(it.name)){ refuse("🎒 That bite is gone from the bag already — the shelf moved on. The bag in front of you is the real one.", "🎒 Eat from bag"); return; }   // h312: the Eat family's one silent return speaks — a tap that reaches this door with its item already gone answers out loud instead of swallowing the tap (the family's census, h312 pocket 3); every other path byte-identical
     C.loot.splice(i, 1);
     adjNeed("hunger", 18);
     Announce.post({ icon: "🍽️", text: "🍽️ Ate the " + it.icon + " " + it.name + " from your 🎒 Bag. Hunger +18.", cause: "🎒 Bag — " + it.name });
@@ -30776,7 +31480,12 @@ var Health = {
      (d) NOTHING ELSE CHANGES — no money moves in the save (the
      settlement is the paper record h287 will act on; the
      continue-as keep-list already carries the household's money
-     by save persistence, exactly as shipped), the death causes,
+     by save persistence, exactly as shipped) [h309 FLAG: the
+     paper record is now ACTED ON at the switch — Estate309.
+     settle309 runs this ledger against the accounts at
+     Rel.passOnFromDeath, and the tier list in (b) above gains
+     living CHILDREN at its head by the owner's Dec 26, 2026
+     ruling; see the h309 header at Estate309], the death causes,
      the h285 starvation track and every other system are
      byte-identical.
      PROOF (the build rig, headless Chromium on the shipped page,
@@ -30852,13 +31561,30 @@ var Health = {
     // (b) the tiers — presence in S.people IS the living read (Rel.personDied removes the dead)
     var people = Array.isArray(S.people) ? S.people : [];
     var byRole = function(roles){ return people.filter(function(p){ return p && roles.indexOf(p.role) >= 0; }); };
+    /* h309: 👶 CHILDREN FIRST (the owner's ruling, tapped Dec 26,
+       2026: "Children inherit first — fix the estate to match").
+       The shipped h286 tier list never named children, so a son
+       standing in the home watched the ledger pay an extended
+       relative. The living children are read TWO ways, deduplicated
+       by id: the role "kid" records standing in S.people, and the
+       deceased's own kid list (S.rel.kids) resolved through
+       personById — the shipped generation reads. The tier order is
+       now (1) children, (2) parents, (3) siblings, (4) extended,
+       (5) anyone who knew them; every rule below (equal split, odd
+       dollar to the first-listed, the babysitter riding the last
+       tier) is the shipped h286 rule, unchanged. See the h309
+       header at Estate309. */
+    var children = [], childSeen309 = {};
+    var addChild309 = function(p){ if (p && p.id !== "player" && !childSeen309[p.id]){ childSeen309[p.id] = true; children.push(p); } };
+    people.forEach(function(p){ if (p && p.role === "kid") addChild309(p); });
+    if (S.rel && Array.isArray(S.rel.kids) && typeof personById === "function") S.rel.kids.forEach(function(kidId309){ addChild309(personById(kidId309)); });
     var parents = byRole(["mom", "dad"]);
     var siblings = byRole(["sibling"]);
     var extended = byRole(["grandma", "grandpa", "stepparent"]);
     var sitter = null;
     people.forEach(function(p){ if (!sitter && p && p.role === "sitter" && !p.fired93) sitter = p; });   // the serving sitter — the Coverage.reset read
     var taken = {};
-    parents.concat(siblings, extended).forEach(function(p){ taken[p.id] = true; });
+    children.concat(parents, siblings, extended).forEach(function(p){ taken[p.id] = true; });
     // tier 4: anyone who knew them — the h220 met read, the person resolved through personById
     var pool = [], seen = {};
     var consider = function(p){
@@ -30870,21 +31596,21 @@ var Health = {
     if (S.rel && S.rel.byId) Object.keys(S.rel.byId).forEach(function(id){
       if (S.rel.byId[id] && S.rel.byId[id].met && typeof personById === "function") consider(personById(id));
     });
-    if (sitter && !seen[sitter.id] && !taken[sitter.id]){ seen[sitter.id] = true; pool.push(sitter); }   // the babysitter stands in tier 4 with real standing, met or not
+    if (sitter && !seen[sitter.id] && !taken[sitter.id]){ seen[sitter.id] = true; pool.push(sitter); }   // the babysitter stands in the last tier (tier 4 as shipped in h286; tier 5 under h309's children-first order) with real standing, met or not
     pool.sort(function(a, b){
       var ba = (typeof Rel !== "undefined" && Rel.bondOf) ? Rel.bondOf(a) : 50;
       var bb = (typeof Rel !== "undefined" && Rel.bondOf) ? Rel.bondOf(b) : 50;
       if (bb !== ba) return bb - ba;
       return String(a.name) < String(b.name) ? -1 : 1;
     });
-    var tiers = [parents, siblings, extended, pool];
+    var tiers = [children, parents, siblings, extended, pool];   // h309: children first — the owner's ruling (see the note at the tier census above)
     var tierNo = 0, takers = [];
     for (var ti = 0; ti < tiers.length; ti++) if (tiers[ti].length){ tierNo = ti + 1; takers = tiers[ti]; break; }
     var heirs = [], treasury = 0;
     if (takers.length){
       var base = Math.floor(inheritable / takers.length), leftover = inheritable - base * takers.length;
       takers.forEach(function(p, i){
-        heirs.push({ name: String(p.name || "Someone"), amt: base + (i === 0 ? leftover : 0), note: (sitter && p.id === sitter.id) ? "🧸 the babysitter — she was taking care of them" : "" });
+        heirs.push({ id: p.id, name: String(p.name || "Someone"), amt: base + (i === 0 ? leftover : 0), note: (sitter && p.id === sitter.id) ? "🧸 the babysitter — she was taking care of them" : "" });   // h309: each heir carries their person id (an estate286 field addition, named in the h309 header) so the switch settlement can tell an heir from a non-heir by record, never by name
       });
     } else {
       treasury = inheritable;   // no tier has a taker — the government treasury takes the remainder for public services
@@ -31008,7 +31734,7 @@ var Health = {
     h += row("<b>Left to inherit</b>", money(est.inheritable));
     h += '<div style="border-top:1px dashed var(--line);margin:6px 0"></div>';
     if (est.heirs.length){
-      var tierNames = { 1: "living parents", 2: "living siblings", 3: "extended relatives", 4: "the people who knew them" };
+      var tierNames = { 1: "living children", 2: "living parents", 3: "living siblings", 4: "extended relatives", 5: "the people who knew them" };   // h309: the ledger's tier names follow the children-first order — the same order settleEstate286 deals
       h += '<div style="font-weight:700;margin-bottom:2px">🏛️ Inheritance — to the ' + esc(tierNames[est.tier] || "heirs") + ", split equally:</div>";
       est.heirs.forEach(function(x){ h += row("👤 " + esc(x.name) + (x.note ? ' <span class="muted">— ' + esc(x.note) + "</span>" : ""), money(x.amt)); });
     } else {
@@ -31187,6 +31913,7 @@ var Health = {
     var opts = Health.deathOptions();
     var firstKid = null;
     for (var i = 0; i < opts.length; i++) if (opts[i].role === "kid"){ firstKid = opts[i]; break; }
+    var est309 = (typeof Estate309 !== "undefined") ? Estate309.recFor(rec) : null;   // h309: 💰 the ledger for THIS death — the sheet's family line and every Continue-as button speak its story (actual heirs, the NET), never the gross
     var heading, body;
     if (rec.cause === "Starvation"){
       heading = "🕊️ " + rec.name + " starved";
@@ -31194,18 +31921,18 @@ var Health = {
     } else if (rec.cause === "oldage"){
       heading = firstKid ? ("🕊️ " + rec.name + "'s story ends… a new one begins") : ("🕊️ " + rec.name + " passed away at " + rec.age);
       body = firstKid
-        ? rec.name + " passed at " + rec.age + ". But the family lives on: <b>" + esc(firstKid.name) + "</b>, age " + firstKid.age + ", is ready to take the story forward — keeping the house, the money (inheritance), and the family history in the journal."
-        : "A full life, kept forever in the journal.";
+        ? rec.name + " passed at " + rec.age + ". But the family lives on: <b>" + esc(firstKid.name) + "</b>, age " + firstKid.age + ", is ready to take the story forward — keeping the house and the family history in the journal." + (est309 ? Estate309.heirsLine309(est309) : "")
+        : "A full life, kept forever in the journal." + (est309 ? Estate309.heirsLine309(est309) : "");
     } else {
       heading = def.icon + " " + rec.name + " is gone";
       body = esc((def.body || "").split("{name}").join(rec.name).split("{age}").join(String(rec.age))) +
-        (firstKid ? "<br><br>" + esc(rec.name) + " passed at " + rec.age + ". But the family lives on: <b>" + esc(firstKid.name) + "</b>, age " + firstKid.age + ", is ready to take the story forward — keeping the house, the money (inheritance), and the family history in the journal." : "");
+        (firstKid ? "<br><br>" + esc(rec.name) + " passed at " + rec.age + ". But the family lives on: <b>" + esc(firstKid.name) + "</b>, age " + firstKid.age + ", is ready to take the story forward — keeping the house and the family history in the journal." + (est309 ? Estate309.heirsLine309(est309) : "") : (est309 ? "<br><br>" + Estate309.heirsLine309(est309) : ""));
     }
     var btns = "";
     if (firstKid) btns += '<button class="big-btn gold" data-cmd="death-as-' + firstKid.id + '">▶ Continue as ' + esc(firstKid.name) + " — Generation " + (((S.rel && S.rel.generation) || 1) + 1) + "</button>";
     if (opts.length){
       btns += '<p style="margin:12px 0 6px">🚓 <b>Continue as…</b> — anyone who was around them, any relative, anybody close in their relationships. Step into their life and keep playing as them — same world, from today. The world will notice the absence, and the estate will move, in the days that follow:</p>' +
-        opts.map(function(o){ return '<button class="big-btn alt" style="margin-bottom:6px" data-cmd="death-as-' + o.id + '">' + esc(o.label) + "</button>"; }).join("");
+        opts.map(function(o){ return '<button class="big-btn alt" style="margin-bottom:6px" data-cmd="death-as-' + o.id + '">' + esc(o.label) + (est309 ? '<br><span style="font-size:12.5px;font-weight:700">' + esc(Estate309.lineFor309(est309, o.id)) + "</span>" : "") + "</button>"; }).join("");   // h309: 💰 per candidate, BEFORE the tap: who the estate goes to and what this continuation starts with (Estate309.lineFor309 — the ledger's own numbers)
     } else {
       btns += "<p>No one close enough to carry it on — this line ends here.</p>";
     }
@@ -31214,6 +31941,7 @@ var Health = {
     openModal("death",
       "<h2>" + esc(heading) + "</h2>" +
       "<p>" + body + "</p>" +
+      "<p>" + esc(deathCauseLine315(rec)) + "</p>" +   // h315: 🕊️ the cause line the Journal already carries for this death, printed on the sheet in every shape (see deathCauseLine315)
       '<p class="muted">👤 Legacy paid: +' + (5 * rec.level) + " — yours forever, in the player store.</p>" +
       Health.estateHTML286(rec) +   // h286: 💰 the estate ledger — the whole settlement, on paper, under the legacy line (which is byte-identical)
       btns, true, { sfx: "bad" });   // Parity D Stage 2: the file routes 'bad' at the bad-news sheets (death)
@@ -31223,6 +31951,371 @@ var Health = {
   resumeDeathSheet: function(){
     var H = Health.st(); if (!S || !H || !H.death) return;
     Health.showDeathSheet();
+  }
+};
+
+/* =====================================================================
+   h309 — 💰 THE ESTATE, ONE STORY (fix round item #2, ordered by the
+   owner Dec 26, 2026; the heir law is the owner's own ruling, tapped
+   Dec 26, 2026: "Children inherit first — fix the estate to match").
+   Evidence from the Dec 26 live playtest of h307: Ricardo died at 98;
+   his estate ledger settled exactly (gross $165,888 = cash $4,637 +
+   bank $161,251; funeral −$850; admin −$8,294; net $156,744) — but
+   the ledger paid Dev, an extended relative, because the shipped
+   h286 tier list (parents → siblings → extended → anyone who knew
+   them) never named CHILDREN, while the death screen's own text said
+   his son Lars was "keeping the house, the money (inheritance)", the
+   Generation 2 modal quoted the GROSS "$165888 inheritance", and
+   Lars's actual balances kept the gross untouched — the funeral and
+   admin never left his money. Three stories, one estate. This build
+   fixes it at the h286 settlement seat and the h287 pass-on door:
+   ONE story, told once, math matching the money.
+   THE LAW (the owner's ruling): the inheritance tier order is now
+   (1) living CHILDREN, (2) living parents, (3) living siblings,
+   (4) extended relatives, (5) anyone who knew them (the h286
+   serving-babysitter rule rides the last tier exactly as shipped).
+   Split equally inside the tier, odd dollar to the first-listed —
+   the shipped h286 rule, unchanged. Debts → funeral $850 → admin
+   5% → inheritable net: the shipped h286 settlement order and
+   constants, unchanged. The pending-investigation status law is
+   unchanged (h286's died-alone read + h287's chain flips, both
+   untouched).
+   CENSUS (read from the shipped h308 code, never assumed):
+   (1) THE SETTLEMENT SEAT — Health.settleEstate286 writes the ONE
+   estate record (Player store field estate286) at the ONE death
+   door; h286's own header states the shipped truth this build
+   changes: "no money moves in the save (the settlement is the
+   paper record h287 will act on...)". The death sheet
+   (Health.showDeathSheet) renders its family line and its
+   Continue-as list from the death record + Health.deathOptions,
+   and the switch itself rides ONE door — Rel.passOnFromDeath,
+   which either delegates a child target to Rel._switchToKid (whose
+   Generation modal quotes Money.funds() as "the $X inheritance")
+   or runs the takeover (whose modal says "the money carry over").
+   Money.funds() is the ONE total read (cash + bank + piggy74).
+   The shipped money doors are money() and bankMoney().
+   (2) THE SWITCH SEAM CENSUS — records keyed to the DECEASED person
+   that, at the shipped switch, went on displaying or acting as the
+   SUCCESSOR's own. FOUND AND ENDED at the switch (see seam309):
+   · S.health201 — the deceased's whole BODY record: fluDay/shots
+     (the flu cover — the proven case: Lars's phone showed Ricardo's
+     "covered — good for 5 more days" while the cover did not
+     protect him; Health.fluCovered reads this record, and the
+     hospital card + needs panel display it), sick/sickDays/
+     starveSick/sickAsked222/sickAgainAt (a sickness the successor
+     never caught), injured/injuredDays, hosp (a live admission),
+     bone (a broken bone), scars/scarDescs (the deceased's scars,
+     painted and listed as the successor's), boobooUntil,
+     checkDay/doctorVisits/lateFined/nagDay/ladder115 (the
+     deceased's checkup clock and overdue ladder), starve285 +
+     starveMins/accH/accE (the deceased's starvation track).
+     The record resets to defaultHealth() — a fresh body for the
+     successor, whose own person record (happy, bond, look) stands
+     untouched on their own record, exactly as shipped.
+   · S.appts201 — the deceased's booked doctor/dentist appointments
+     (their reminders would fire in the successor's life) and the
+     teeth record (score/pain/lastDentist — the deceased's mouth,
+     displayed on the successor's care card). Reset to
+     defaultAppts().
+   · S.neglect201.self — the player-as-child meter/stage record,
+     keyed to whoever was player: the deceased's Child Services
+     file presenting as the successor's. Reset to a fresh record
+     (the children's own per-kid records and the foster records are
+     world facts and stand untouched).
+   · S.crime.wanted — the deceased's wanted stars: the takeover
+     path already zeroed them (Crime.setWanted at its shipped
+     line); the child path (_switchToKid) did not. Zeroed at the
+     seam for both paths (setWanted is silent by design).
+   · S.needs on the child path — the takeover resets needs to the
+     file's fixed healthy set; _switchToKid carried the deceased's
+     hunger/energy/health over the child. The seam applies the
+     takeover's OWN target set on the death path, so both death
+     continuations start from the same healthy set (the voluntary
+     pass-on never passes through the seam — byte-identical).
+   EXAMINED AND LEFT, named honestly: the bank account itself
+   (balance settled by this build; the account, its credit score
+   and its ledger ride the file's shipped keep-list — money, bank,
+   home, car, kids, family, history — exactly as the takeover
+   header states it), the house and car (the keep-list, and the
+   death text's "keeping the house" is the owner's own story),
+   S.rel.griefUntilDay (the family's grief for the deceased — a
+   fact about the deceased, felt BY the successor, not a record
+   OF the deceased), the journal / family history / scrapbook
+   (the family's record, carried by design), the phone, texts,
+   fame profile and school enrollment (household/life records the
+   shipped keep-list carries with the life; severing any of them
+   is a second moving part and an owner call, not this fix).
+   (3) THE ESTATE RECORD'S FIELDS — heirs gain `id` (the person id,
+   so heirship is read by record, never matched by name), and the
+   record gains `applied309` ({as, heir, kept} — written ONCE when
+   the settlement lands at a death continuation). No other new
+   saved fields, no new stores.
+   THE BUILD — one system: the estate tells one story.
+   (a) THE LAW — settleEstate286's tiers gain the children tier at
+   the head (the census read: role "kid" in S.people + S.rel.kids
+   resolved through personById, deduplicated); estateHTML286's
+   tier names follow. Every other h286/h287 line is untouched.
+   (b) TEXT — Health.showDeathSheet's family line now speaks the
+   LEDGER's story (Estate309.heirsLine309): the actual heir(s)
+   named, the NET (est.inheritable) named, the gross never quoted
+   as anyone's inheritance. The Continue-as list carries, per
+   candidate, Estate309.lineFor309 BEFORE the tap: an heir reads
+   their share and what will stand in the accounts; a non-heir
+   reads who the estate goes to and that they start with what is
+   theirs (the computed remainder — normally $0 of estate money).
+   The Generation modal (death path) names the successor's own
+   settled share; the takeover modal names the share (heir) or the
+   payout (non-heir). The journal lines at the switch (the
+   generation / story-continues announcements + the settlement
+   line itself) tell the same story.
+   (c) MONEY — at the ONE death-switch door (Rel.passOnFromDeath,
+   after Aftermath287.arm, before the death record clears),
+   Estate309.settle309 runs the ledger against the accounts,
+   through the shipped money doors, in ledger order: each debt
+   line (capped at debtsPaid, in the ledger's own order — and the
+   debt RECORDS themselves are paid down by the same amounts, so
+   no paid debt survives to bill the successor), then the funeral,
+   then the administration, then the OTHER heirs' shares (an heir
+   continues: their own share stays) or EVERY heir's share / the
+   treasury line (a non-heir continues: the estate pays out in
+   full). Each charge is verified against Money.funds(): a charge
+   a shipped door refuses or redirects (a held Ledger dip, a
+   kid-card cap, a jail guard, an h240 payer cover) falls back to
+   a direct draw across bank → piggy → cash for the exact
+   shortfall, so the settlement ALWAYS lands to the dollar.
+   After it: cash + bank + piggy equals the ledger's prediction —
+   the continuing heir's own share when the accounts held the
+   gross (the Ricardo shape: gross = cash + bank, so the heir's
+   post-switch total is the net to the dollar), $0 of estate money
+   for a non-heir. Property and car values stand on the ledger as
+   shipped (named, never minted into cash — where a valued
+   property inflates the gross past the accounts, the accounts
+   still pay out every dollar they hold, in the same order).
+   Start a New Life never calls settle309: byte-identical.
+   (d) THE SEAM — Estate309.seam309 runs at the same door, right
+   after the settlement: the census-(2) records end (health201 →
+   defaultHealth(), appts201 → defaultAppts(), the neglect self
+   record → fresh, wanted → 0, needs → the takeover's healthy
+   set). The successor's own records stand untouched. The
+   voluntary pass-on (Rel.passOn → _switchToKid, never through
+   passOnFromDeath) never runs the seam: byte-identical.
+   PROOF (the build rig, headless Chromium on the shipped page,
+   __err201 empty, zero console errors): (a) a Ricardo-shaped
+   staged death (cash $4,637 + bank $161,251, a living son + a
+   living extended relative): the ledger pays the SON the net
+   $156,744 (tier 1, children); the death text and the Generation
+   modal name the son and the net; continuing as the son,
+   post-switch cash + bank equals the net to the dollar, the
+   funeral and admin lines standing in the journal as real
+   money() charges; (b) a childless staged death: the tier order
+   below children behaves exactly as h286 proved (parents first,
+   then siblings, then extended, then the met pool with the
+   serving babysitter) and the text matches the ledger; (c) a
+   non-heir continuation (the partner, while a child lives): the
+   Continue-as list states the payout to the child BEFORE the
+   tap, and after the switch the accounts hold $0 of estate
+   money, reconciling to the ledger (debts + funeral + admin +
+   the child's share = the gross); (d) the flu seam: the deceased
+   dies covered (fluDay = death day); after the switch the
+   successor's fluCovered() reads false and the needs panel shows
+   no cover line; the successor then takes their OWN flu shot at
+   the hospital door and the cover protects them (dailyRoll
+   cannot land while it stands — the h300 law, on their own
+   record); (e) the h286 proof shapes still land (debts-first
+   order with itemized lines, the treasury fallback for a true
+   loner, the babysitter in the last tier). NAMED HONESTLY: the
+   rig stages deaths on the live save (the shipped grain for
+   these proofs) and drives the real doors — Health.die, the
+   death sheet's own buttons, Rel.passOnFromDeath; a death
+   reached by unscripted free play over real days is
+   phone-proof.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   toggle in Settings → Data & Save ON by default, explicit OFF
+   = zero pings (owner's Nov 9, 2026 word: "Keep my stats
+   tracker ON by default") — untouched by this build; (2)
+   GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL — field latitude: the estate286 record only
+   (heirs gain `id`; the record gains `applied309`), no other new
+   saved fields; (3) the build stamp bumps h308 → h309 exactly
+   once at each established location (BUILD_STAMP + this
+   changelog entry; the Settings version row is dynamic — it
+   reads BUILD_STAMP and so reads h309); (4) ONE MOVING PART —
+   the estate settlement, its texts, and the switch seam only;
+   every other system byte-identical (stamp v201-h309). */
+var Estate309 = {
+  /* The standing death's estate record (the death sheet's own
+     match: name + day), or null when no ledger stands for it. */
+  recFor: function(rec){
+    if (typeof Player === "undefined" || !rec) return null;
+    var est = Player.load().estate286;
+    if (!est || est.name !== rec.name || est.day !== rec.day) return null;
+    return est;
+  },
+  isHeir: function(est, id){
+    if (!est || !Array.isArray(est.heirs)) return false;
+    for (var i = 0; i < est.heirs.length; i++) if (est.heirs[i].id === id) return true;
+    return false;
+  },
+  shareOf: function(est, id){
+    if (!est || !Array.isArray(est.heirs)) return 0;
+    for (var i = 0; i < est.heirs.length; i++) if (est.heirs[i].id === id) return est.heirs[i].amt || 0;
+    return 0;
+  },
+  heirNames: function(est){
+    if (!est || !est.heirs.length) return "";
+    return est.heirs.map(function(x){ return x.name; }).join(", ");
+  },
+  /* What the settlement removes from the accounts if THIS person
+     continues: the outflows (debts paid + funeral + admin, in
+     ledger order) plus every share that is not theirs. */
+  removalFor: function(est, id){
+    if (!est) return 0;
+    var rem = (est.debtsPaid || 0) + (est.funeral || 0) + (est.admin || 0);
+    if (est.heirs.length){
+      var heir = Estate309.isHeir(est, id);
+      est.heirs.forEach(function(x){ if (!heir || x.id !== id) rem += x.amt || 0; });
+    } else {
+      rem += est.treasury || 0;
+    }
+    return rem;
+  },
+  /* What will stand in the accounts (cash + bank + piggy) after
+     the settlement if THIS person continues — read live from the
+     ONE total, so the death sheet's promise and the switch's
+     settlement can never disagree. */
+  keptFor: function(est, id){
+    if (!est || typeof Money === "undefined" || !Money.funds) return 0;
+    var funds = Money.funds();
+    return funds - Math.min(funds, Estate309.removalFor(est, id));
+  },
+  /* (b) THE DEATH SHEET'S FAMILY LINE — the ledger's story: the
+     actual heir(s), the NET, never the gross as an inheritance. */
+  heirsLine309: function(est){
+    if (!est) return "";
+    if (est.heirs.length){
+      return " The estate is settled on the ledger below: <b>" + esc(Estate309.heirNames(est)) + "</b> inherit" + (est.heirs.length === 1 ? "s" : "") + " the net <b>$" + est.inheritable + "</b> — what is left after the debts, the funeral and the administration, exactly as the ledger shows.";
+    }
+    return " The estate is settled on the ledger below: with no heir standing, its net <b>$" + est.inheritable + "</b> goes to the Government Treasury, exactly as the ledger shows.";
+  },
+  /* (b) THE CONTINUE-AS LINE, per candidate, BEFORE the tap —
+     no silent taking: the choice is informed on its face. */
+  lineFor309: function(est, id){
+    if (!est) return "";
+    var kept = Estate309.keptFor(est, id);
+    if (Estate309.isHeir(est, id)){
+      return "💰 Estate: you inherit $" + Estate309.shareOf(est, id) + " of the net $" + est.inheritable + " — $" + kept + " stands in the accounts when you step in.";
+    }
+    if (est.heirs.length){
+      return "💰 Estate: the net $" + est.inheritable + " goes to " + Estate309.heirNames(est) + " — you start with what is yours: $" + kept + " of estate money in the accounts after it pays out.";
+    }
+    return "💰 Estate: no heir stands — the net $" + est.inheritable + " goes to the Government Treasury. You start with what is yours: $" + kept + " of estate money in the accounts after it pays out.";
+  },
+  /* One settlement charge, through the shipped money doors,
+     VERIFIED: money() either lands the full charge on the
+     accounts or the exact shortfall is drawn directly across
+     bank → piggy → cash (a held dip, a cap, a jail guard or an
+     h240 payer cover can never leave the estate half-settled). */
+  draw309: function(amt, cause){
+    if (!S || amt <= 0) return;
+    var funds = (typeof Money !== "undefined" && Money.funds) ? Money.funds() : 0;
+    var charge = Math.min(amt, funds);
+    if (charge <= 0) return;
+    var before = Money.funds();
+    money(-charge, cause);
+    var missing = charge - (before - Money.funds());
+    if (missing <= 0) return;
+    var rem = missing;
+    if (S.bank && S.bank.bank > 0){
+      var b = Math.min(S.bank.bank, rem);
+      bankMoney(-b, cause);
+      rem -= b;
+    }
+    if (rem > 0 && S.bank && (S.bank.piggy74 || 0) > 0){
+      var pg = Math.min(S.bank.piggy74, rem);
+      S.bank.piggy74 -= pg; rem -= pg;
+      Announce.post({ icon: "🐷", text: "−$" + pg + " — " + cause + " (🐷 piggy bank $" + S.bank.piggy74 + ")", cause: cause, lane: "both" });
+    }
+    if (rem > 0){
+      S.cash -= rem;
+      Announce.post({ icon: "💵", text: "−$" + rem + " — " + cause + " (balance $" + Money.funds() + " total)", cause: cause, lane: "both" });
+    }
+    if (typeof updateDockMoney === "function") updateDockMoney();
+    saveGame();
+  },
+  /* The debt RECORDS are paid down by the same amounts the ledger
+     pays, in the ledger's own order — a settled debt never bills
+     the successor twice. */
+  payDebtRecords309: function(est){
+    if (!S || !est || !est.debtsPaid) return;
+    var left = est.debtsPaid;
+    est.debts.forEach(function(d){
+      if (left <= 0) return;
+      var pay = Math.min(d.amt, left); left -= pay;
+      if (pay <= 0) return;
+      if (/Credit card/.test(d.label) && S.bank && S.bank.credit) S.bank.credit.due = Math.max(0, (S.bank.credit.due || 0) - pay);
+      else if (/Student loan/.test(d.label) && S.work && S.work.college) S.work.college.loan = Math.max(0, (S.work.college.loan || 0) - pay);
+      else if (/Tax tab/.test(d.label) && S.tax59) S.tax59.debt = Math.max(0, (S.tax59.debt || 0) - pay);
+      else if (/Casino marker/.test(d.label) && S.casino && S.casino.marker) S.casino.marker.debt = Math.max(0, (S.casino.marker.debt || 0) - pay);
+    });
+  },
+  /* (c) THE SETTLEMENT — runs ONCE at the death-switch door,
+     while the death record still stands, against the standing
+     death's own ledger. Returns the applied record, or null when
+     no ledger stands for this death (the shipped behaviour). */
+  settle309: function(person){
+    if (!S || !person || typeof Player === "undefined") return null;
+    var H = (typeof Health !== "undefined" && Health.st) ? Health.st() : null;
+    if (!H || !H.death) return null;
+    var pst = Player.load();
+    var est = pst.estate286;
+    if (!est || est.name !== H.death.name || est.day !== H.death.day) return null;
+    if (est.applied309) return est.applied309;
+    var heir = Estate309.isHeir(est, person.id);
+    // the outflows, in ledger order: debts (itemized, capped at
+    // what the ledger actually paid), funeral, administration
+    var left = est.debtsPaid || 0;
+    est.debts.forEach(function(d){
+      if (left <= 0) return;
+      var pay = Math.min(d.amt, left); left -= pay;
+      if (pay > 0) Estate309.draw309(pay, "💰 Estate — " + d.label + " owed by " + est.name + ", settled first");
+    });
+    Estate309.payDebtRecords309(est);
+    if (est.funeral > 0) Estate309.draw309(est.funeral, "⚰️ Funeral expenses — estate of " + est.name);
+    if (est.admin > 0) Estate309.draw309(est.admin, "🗂️ Estate administration — estate of " + est.name);
+    // the shares: an heir's own share stays in the accounts they
+    // step into; every other share pays out. No heirs: the
+    // treasury takes the remainder, and it leaves too.
+    if (est.heirs.length){
+      est.heirs.forEach(function(x){
+        if (heir && x.id === person.id) return;
+        if (x.amt > 0) Estate309.draw309(x.amt, "🏛️ Inheritance — " + x.name + "'s share of " + est.name + "'s estate");
+      });
+    } else if (est.treasury > 0){
+      Estate309.draw309(est.treasury, "🏛️ Government Treasury — unclaimed estate of " + est.name);
+    }
+    var kept = (typeof Money !== "undefined" && Money.funds) ? Money.funds() : 0;
+    est.applied309 = { as: person.id, heir: heir, kept: kept };
+    Player.save(pst);
+    Announce.post({ icon: "💰", text: "💰 THE ESTATE SETTLES — " + est.name + "'s ledger, paid as written: debts $" + est.debtsPaid + ", funeral $" + est.funeral + ", administration $" + est.admin + ", and the net $" + est.inheritable + " to " + (est.heirs.length ? Estate309.heirNames(est) : "the Government Treasury") + ". $" + kept + " stands in the accounts for the life that continues.", cause: "💰 The estate of " + est.name, lane: "journal" });
+    saveGame();
+    return est.applied309;
+  },
+  /* (d) THE SEAM — the deceased's personal records end at the
+     switch (the census in this build's header); the successor's
+     own records stand untouched. Runs at the same door, right
+     after the settlement, on the death path only. */
+  seam309: function(){
+    if (!S) return;
+    if (typeof defaultHealth === "function") S.health201 = defaultHealth();   // the deceased's body record — flu cover, sickness, injuries, scars, the checkup clock, the starvation track — ends here
+    if (typeof Health !== "undefined") Health._died = false;
+    if (typeof defaultAppts === "function") S.appts201 = defaultAppts();   // the deceased's appointments + teeth record end here
+    var N309 = (typeof Neglect !== "undefined" && Neglect.st) ? Neglect.st() : null;
+    if (N309 && typeof defaultNeglectRec === "function") N309.self = defaultNeglectRec();   // the deceased's player-as-child file ends here; the children's own records stand
+    if (typeof Crime !== "undefined" && Crime.setWanted) Crime.setWanted(0, "👨‍👧 The story continues");   // the deceased's wanted stars end here (the takeover's own shipped line re-states it below)
+    var targets309 = { hunger: 80, energy: 85, fun: 75, mood: 75, health: 90, hygiene: 85 };   // the takeover's own healthy set — the child path starts from it too, on the death path only
+    Object.keys(targets309).forEach(function(k){ if (S.needs && typeof S.needs[k] === "number") adjNeed(k, targets309[k] - S.needs[k]); });
   }
 };
 
@@ -31433,6 +32526,132 @@ var Health = {
    (4) ONE MOVING PART — the aftermath chain + the
    continue-as door only; every other system byte-identical
    (stamp v201-h287). */
+/* =====================================================================
+   h310 — 🕯️ THE AFTERMATH THAT NEVER CAME (fix round item #3,
+   ordered by the owner Dec 26, 2026). Evidence from the Dec 26 live
+   playtest of h307: Ricardo died at 98 with family around him; the
+   player continued as his son Lars and played Days 413–419 — in
+   seven days NOBODY noticed Ricardo was gone: no noticer, no
+   respects beat, no welfare check, no condolence, nothing in the
+   morning briefing.
+   CENSUS (read from the shipped h309 code, never assumed — and the
+   silence REPRODUCED on the h309 build in the build rig, headless
+   Chromium driving the real page's own doors: the death door, the
+   death sheet's own Continue-as button, the Bus "day" chain exactly
+   as clockTick emits it): the chain's arm, tick, stage machine,
+   placement write set and estate flip are ALL intact. Health.die
+   snapshots the aftermath facts onto the estate286 record;
+   Rel.passOnFromDeath calls Aftermath287.arm BEFORE the death
+   record clears (rig: armed=true, startDay = the death day,
+   continuedAs = the son's name); the h309 pass-on settlement
+   (Estate309.settle309) loads the Player store AFTER the arm saved,
+   so the chain fields survive it untouched; Aftermath287.onDay
+   rides the ONE Bus "day" chain (line 50946 seat, appended by
+   h287); and in the rig's seven days the stage advanced 1 → 99 on
+   schedule and the respects beat posted on day +2 exactly as
+   designed — the died-alone shape likewise ran +1 school / +2
+   noticer / +3 welfare check + emergency + FBI + the Hope House
+   placement / +5 settle, every line on time. THE BREAK IS THE
+   SEAT, AND IT IS THE ONLY ONE: every beat's ONLY output is
+   Announce.post with lane "journal" (the welfare check alone rises
+   to lane "both", and only when the successor stands at home — a
+   toast, still no sheet). No beat ever takes a presentation seat:
+   nothing opens, nothing knocks, nothing surfaces in the morning
+   briefing; the chain plays out silently inside a journal the
+   player is never prompted to open. In real continued play that is
+   indistinguishable from the chain never firing — the playtest's
+   seven silent days, reproduced exactly (h309 control: 0
+   presentations in 7 days on BOTH shapes; the family shape's only
+   trace a single journal line on day +2). Sibling sweep on the
+   same seat: the died-alone chain shares the seat and the silence
+   (rig-proven above); the estate ledger's own In-memory view is a
+   pull surface the player opens by hand, not a presentation, and
+   is untouched.
+   THE BUILD — one system: the aftermath chain, given its seat.
+   The stage machine, the tuneable days (AFTER_SCHOOL287 +1 /
+   AFTER_NOTICE287 +2 / AFTER_CHECK287 +3 / AFTER_SETTLE287 +5),
+   every beat's copy, actors and effects (the shipped noticer
+   order snapshotted at the death door; the welfare check's
+   emergency services + the FBI while the estate stands pending;
+   orphan placement at the check beat through the shipped
+   placeOrphan287 write set; the pending → settled flip at +5) and
+   every Announce.post (the journal record, byte-identical) are
+   exactly as shipped in h287. What changes is WHEN the stage
+   advances and WHERE the beat lands:
+   (a) Aftermath287.onDay now calls seat310: the next due beat is
+       SEATED in the shipped PopQ arrival lane
+       (PopQ.queueArrival296, keyed "aftermath310-<death day>-<beat>")
+       as an uninvited beat under the h296 law — it waits out
+       presentations, Busy cards and the phone, in arrival order,
+       and presents at the first civilized moment. A beat with no
+       presentation of its own (the school slot on a non-student or
+       family death; the settle slot when the estate does not stand
+       pending) still advances silently in seat310, exactly as the
+       shipped machine advanced it.
+   (b) The stage advances ONLY at presentation: present310 — the
+       lane seat's presenter — re-reads the standing estate286
+       record and verifies name + death day + the beat's stage
+       before it fires, then runs the shipped beat (its posts, its
+       placement, its flip) and opens ONE sheet ("aftermath310")
+       carrying the beat's own words under "🕯️ The aftermath —
+       <the deceased>". A seat is runtime-only like every PopQ
+       seat, so a reload while a beat waits loses nothing: the
+       stage never moved, and the next day door re-seats the same
+       beat — delayed, never lost, never doubled (the keyed lane
+       dedupes a standing seat, and the stage verification makes a
+       presented beat unrepeatable).
+   (c) A SECOND DEATH arms its own chain cleanly: the new death's
+       settleEstate286 replaces the estate286 record wholesale
+       (fresh, unarmed aftermath — the shipped write), its own
+       passOnFromDeath arms it, and any seat still waiting from
+       the FIRST death verifies against the NEW record's name +
+       death day, mismatches, and dies silently — no stale chain
+       fires twice, and the new chain presents on its own days.
+   (d) NOTHING ELSE MOVES: Start a New Life never arms (the death
+       sheet itself byte-identical); the full ledger stays on the
+       family tree's 🕯️ In memory record, as shipped; the h309
+       settlement and seam at the switch door are untouched.
+   PROOF (the build rig, headless Chromium on the real page,
+   __err201 empty, zero console errors): (a) the h309 control
+   reproduces the silence (family death, continue as son, 7 days:
+   0 presentations, the respects beat journal-only at +2; the
+   died-alone shape likewise journal-only at +1/+2/+3/+5 with the
+   placement and the flip landing unseen); (b) on h310 the same
+   family shape: the respects sheet presents on day +2 naming the
+   deceased, exactly once; (c) the died-alone shape continued as
+   the sibling: sheets present at +1/+2/+3 in order with the
+   shipped actors (the school, the named neighbour noticer, the
+   welfare check + emergency + FBI), the orphaned minor stands in
+   the Hope House foster record at the +3 beat, and the estate
+   reads settled at +5 with its closing sheet; (d) a beat forced
+   due during a real shower seats, presents nothing mid-shower,
+   and presents exactly once after the shower finishes; (e) a
+   second death in the continued life arms its own chain and its
+   +2 respects presents for the second deceased — the first
+   death's chain never fires again. NAMED HONESTLY: the rig
+   stages household shapes directly on the live save and drives
+   the real doors (the shipped grain for these proofs); a death
+   reached by unscripted free play over real days is phone-proof;
+   the teacher/landlord/caseworker noticer variants ride the same
+   present310 seat and are read-verified in source (the neighbour
+   variant is the one the rig's staging deals).
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only, toggle
+   in Settings → Data & Save ON by default, explicit OFF = zero
+   pings (owner's Nov 9, 2026 word: "Keep my stats tracker ON by
+   default") — untouched by this build; (2) GAME_VERSION 201 and
+   SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL — field latitude:
+   the estate286 record's own chain fields only, and this build
+   adds NONE (the seat and its key are runtime-only, like every
+   PopQ seat; the chain's stage/armed/done fields are the shipped
+   h287 fields, advanced at a new moment on the same record);
+   (3) the build stamp bumps h309 → h310 exactly once at each
+   established location (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic — it reads BUILD_STAMP and so
+   reads h310); (4) ONE MOVING PART — the aftermath chain's
+   presentation seat only; every other system byte-identical
+   (stamp v201-h310). */
 var Aftermath287 = {
   AFTER_SCHOOL287: 1,   // 🚓 days after the death day: the school reports the unexplained absence
   AFTER_NOTICE287: 2,   // 🚓 days after the death day: the named noticer raises it (family-present chain: respects paid, then done)
@@ -31489,76 +32708,164 @@ var Aftermath287 = {
     o.placed = true;
     return true;
   },
-  /* The chain itself — one pass per day change, beats in
-     order, each firing at most once (the stage only moves
-     forward). While a NEW death record stands (the continued
-     character has died in turn) the chain waits, exactly as
-     Neglect.onDay waits — and if that death is continued from,
-     its own settleEstate286 has already replaced the record
-     with a fresh, unarmed aftermath. */
+  /* h310: 🕯️ THE CHAIN, SEATED — one pass per day change. The
+     shipped h287 machine advanced its stage inside this door and
+     posted every beat to the journal lane only, so in real play
+     nothing ever presented (see the h310 header). Now the day
+     door SEATS the next due beat in the PopQ arrival lane, and
+     the stage advances only when the seat presents (present310
+     below) — a beat that waits is never lost and never doubled.
+     While a NEW death record stands (the continued character has
+     died in turn) the chain waits, exactly as Neglect.onDay
+     waits — and if that death is continued from, its own
+     settleEstate286 has already replaced the record with a
+     fresh, unarmed aftermath. */
   onDay: function(){
     if (!S || !S.clock) return;
     if (typeof Health !== "undefined" && Health.st() && Health.st().death) return;
     var pst = Aftermath287.rec(); if (!pst) return;
-    var est = pst.estate286, af = est.aftermath;
+    var af = pst.estate286.aftermath;
     if (!af.armed || af.done) return;
-    var today = S.clock.day, changed = false, placedAny = false;
+    Aftermath287.seat310();
+  },
+  /* h310: 🕯️ THE SEAT — find the next due beat on the standing
+     record and put it in the ONE PopQ arrival lane under the
+     h296 law (PopQ.queueArrival296: it waits out presentations,
+     Busy cards and the phone, in arrival order, and presents at
+     the first civilized moment; the keyed lane dedupes a seat
+     already standing). Beats with no presentation of their own
+     advance silently here, exactly as the shipped machine
+     advanced them: the school slot when the deceased was not an
+     enrolled student or the family stood present, and the
+     settle slot when the estate does not stand pending. */
+  seat310: function(){
+    if (!S || !S.clock) return;
+    for (var guard310 = 0; guard310 < 6; guard310++){
+      var pst = Aftermath287.rec(); if (!pst) return;
+      var est = pst.estate286, af = est.aftermath;
+      if (!af.armed || af.done) return;
+      var today = S.clock.day, beat = null, silentTo = 0;
+      if (af.stage === 1 && today >= af.startDay + Aftermath287.AFTER_SCHOOL287){
+        if (est.alone && af.student) beat = "school"; else silentTo = 2;
+      } else if (af.stage === 2 && today >= af.startDay + Aftermath287.AFTER_NOTICE287){
+        beat = "notice";
+      } else if (af.stage === 3 && today >= af.startDay + Aftermath287.AFTER_CHECK287){
+        if (est.alone) beat = "check"; else silentTo = 99;   // the family chain closes at its notice beat — stage 3 unaccompanied can only be a record the notice already closed
+      } else if (af.stage === 4 && today >= af.startDay + Aftermath287.AFTER_SETTLE287){
+        if (est.status === "pending investigation") beat = "settle"; else silentTo = 99;
+      }
+      if (silentTo){
+        af.stage = silentTo;
+        if (silentTo === 99) af.done = true;
+        Player.save(pst);
+        saveGame();
+        continue;
+      }
+      if (!beat) return;
+      (function(b310, n310, d310){
+        if (typeof PopQ !== "undefined" && PopQ.queueArrival296) PopQ.queueArrival296("aftermath310-" + d310 + "-" + b310, function(){ Aftermath287.present310(b310, n310, d310); });
+        else Aftermath287.present310(b310, n310, d310);
+      })(beat, est.name, est.day);
+      return;
+    }
+  },
+  /* h310: 🕯️ THE PRESENTATION — the lane seat's presenter, run
+     at the civilized moment the h296 law releases it. It
+     re-reads the standing record and verifies THIS death (name
+     + death day) and THIS beat's stage before firing, so a seat
+     left waiting by an earlier death dies silently against a
+     later life's record and no beat can ever fire twice. The
+     beat itself — its Announce posts (the journal record,
+     byte-identical to h287), its placement, its estate flip —
+     is the shipped h287 beat, unchanged; the stage advances
+     here, at presentation, and the beat's own words then open
+     on ONE sheet. After the sheet opens, seat310 runs again so
+     a following beat that is ALSO already due (a multi-day
+     jump) seats behind this sheet and presents at its close,
+     in order. */
+  present310: function(beat, nm, dd){
+    if (!S) return;
+    var pst = Aftermath287.rec(); if (!pst) return;
+    var est = pst.estate286, af = est.aftermath;
+    if (!af.armed || af.done || est.name !== nm || est.day !== dd) return;
     var dead = est.name;
     var cause287 = "🚓 The aftermath — " + dead;
-    // BEAT 1 — the school reports the unexplained absence
-    if (af.stage === 1 && today >= af.startDay + Aftermath287.AFTER_SCHOOL287){
-      af.stage = 2; changed = true;
-      if (est.alone && af.student){
-        Announce.post({ icon: "🏫", text: "🏫 THE SCHOOL REPORTS IT — " + (af.schoolName || "the school") + " has marked " + dead + " absent again, with no word from anyone. An unexplained absence gets reported: the counsellor opens a file, and the calls start going out to a house that does not answer.", cause: cause287, lane: "journal" });
-      }
-    }
-    // BEAT 2 — the named noticer (family chain: respects, then done)
-    if (af.stage === 2 && today >= af.startDay + Aftermath287.AFTER_NOTICE287){
-      af.stage = 3; changed = true;
+    var title = "", lines = [], placedAny = false;
+    if (beat === "school"){
+      if (af.stage !== 1 || !est.alone || !af.student) return;
+      af.stage = 2;
+      var txSchool = "🏫 THE SCHOOL REPORTS IT — " + (af.schoolName || "the school") + " has marked " + dead + " absent again, with no word from anyone. An unexplained absence gets reported: the counsellor opens a file, and the calls start going out to a house that does not answer.";
+      Announce.post({ icon: "🏫", text: txSchool, cause: cause287, lane: "journal" });
+      title = "🏫 The school reports it"; lines = [txSchool];
+    } else if (beat === "notice"){
+      if (af.stage !== 2) return;
+      af.stage = 3;
       if (!est.alone){
         var who287 = af.noticerKind === "teacher" && af.noticerName ? af.noticerName + ", the teacher" : (af.noticerKind === "neighbor" && af.noticerName ? af.noticerName + ", from down the street" : (af.noticerKind === "landlord" ? "The landlord" : af.noticerName + ", the caseworker"));
-        Announce.post({ icon: "💐", text: "💐 WORD GETS AROUND — " + who287 + " came by with condolences for the family. " + dead + "'s death is known, mourned, and on the record — no absence to explain, no knock to fear. The estate already reads settled; life, altered, goes on.", cause: cause287, lane: "journal" });
+        var txRespects = "💐 WORD GETS AROUND — " + who287 + " came by with condolences for the family. " + dead + "'s death is known, mourned, and on the record — no absence to explain, no knock to fear. The estate already reads settled; life, altered, goes on.";
+        Announce.post({ icon: "💐", text: txRespects, cause: cause287, lane: "journal" });
         af.done = true; af.stage = 99;
+        title = "💐 Word gets around"; lines = [txRespects];
       } else if (af.noticerKind === "neighbor" && af.noticerName){
-        Announce.post({ icon: "🏘️", text: "🏘️ SOMEONE NOTICES — " + af.noticerName + ", a neighbour, has been watching " + dead + "'s quiet house: no lights, no movement, the mail stacking up. A knock gets nothing. They call it in — a welfare check is requested.", cause: cause287, lane: "journal" });
+        var txNeigh = "🏘️ SOMEONE NOTICES — " + af.noticerName + ", a neighbour, has been watching " + dead + "'s quiet house: no lights, no movement, the mail stacking up. A knock gets nothing. They call it in — a welfare check is requested.";
+        Announce.post({ icon: "🏘️", text: txNeigh, cause: cause287, lane: "journal" });
+        title = "🏘️ Someone notices"; lines = [txNeigh];
       } else if (af.noticerKind === "teacher" && af.noticerName){
-        Announce.post({ icon: "🧑‍🏫", text: "🧑‍🏫 SOMEONE NOTICES — " + af.noticerName + ", " + dead + "'s teacher, tells the school office the empty desk is wrong — no note, no call, nothing. It is raised past the school now: a welfare check is requested.", cause: cause287, lane: "journal" });
+        var txTeach = "🧑‍🏫 SOMEONE NOTICES — " + af.noticerName + ", " + dead + "'s teacher, tells the school office the empty desk is wrong — no note, no call, nothing. It is raised past the school now: a welfare check is requested.";
+        Announce.post({ icon: "🧑‍🏫", text: txTeach, cause: cause287, lane: "journal" });
+        title = "🧑‍🏫 Someone notices"; lines = [txTeach];
       } else if (af.noticerKind === "landlord"){
-        Announce.post({ icon: "🔑", text: "🔑 SOMEONE NOTICES — the landlord comes by " + dead + "'s place about the quiet: rent's rhythm broken, curtains unmoved, no answer at the door. Landlords know that silence. They call it in — a welfare check is requested.", cause: cause287, lane: "journal" });
+        var txLand = "🔑 SOMEONE NOTICES — the landlord comes by " + dead + "'s place about the quiet: rent's rhythm broken, curtains unmoved, no answer at the door. Landlords know that silence. They call it in — a welfare check is requested.";
+        Announce.post({ icon: "🔑", text: txLand, cause: cause287, lane: "journal" });
+        title = "🔑 Someone notices"; lines = [txLand];
       } else {
-        Announce.post({ icon: "📋", text: "📋 SOMEONE NOTICES — " + (af.noticerName || "Ms. Osei") + ", the caseworker, pulls " + dead + "'s file for a routine look and finds the silence in it: missed everything, reachable nowhere. She raises it herself — a welfare check is requested.", cause: cause287, lane: "journal" });
+        var txCase = "📋 SOMEONE NOTICES — " + (af.noticerName || "Ms. Osei") + ", the caseworker, pulls " + dead + "'s file for a routine look and finds the silence in it: missed everything, reachable nowhere. She raises it herself — a welfare check is requested.";
+        Announce.post({ icon: "📋", text: txCase, cause: cause287, lane: "journal" });
+        title = "📋 Someone notices"; lines = [txCase];
       }
-    }
-    // BEAT 3 — the welfare check (died-alone chain only)
-    if (af.stage === 3 && !af.done && today >= af.startDay + Aftermath287.AFTER_CHECK287){
-      af.stage = 4; changed = true;
+    } else if (beat === "check"){
+      if (af.stage !== 3 || !est.alone) return;
+      af.stage = 4;
       var atHome287 = S.player && S.player.place === "home";
-      Announce.post({ icon: "🚓", text: "🚓 THE WELFARE CHECK — officers knock at " + dead + "'s home, call the name, and go in when nobody answers. " + (atHome287 ? "You are THERE when they come — the knock, the flashlights, the quiet questions, all of it in front of you. They are gentle about it. It is still the police, in that house, for that reason." : "You were not there for it — the word reaches you after: the knock, the entry, the discovery, all of it done by strangers doing their jobs kindly."), cause: cause287, lane: atHome287 ? "both" : "journal" });
-      Announce.post({ icon: "🚑", text: "🚑 EMERGENCY SERVICES — the ambulance crew confirms what the officers found. There is no rush left to make. The scene is documented, the house is secured, and the official story of " + dead + "'s death begins.", cause: cause287, lane: "journal" });
+      var txCheck = "🚓 THE WELFARE CHECK — officers knock at " + dead + "'s home, call the name, and go in when nobody answers. " + (atHome287 ? "You are THERE when they come — the knock, the flashlights, the quiet questions, all of it in front of you. They are gentle about it. It is still the police, in that house, for that reason." : "You were not there for it — the word reaches you after: the knock, the entry, the discovery, all of it done by strangers doing their jobs kindly.");
+      Announce.post({ icon: "🚓", text: txCheck, cause: cause287, lane: atHome287 ? "both" : "journal" });
+      var txEmerg = "🚑 EMERGENCY SERVICES — the ambulance crew confirms what the officers found. There is no rush left to make. The scene is documented, the house is secured, and the official story of " + dead + "'s death begins.";
+      Announce.post({ icon: "🚑", text: txEmerg, cause: cause287, lane: "journal" });
+      title = "🚓 The welfare check"; lines = [txCheck, txEmerg];
       if (est.status === "pending investigation"){
-        Announce.post({ icon: "🕵️", text: "🕵️ THE FBI JOINS — a person died alone and unmissed for days, so the federal file opens beside the local one. The accounts stay frozen, the money stays followed, and the estate's status stands exactly where the death left it: PENDING INVESTIGATION.", cause: cause287, lane: "journal" });
+        var txFbi = "🕵️ THE FBI JOINS — a person died alone and unmissed for days, so the federal file opens beside the local one. The accounts stay frozen, the money stays followed, and the estate's status stands exactly where the death left it: PENDING INVESTIGATION.";
+        Announce.post({ icon: "🕵️", text: txFbi, cause: cause287, lane: "journal" });
+        lines.push(txFbi);
       }
       af.orphans.forEach(function(o){
         if (o.placed) return;
         if (Aftermath287.placeOrphan287(o)){
           placedAny = true;
-          Announce.post({ icon: "🏠", text: "🏠 FOUND ALONE — the officers found " + o.name + " in that house, with no one left living who was caring for them. Child services placed " + o.name + " at Hope House — the foster home, Ms. Rivera's House — safe tonight, fed, with a bed on the list. The file says where they went; so does this journal.", cause: cause287, lane: "journal" });
+          var txOrph = "🏠 FOUND ALONE — the officers found " + o.name + " in that house, with no one left living who was caring for them. Child services placed " + o.name + " at Hope House — the foster home, Ms. Rivera's House — safe tonight, fed, with a bed on the list. The file says where they went; so does this journal.";
+          Announce.post({ icon: "🏠", text: txOrph, cause: cause287, lane: "journal" });
+          lines.push(txOrph);
         }
       });
+    } else if (beat === "settle"){
+      if (af.stage !== 4 || est.status !== "pending investigation") return;
+      af.stage = 99; af.done = true;
+      est.status = "settled";
+      var txSettle = "⚖️ THE INVESTIGATION CLOSES — every question answered, every dollar accounted for. " + dead + "'s estate status flips on its record: SETTLED. Follow the money any time — 🌳 Social → the family tree, on " + dead + "'s 🕯️ In memory record, where the whole ledger stands.";
+      Announce.post({ icon: "⚖️", text: txSettle, cause: cause287, lane: "journal" });
+      title = "⚖️ The investigation closes"; lines = [txSettle];
+    } else return;
+    Player.save(pst);
+    if (placedAny){ registryStale(); if (typeof UI !== "undefined" && UI.sheetOpen) renderPanel(); }
+    saveGame();
+    if (typeof openModal === "function"){
+      openModal("aftermath310",
+        '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
+        "<h2>" + esc(title) + "</h2>" +
+        '<p class="muted" style="margin:2px 0 8px">🕯️ The aftermath of ' + esc(dead) + "'s death — Day " + S.clock.day + ", in " + esc(af.continuedAs || "the next life") + "'s life.</p>" +
+        lines.map(function(x){ return "<p>" + esc(x) + "</p>"; }).join("") +
+        '<button class="big-btn" data-cmd="modal-x">🕯️ Go on</button>', true);
     }
-    // BEAT 4 — the investigation completes; the estate settles
-    if (af.stage === 4 && today >= af.startDay + Aftermath287.AFTER_SETTLE287){
-      af.stage = 99; af.done = true; changed = true;
-      if (est.status === "pending investigation"){
-        est.status = "settled";
-        Announce.post({ icon: "⚖️", text: "⚖️ THE INVESTIGATION CLOSES — every question answered, every dollar accounted for. " + dead + "'s estate status flips on its record: SETTLED. Follow the money any time — 🌳 Social → the family tree, on " + dead + "'s 🕯️ In memory record, where the whole ledger stands.", cause: cause287, lane: "journal" });
-      }
-    }
-    if (changed){
-      Player.save(pst);
-      if (placedAny){ registryStale(); if (typeof UI !== "undefined" && UI.sheetOpen) renderPanel(); }
-      saveGame();
-    }
+    Aftermath287.seat310();
   }
 };
 
@@ -33520,7 +34827,17 @@ function scriptedEntry(person){
   var young243 = npcYoungEntry243(person);   // h243: a young speaker's scripted line speaks their age (the ONE helper's pools) — grown speakers fall through to the shipped role pools byte-identical
   if (young243) return young243;
   var pool = SCRIPTED[person.role] || SCRIPTED.generic;
-  return pick(pool);
+  var entry315 = pick(pool);
+  if ((person.role === "sibling" || person.role === "sitter") && typeof parents315 === "function"){   // h315: ✍️ the sibling + sitter pools' two-parent phrases read the family that stands — the one parent named when one stands, the grown-ups when none does
+    var j315 = parentsJoin315(), t315 = entry315.t;
+    if (j315){
+      t315 = t315.split("Mom and Dad").join(j315).split("Your mom and dad").join(j315).split("your parents are").join(j315 + (parents315().length === 1 ? " is" : " are"));
+    } else {
+      t315 = t315.split("Mom and Dad").join("the grown-ups").split("Your mom and dad").join("The grown-ups").split("your parents are").join("the grown-ups are");
+    }
+    if (t315 !== entry315.t) entry315 = { t: t315, topic: entry315.topic };
+  }
+  return entry315;
 }
 function scriptedLine(person){
   // The string door — unchanged for its other readers (the h106
@@ -36916,6 +38233,170 @@ Bus.on("minute", function(){ SkipQuiet257.onMinute(); });   // h257: the quiet t
    version row is dynamic — it reads BUILD_STAMP and so reads
    h307); (4) ONE MOVING PART — the quiet week's daily wash only:
    every other system byte-identical (stamp v201-h307). */
+/* =====================================================================
+   h314 — 🌙 THE QUIET WEEK STOPS WHEN YOU'RE SICK (fix round item
+   #7, ordered by the owner Dec 26, 2026). Evidence from the Dec 26
+   live playtest of h307, verbatim in substance: of 16 quiet weeks
+   run, "Weeks 1, 2, 4, 6–11, 13–15 ended healthy… But weeks 3, 5
+   and 12 ended with Ricardo 🤒 Sick (health/energy rendered at
+   10) — the week did not maintain him." Sickness landed inside
+   the week and the week ran on over it, handing the player back a
+   wreck. The quiet week's own law (h306) is honest stops: no
+   home, or an empty fridge with no money, stops the week at the
+   breaking day with the reason printed. Being sick is the same
+   kind of break — a quiet week is for quiet stretches, and the
+   character only ever does what the player taps (no auto-
+   doctoring inside a skip).
+   CENSUS (read from the shipped h313 code, never assumed):
+   (1) THE ONE WRITER — Health.setSick is the only sickness
+   writer, with exactly three callers in the file: Health.
+   dailyRoll's Trigger A (the ambient Weather.sickRisk roll) and
+   Trigger D (the stacked ambient roll), and PlacesB.buffetPlate's
+   food-poisoning roll (plate 4+, 24% → setSick(2, "🤢 Food
+   poisoning — The Endless Table")). The starvation onsets the
+   h222 header once named were retired by h285 — what survives is
+   the legacy PIN, which is not an onset and is untouched.
+   (2) THE COVER — since h300, dailyRoll returns before either
+   trigger while Health.fluCovered() stands, so NO ambient onset
+   can land under a standing flu cover; the buffet door never
+   reads the cover and its caused onset lands on a covered life
+   exactly as shipped. The cover law is untouched by this build.
+   (3) WHERE AN ONSET CAN LAND INSIDE A RUNNING WEEK — the week
+   is synchronous and lived at home, so an onset reaches it only
+   where the shipped day chain runs inside go()'s loop: the night
+   settlement (SkipAsk234.skip → Sleep71.jump crossing the day
+   line → the Bus "day" chain → Health.onDay → dailyRoll, the
+   playtest's seat — the player wakes sick) and, at the edge, a
+   restock jump (GroceryRun65's own 45 minutes inside buy306)
+   crossing the day line during a meal. The buffet itself is a
+   player tap at the buffet and cannot be tapped mid-week; a
+   caused onset reaches the week only as the sick STATE — which
+   is why the stop below reads the state, never the source: any
+   onset from any door that lands during a lived day stops it.
+   (4) THE SHIPPED STOPS' SHAPE — go() unwinds through the
+   stop306 flag: a seat sets it and breaks, the held card closes
+   only if it is still go()'s own, and the reason prints through
+   Announce.post (icon "🌙", cause "🌙 Live quietly for a week")
+   — the journal line and the player's facing announcement are
+   that one post, in the shipped grain ("🌙 THE QUIET WEEK
+   STOPPED on Day X — …"). dead306() is observed at the loop
+   head, after the step to 14:00, and after dinner; the sickness
+   stop takes the same seats, plus the meal seats where a
+   restock jump can cross the line, plus the loop head where a
+   night onset is found.
+   THE BUILD — one system: the quiet week's stop law gains its
+   third honest stop. QuietWeek306.sick314() reads the ONE care
+   flag (Health.st().sick); go() holds the tap-moment read in
+   wasSick314 and, at each seat, an observed false → true edge —
+   an ONSET during a lived day — sets stop306 = "sick" and breaks
+   in the shipped shape: the remaining days do not run, the held
+   card closes as shipped, and the reason prints through the same
+   Announce door ("🌙 THE QUIET WEEK STOPPED on Day X — you woke
+   up sick, and a quiet week is for quiet stretches, not for
+   riding out a sickness inside a skip…"). Control returns with
+   the needs exactly as they stand at the stop — NO auto-
+   treatment, NO doctor booking, NO needs quietly patched; the
+   h222 sick ask the onset itself queued presents at the close
+   through the shipped lane, and what a sick day means stays the
+   player's tap, as everywhere else in the game. An onset on the
+   FINAL night is read once more after the loop: all seven days
+   were lived and settle, but the lived-week line never prints
+   over a fresh sickness — the stop reason names the landing day
+   instead. A life ALREADY sick at the tap carries a standing
+   state, not an onset: no edge is observed and the week rides
+   byte-identically to h313 (the sickness runs its shipped
+   course inside it, recovering or not by its own day door). A
+   sickness that clears and later re-onsets inside one week
+   stops at the re-onset — wasSick314 re-reads at every seat.
+   Healthy weeks are byte-identical to h307/h313: same day chain,
+   same meals, same wash, same restock doors, same settlements;
+   the home and food stops keep their exact seats, texts and
+   behavior (the sick seats stand after the food floors at the
+   meal points, so a day that breaks on food still breaks on
+   food, exactly as shipped).
+   PROOF (driven on the real page in headless Chromium, through
+   the page's own doors with staged saves — the h306 staging:
+   settled adult, age 40, family home, fridge stocked 40
+   groceries, $100 cash + $2,000 bank, a 3-computer Ent business;
+   __err201 empty and zero page errors in every run; the only
+   console errors were the sandbox's network refusals — the
+   Google Fonts stylesheet, the tracker's own Google Form pings
+   and one 404 script — identical on the h313 control):
+   (a) THE h313 CONTROL reproduces the playtest shape — the
+   shipped dailyRoll's dice forced at the door (Trigger A armed
+   to land, duration 4) so an ambient onset lands on wake Day 5:
+   the h313 week runs on over it to Day 8, 7:00 AM, prints "🌙 A
+   QUIET WEEK, LIVED", and hands back a life STILL SICK (1 sick
+   day standing) — the week never noticed. (Named honestly: from
+   this staging's Health 88 the night settlement's +6 outruns the
+   sickness day drain, so the hand-back reads Health 100; the
+   playtest's floor of 10 was Ricardo's own low-health life — the
+   defect reproduced exactly is the structural one: the week runs
+   over an onset and returns a sick life under the lived-week
+   line.)
+   (b) h314, the identical forced onset: the week STOPS on Day 5
+   — the onset day — at 7:00 AM. Days 6–8 never run: the bank
+   ledger carries exactly 4 🏢 Dark Market revenue entries
+   (+$480, revDay 5, none past Day 5) against the control's 7
+   (+$840); 12 groceries were eaten (the four lived days)
+   against the full week's 21; the journal carries "🌙 THE QUIET
+   WEEK STOPPED on Day 5 — you woke up sick…" and no lived-week
+   line; the sickness stands exactly as the onset left it (sick,
+   4 days — untreated, unpatched), the lived days' needs at the
+   maintained grain (Health 100 · Hunger 70 · Energy 100 ·
+   Hygiene 80), and the h222 sick ask stands presented at the
+   close — the player's own choice, offered, never taken for
+   them.
+   (c) THE CAUSED ONSET UNDER COVER — flu cover staged standing:
+   Health.dailyRoll driven with its dice at 0.001 lands NO onset
+   (the h300 cover read, untouched); the shipped buffet door
+   (PlacesB.buffetPlate, plate 5, its dice forced to the 24%
+   slot) onsets THROUGH the cover — sick, 2 days, exactly as
+   shipped; and a fresh covered life whose Day-2 night door
+   carries that same caused onset (the buffet door's own setSick
+   call, landed inside the lived day through SkipAsk234.skip —
+   the buffet itself is a player tap at the buffet and cannot be
+   tapped inside a synchronous week, named here honestly) stops
+   on Day 3 with the same printed reason, sick standing, 2
+   revenue entries (+$240) and the days after unrun.
+   (d) THE CLEAN WEEK IS h307's WEEK, EXACT — the same staging
+   as the (a)/(b) runs with flu cover standing (h300's law bars
+   the ambient roll, so the week is the shipped clean week) and
+   a birthday staged on Day 4: lands Day 8 at 7:00 AM, age
+   40 → 41, bank +$840 (exactly seven 🏢 Dark Market revenue
+   entries of +$120 in the ledger), cash unmoved, 21 groceries
+   eaten, needs Health 100 · Hunger 70 · Energy 100 · Hygiene
+   80, the lived-week line printed, no stop line — field-for-
+   field the h313 control run of the identical staging.
+   (e) THE SHIPPED STOPS STAND — the alley staging (stocked
+   fridge, money in hand) stops on Day 1 with "🌙 THE QUIET WEEK
+   STOPPED on Day 1 — there is no home to live it in right now…",
+   day and minute unmoved, needs untouched; the solo staging
+   (empty fridge, $0 anywhere, Hunger 20, a working phone so the
+   delivery door is the read) stops on Day 1 with "🌙 THE QUIET
+   WEEK STOPPED on Day 1 — the fridge is empty and there is no
+   money to fill it…", Hunger still 20, Health intact.
+   (f) THE FINAL NIGHT — the forced onset moved to wake Day 8:
+   all seven days settle exactly as the clean week (+$840, 21
+   groceries, Day 8 at 7:00 AM) and the STOP line prints for
+   Day 8 in place of the lived-week line, the sickness standing
+   at 4 days.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker block
+   ships BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved fields —
+   sick314 is a pure read of the existing Health record and
+   wasSick314 is a runtime local of go(); (3) the stamp bumps
+   h313 → h314 exactly once at each established location
+   (BUILD_STAMP + this changelog entry; the Settings version row
+   is dynamic — it reads BUILD_STAMP and so reads h314);
+   (4) ONE MOVING PART — the quiet week's stop law only (the
+   sick314 read, its observation seats in go(), and the one
+   announcement): every other system byte-identical (stamp
+   v201-h314). */
 var QuietWeek306 = {
   DAYS306: 7,               // h306: 🌙 THE WEEK — seven day rollovers, landed at 7:00 AM on day +7 through the shipped night settlement
   SAFE_MEAL306: 25,         // h306: the post-meal hunger floor at the morning / midday meals — the next meal stands ≤7 game hours away (−21 hunger at NeedsSys.onHour's −3/hr), so 25 can never reach 0 before it
@@ -36979,6 +38460,11 @@ var QuietWeek306 = {
   dead306: function(){
     return !!((typeof Health !== "undefined" && Health.st) ? (Health.st() && Health.st().death) : null);
   },
+  sick314: function(){
+    // h314: 🤒 THE SICKNESS READ — the ONE care flag (Health.st().sick, written only by Health.setSick / Health.clearSick / the day door's natural recovery): go() observes it at the week's own seats to catch an ONSET — a false → true edge across a lived day (see the h314 header above QuietWeek306)
+    var H = (typeof Health !== "undefined" && Health.st) ? Health.st() : null;
+    return !!(H && H.sick);
+  },
   stepTo306: function(day, minute){
     // h306: live the rest of one day to a minute of that same day, through the ONE advance door in Sleep71's ≤60-minute grain — every crossed hour settles through the Bus exactly as watched
     var guard = 0;
@@ -36992,7 +38478,8 @@ var QuietWeek306 = {
     if (!QuietWeek306.eligible()){ refuse("🌙 The quiet week starts from a free adult moment — 18+, and nothing standing: no conversation, shift, class or process, not in jail, no ride in flight.", "🌙 Live quietly for a week"); return; }
     if (S.player.place !== "home" && S.player.place !== "hopehouse"){ refuse("🌙 The quiet week is lived at home — head home first, then live it.", "🌙 Live quietly for a week"); return; }
     var startDay = S.clock.day, targetDay = startDay + QuietWeek306.DAYS306;
-    var stop306 = "";   // the plain reason the week stopped early, when it does ("food" / "home" / "busy"); "death" never reaches the announcements — the death door has already spoken
+    var stop306 = "";   // the plain reason the week stopped early, when it does ("food" / "home" / "sick" / "busy"); "death" never reaches the announcements — the death door has already spoken
+    var wasSick314 = QuietWeek306.sick314();   // h314: 🤒 the sickness standing at the tap — only an ONSET during the week (a false → true edge observed at a seat below) stops it; a life already sick at the tap carries a standing state, not the week's doing, and rides exactly as shipped
     /* h306: THE QUIET ITSELF — the week is lived behind the ONE
        modal door. While the card stands, presentationOpen228()
        reads true, so every uninvited beat seats in the h296 lane
@@ -37008,12 +38495,18 @@ var QuietWeek306 = {
       while (S.clock.day < targetDay){
         if (QuietWeek306.dead306()){ stop306 = "death"; break; }
         if (!QuietWeek306.hasHome306()){ stop306 = "home"; break; }
+        if (QuietWeek306.sick314() && !wasSick314){ stop306 = "sick"; break; }   // h314: 🤒 an onset landed during the night settlement (the ambient dailyRoll rides the day chain across the night jump) — the week stops on the morning it is found, before that day is lived
+        wasSick314 = QuietWeek306.sick314();
         var day306 = S.clock.day;
         QuietWeek306.meal306(90);   // the morning meal (on day 1, the meal at the tap moment)
         if (S.needs.hunger < QuietWeek306.SAFE_MEAL306){ stop306 = "food"; break; }
+        if (QuietWeek306.sick314() && !wasSick314){ stop306 = "sick"; break; }   // h314: 🤒 an onset the morning meal's own restock doors carried across the day line stops the week at this seat
+        wasSick314 = QuietWeek306.sick314();
         if (S.clock.minute < 14 * 60){
           QuietWeek306.stepTo306(day306, 14 * 60);
           if (QuietWeek306.dead306()){ stop306 = "death"; break; }
+          if (QuietWeek306.sick314() && !wasSick314){ stop306 = "sick"; break; }   // h314: 🤒 an onset landed on the way to the afternoon — the week stops at this day, beside the shipped death seat
+          wasSick314 = QuietWeek306.sick314();
           if (S.needs.hunger < 75) QuietWeek306.meal306(90);   // the midday meal, when the morning has burned enough to need it
           if (S.needs.hunger < QuietWeek306.SAFE_MEAL306){ stop306 = "food"; break; }
         }
@@ -37021,12 +38514,15 @@ var QuietWeek306 = {
         QuietWeek306.meal306(95);   // dinner — the meal the night is slept on
         if (S.needs.hunger < QuietWeek306.SAFE_DINNER306){ stop306 = "food"; break; }
         if (QuietWeek306.dead306()){ stop306 = "death"; break; }
+        if (QuietWeek306.sick314() && !wasSick314){ stop306 = "sick"; break; }   // h314: 🤒 an onset at the dinner seat stops the week BEFORE the evening wash — the needs stand exactly as the stop found them, nothing quietly patched
+        wasSick314 = QuietWeek306.sick314();
         QuietWeek306.wash307();   // h307: 🚿 the evening wash — one Long hot shower at the shipped grain, so the night is slept clean and Hygiene rides the week in the maintained band (see the h307 header above QuietWeek306)
         var before306 = S.clock.day;
         SkipAsk234.skip();   // the shipped night settlement itself — Sleep71.jump to 7:00 AM, Energy 100, Health +6
         if (S.clock.day <= before306){ stop306 = "busy"; break; }   // the ONE jump door refused — the week sets the player down here rather than spin (the Summer274 guard)
       }
     } catch(e){ recordError("quietweek306", e); if (!stop306) stop306 = "busy"; }
+    if (!stop306 && QuietWeek306.sick314() && !wasSick314) stop306 = "sick";   // h314: 🤒 an onset on the FINAL night — the player wakes on the landing day sick: all seven days were lived, but the lived-week line never prints over a fresh sickness; the stop reason prints instead, naming the landing day
     var died306 = QuietWeek306.dead306();
     if (typeof Modal !== "undefined" && Modal.current === "quietweek306") closeModal();   // h306: only MY card is closed — a death sheet (or any shipped door) that took the screen during the week stands exactly as shipped
     if (!died306){
@@ -37036,6 +38532,8 @@ var QuietWeek306 = {
         Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — the fridge is empty and there is no money to fill it, and a quiet week cannot be lived on an empty table. It stopped here, with food still in reach of the day, rather than starve you inside a skip. Stock the fridge or top up your money, then live the week again.", cause: "🌙 Live quietly for a week" });
       } else if (stop306 === "home"){
         Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — there is no home to live it in right now: a quiet week needs a roof, a fridge and a bed of your own. It stopped here; nothing was skipped past it.", cause: "🌙 Live quietly for a week" });
+      } else if (stop306 === "sick"){
+        Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — you woke up sick, and a quiet week is for quiet stretches, not for riding out a sickness inside a skip. It stopped here, on the day the sickness landed; the days after it were not lived, and nothing was treated or patched behind your back. See a doctor, take medicine, or rest it out — what a sick day means is your call, as always.", cause: "🌙 Live quietly for a week" });
       } else if (stop306){
         Announce.post({ icon: "🌙", text: "🌙 THE QUIET WEEK STOPPED on Day " + S.clock.day + " — something needed you in person, so the week set you down here. Nothing was skipped past it; live the rest whenever you're ready.", cause: "🌙 Live quietly for a week" });
       }
@@ -48136,7 +49634,7 @@ var WorldEv = {
         "<h2>🚪 A door, on the street</h2>" +
         "<p>" + esc(nm) + " falls into step beside you — friendly, unhurried, reading you like a headline. \"You look like somebody who gets it,\" they say. \"I move a little product — 🌿, 🌀, 🍄. Clean stuff, steady buyers. You could make REAL money, and I am not talking loud about it. Interested in hearing how it works?\"</p>" +
         '<button class="big-btn" data-cmd="we-door1-yes">🤝 Hear them out — open the door</button>' +
-        '<button class="big-btn alt" data-cmd="we-door1-no">🚶 Not my world — keep walking</button>');
+        '<button class="big-btn alt" data-cmd="we-door1-no">🚶 Not my world — keep walking</button>', W.pending);   // h312: the sheet carries its deal's pending — see present()
       saveGame();
       return;
     }
@@ -48150,7 +49648,7 @@ var WorldEv = {
         "<h2>🚪 Everybody is on it</h2>" +
         "<p>" + esc(fr) + " turns their phone around: your whole world is in there — friends posting, people from school, half the town. \"You are like the LAST person without an account,\" they say. \"It takes two minutes. Your move.\"</p>" +
         '<button class="big-btn" data-cmd="we-door2-yes">📸 Make my account</button>' +
-        '<button class="big-btn alt" data-cmd="we-door2-no">🙈 Not yet</button>');
+        '<button class="big-btn alt" data-cmd="we-door2-no">🙈 Not yet</button>', W.pending);   // h312: the sheet carries its deal's pending — see present()
       saveGame();
       return;
     }
@@ -48169,7 +49667,7 @@ var WorldEv = {
       WorldEv.present(
         "<h2>🥊 Jumped in</h2>" +
         "<p>Rook steps out of the dark by the Corner with Lou right behind him — and Stacks' name is the only introduction you get. \"No family. No roof that answers. Nobody coming to look for you,\" Rook says, like he's reading it off a list. \"That's not sad, kid. That's an opening. The house takes care of its own — but nobody is just GIVEN the house. You get jumped in: the crew puts it on you, all at once, and you take it standing. You take it, you're in — the couch, the roof, the name. That's the deal nobody offered you. Because it isn't an offer.\"</p>" +
-        '<button class="big-btn" data-cmd="we-jump272-go">🥊 Take it standing</button>');
+        '<button class="big-btn" data-cmd="we-jump272-go">🥊 Take it standing</button>', W.pending);   // h312: the sheet carries its deal's pending — see present()
       saveGame();
       return;
     }
@@ -48204,10 +49702,28 @@ var WorldEv = {
       ev.cs.map(function(c, i){
         return '<button class="big-btn' + (i === 0 ? "" : " alt") + '" data-cmd="we-choice-' + i + '">' + esc(c[0]) + "</button>";
       }).join("") +
-      '<button class="big-btn alt" data-cmd="we-later">Decide later</button>');
+      '<button class="big-btn alt" data-cmd="we-later">Decide later</button>', W.pending);   // h312: the sheet carries its deal's pending — see present()
     saveGame();
   },
-  present: function(html){
+  present: function(html, pend312){
+    if (pend312 && (!S || !S.we || S.we.pending !== pend312)) return;   // h312: the sheet's moment was resolved while it waited — dismissed by the hourly door or replaced by a later deal — so it does NOT present as a zombie whose choice buttons guard on a pending that no longer stands (the family-news call: both choices silent on every tap, only "Decide later" closing it). The check rides every re-entry below (the lane seat, the Pace pump), so a sheet dismissed in ANY waiting window never opens; a sheet whose pending stands presents byte-identically, and callers that pass no pending are untouched.
+    /* h308: 🚪 POP-UP LAW, ROUND 2 — the h296 law was read at
+       maybe()'s roll, but THIS presenter is the shared seat of
+       every WorldEv sheet (Doors 1–3, the pool — the mini-viral
+       event rides it — and the h303 adult beats), and its h144
+       deferral below re-presents on Pace144's own timer with NO
+       arrival re-check: a sheet deferred while the player was free
+       opened mid-shower when the gap passed (rig-proven on h307).
+       The law is now read HERE, at the presentation moment itself:
+       while it stands, the settled sheet SEATS in the ONE PopQ
+       lane as an arrival (pending and contents untouched, exactly
+       as the h144 queue kept them) and presents when the lane
+       releases it; the seat re-enters this same door, so the h144
+       pacing below still governs the actual open. */
+    if (typeof arrivalBlocked296 === "function" && arrivalBlocked296()){
+      if (typeof PopQ !== "undefined" && PopQ.queueArrival296) PopQ.queueArrival296("worldev-present308", function(){ WorldEv.present(html, pend312); });
+      return;
+    }
     /* h144: the pacing gate at this channel's own door — a world
        event is an uninvited presentation, so inside the gap it WAITS
        in the gate's one queue (the pending event, its contents and
@@ -48216,7 +49732,7 @@ var WorldEv = {
     if (!WorldEv._paceOk144 && typeof Pace144 !== "undefined" && !Pace144.ready144()){
       Pace144.defer144(function(){
         WorldEv._paceOk144 = true;
-        try { WorldEv.present(html); } catch(e){}
+        try { WorldEv.present(html, pend312); } catch(e){}
         WorldEv._paceOk144 = false;
       });
       return;
@@ -48544,7 +50060,7 @@ WorldEv.dealAdult303 = function(){
     beat.cs.map(function(c, i){
       return '<button class="big-btn' + (i === 0 ? "" : " alt") + '" data-cmd="we-abeat-' + i + '">' + esc(c[0]) + "</button>";
     }).join("") +
-    '<button class="big-btn alt" data-cmd="we-later">Decide later</button>');
+    '<button class="big-btn alt" data-cmd="we-later">Decide later</button>', W.pending);   // h312: the sheet carries its deal's pending — see present()
   saveGame();
 };
 WorldEv.chooseBeat303 = function(i){
@@ -55269,18 +56785,18 @@ function coverageCardHTML(){
     inner = "<h3>🧸 No babysitter yet</h3><p>This house has no sitter on duty. Pick one now — before the grown-ups head out, not during.</p>" +
       '<button class="big-btn" data-act="repick-sitter93">👶 Pick a sitter</button>';
   } else if (Coverage.state === "covered-home"){
-    inner = "<h3>🧸 Babysitter</h3><p>" + esc(name) + " is your babysitter. If Mom and Dad both head out, they'll book " + esc(name) + " to watch you.</p>";
+    inner = "<h3>🧸 Babysitter</h3><p>" + esc(name) + " is your babysitter. If " + esc(parentsSubject315()) + (parents315().length === 1 ? " heads" : " head") + " out, they'll book " + esc(name) + " to watch you.</p>";
   } else if (Coverage.state === "booked"){
-    inner = "<h3>🧸 Sitter booked</h3><p>Mom &amp; Dad paid for the sitter — $20. " + esc(name) + " will be here soon.</p>";
+    inner = "<h3>🧸 Sitter booked</h3><p>" + esc(parentsSubjectCap315()) + " paid for the sitter — $20. " + esc(name) + " will be here soon.</p>";
   } else if (Coverage.state === "enroute"){
     inner = "<h3>🚗 Sitter on the way</h3><p>" + esc(name) + " is on the way here. Listen for the knock!</p>";
   } else if (Coverage.state === "knocking"){
     inner = "<h3>🚪 Knock, knock!</h3><p>" + esc(name) + " is at the door.</p>" +
       '<button class="big-btn" data-act="let-in">🧸 Let ' + esc(name) + " in</button>";
   } else if (Coverage.state === "present"){
-    inner = "<h3>🧸 " + esc(name) + " is here</h3><p>You're covered until Mom and Dad get home.</p>";
+    inner = "<h3>🧸 " + esc(name) + " is here</h3><p>You're covered " + esc(untilParentsHome315()) + ".</p>";
   } else if (Coverage.state === "lapsed"){
-    inner = "<h3>⚠️ Sitter booking lapsed</h3><p>The booking didn't go through. Mom and Dad will sort it out — a booking never just disappears here.</p>";
+    inner = "<h3>⚠️ Sitter booking lapsed</h3><p>The booking didn't go through. " + esc(parentsSubjectCap315()) + " will sort it out — a booking never just disappears here.</p>";
     if (!Coverage.sitterId) inner += '<button class="big-btn" data-act="repick-sitter93" style="margin-top:8px">👶 Pick a sitter</button>';   // h117: no sitter set — the pick door stands here too, not only before a gap
   }
   // h93: the Fire door lives on this card — the sitter's own
@@ -55734,6 +57250,8 @@ function actBtnHTML(a){
   if (lock101) return '<button class="act-btn locked101" data-actlock="' + a.id + '" aria-disabled="true"><span class="ic">🔒</span><span>' + esc(a.label) + '<span class="sub">Opens at age ' + lock101 + "</span></span></button>";
   var lock273 = (a.id === "gang273-fightout" || a.id === "gang273-kingpin") && typeof Gang273 !== "undefined" ? Gang273.doorLockSub() : "";   // h273: the two gang-exit rows carry their own lock read (the street-level gate / the retry cooldown) in this same shipped locked101 grain — every other row's render is untouched
   if (lock273) return '<button class="act-btn locked101" data-actlock="' + a.id + '" aria-disabled="true"><span class="ic">🔒</span><span>' + esc(a.label) + '<span class="sub">' + esc(lock273) + "</span></span></button>";
+  var lock312 = (a.id === "plb-hosp-flu" && typeof Flow201 !== "undefined" && Flow201.cur && Flow201.cur.stage === "entry" && Flow201.cur.loc === "hospital") ? "🛋️ Check in at the front desk first — the desk card stands on the 🚗 Travel tab" : "";   // h312: while the hospital visit stands at entry, the flu row (kept standing by Flow201.gate) renders in this same shipped locked101 grain with its requirement ON ITS FACE — and its tap speaks the same words at the panel seat. Once check-in completes (stage "area") the note is empty and the row renders live, settling on tap #1 exactly as shipped
+  if (lock312) return '<button class="act-btn locked101" data-actlock="' + a.id + '" aria-disabled="true"><span class="ic">🔒</span><span>' + esc(a.label) + '<span class="sub">' + esc(lock312) + "</span></span></button>";
   var sub130 = a.sub;
   /* h130 — THE ONE EAT READ DOOR: the four fridge rows read their
      count LIVE from the S.fridge record at this render. The number
@@ -55928,6 +57446,7 @@ function actHere162(a){
   var oneRoomHome = homeLike && roomList().length <= 1;
   var inRoom = function(r){ return homeLike && (oneRoomHome || room === r); };
   if (a.cat === "eat"){
+    if (a.id.indexOf("feed311-") === 0) return homeLike;   // h311: 🍼 the under-5 feed door stands anywhere at home — the baby's own rooms, NOT the Kitchen (the Kitchen homing is what hid the feed from the crib; see the h311 header in buildActions)
     if (a.id === "leftovers" || a.id === "groceries" || a.id === "snack" || a.id === "drink" || a.id === "restock173" || a.id === "coffee194" || a.id === "cocoa194") return inRoom("Kitchen");
     if (a.id === "grocrun65" || a.id === "plc-order-out") return homeLike;
     return true;   // vac-eat130 spots (vac-only registration) + plc-bagfood (your Bag travels with you)
@@ -56171,17 +57690,17 @@ function kidDeviceBtnsHTML(){
   var gr = S.phoneRec || defaultPhoneRec();
   var phoneRow;
   if (!gr.model){
-    phoneRow = '<button class="act-btn" data-cmd="gift-kidphone"><span class="ic">📱</span><span>Kid phone — $15<span class="sub">Ask Mom &amp; Dad · no service yet</span></span></button>';
+    phoneRow = '<button class="act-btn" data-cmd="gift-kidphone"><span class="ic">📱</span><span>Kid phone — $15<span class="sub">Ask ' + esc(parentsJoin315() || "the grown-ups") + ' · no service yet</span></span></button>';
   } else if (gr.model === "kid"){
     phoneRow = '<div class="rel-row"><div class="rel-face">📱</div><div class="rel-main"><div class="rel-name">Kid Phone</div><div class="rel-sub">Yours · no service yet</div></div></div>' +
-      '<button class="act-btn" data-cmd="gift-service"><span class="ic">📶</span><span>Ask to add service<span class="sub">Mom &amp; Dad can make it a real 📟 AquaBasic</span></span></button>';
+      '<button class="act-btn" data-cmd="gift-service"><span class="ic">📶</span><span>Ask to add service<span class="sub">' + esc(parentsSubjectCap315()) + ' can make it a real 📟 AquaBasic</span></span></button>';
   } else {
     var gm = PHONE_MODELS[gr.model];
     phoneRow = '<div class="rel-row"><div class="rel-face">' + gm.icon + '</div><div class="rel-main"><div class="rel-name">' + esc(gm.name) + '</div><div class="rel-sub">Yours · a real phone now</div></div></div>';
   }
   var tabletRow = gr.tablet
     ? '<button class="act-btn" data-cmd="tablet-tap"><span class="ic">🧒</span><span>Kid Tablet<span class="sub">Yours</span></span></button>'
-    : '<button class="act-btn" data-cmd="gift-tablet"><span class="ic">🧒</span><span>Kid tablet — $25<span class="sub">Ask Mom &amp; Dad</span></span></button>';
+    : '<button class="act-btn" data-cmd="gift-tablet"><span class="ic">🧒</span><span>Kid tablet — $25<span class="sub">Ask ' + esc(parentsJoin315() || "the grown-ups") + '</span></span></button>';
   return phoneRow + tabletRow;
 }
 function meHTML(){
@@ -59040,11 +60559,7 @@ function openBornInto(){
   var o = originDef(S.player.origin || "two");
   var home = S.player.startHome ? S.player.startHome.icon + " " + S.player.startHome.label : (S.player.origin === "orphan" ? "🏠 Hope House" : "🏢 Your own apartment");
   var p = S.player.placeRec || { city: "Columbus", state: "", country: "" };
-  var biLine291 = "";   // h291: 👶 an existing-family birth says so on the reveal — the parents are a couple who already lived in this world, named from their own population records
-  if (S.player.bornInto291 && typeof Pop277 !== "undefined" && Pop277.personRecord){
-    var bm291 = Pop277.personRecord(S.player.bornInto291.momId), bd291 = Pop277.personRecord(S.player.bornInto291.dadId);
-    if (bm291 && bd291) biLine291 = "<p>👶 <b>You were born into a family that already lives in Aquora</b> — " + esc(bm291.name) + " and " + esc(bd291.name) + " are your parents, and their children are your brothers and sisters.</p>";
-  }
+  var biLine291 = bornIntoParentsLine315();   // h291: 👶 an existing-family birth says so on the reveal — the parents are a couple who already lived in this world, named from their own population records · h315: ✍️ the line now comes from the ONE family read (bornIntoParentsLine315) — the existing-family words stand byte-identical when both parents resolve, and a fresh-dealt family is named from S.people, the one parent named when one stands, the house named when none does
   openModal("borninto",
     '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
     "<h2>🎲 You were born into…</h2>" +
@@ -59526,6 +61041,118 @@ function wireUI(){
     if (cmd){ handleCmd(cmd.dataset.cmd); return true; }
     return false;
   }
+  /* =====================================================================
+     h312 — 👆 THE DEAD-BUTTON POCKETS (fix round item #5, ordered by
+     the owner Dec 26, 2026). Evidence from the Dec 26 live playtest
+     of h307: the Flu shot button inert for 4 taps (Day 309, twice in
+     the Waiting Room and once in the Clinic fold — no charge, no
+     message) before working on Day 334 right after an appointment
+     ($12 charged); the Dev "Family news" call modal's "Stay on the
+     line" and "Text back later" buttons doing nothing on repeated
+     taps (only "Decide later" closed it); "Cook from groceries"
+     silently doing nothing at fridge ×0.
+     CENSUS (read from the shipped h311 code, never assumed — every
+     mechanism below REPRODUCED in the build rig on the h311 file
+     with real mouse gestures on the real page, __err201 empty, zero
+     console errors):
+     (1) THE FLU SHOT — Health.fluShot itself is honest: reached, it
+     settles ($12, cover written) or refuses OUT LOUD (already
+     covered / need $12 — both rig-proven). Its gate is Flow201's
+     staged entry: while the hospital visit stands at stage "entry"
+     (the Waiting Room, before check-in), Flow201.gate REMOVES the
+     row from the registry — the ⚡ Actions "📍 At Regional Hospital"
+     fold shows only the four appointment heads, and nothing on that
+     sheet says why the care shelf is gone or what would bring it
+     back (the check-in card lives on the 🚗 Travel sheet). The row
+     returns the moment check-in completes — which is why a visit
+     that included an appointment (book/attend are heads, tappable
+     at entry; the queue minutes pass around them) "fixed" it on
+     Day 334. Rig-proven on h311: fresh arrival → no flu row in the
+     DOM; check in through the shipped step door → row present, one
+     tap, −$12, fluDay written. THE FIX (below, at the gate's own
+     seat): the flu row now STANDS in its fold during entry in the
+     shipped locked-row grain, its face stating the requirement —
+     and its tap speaks the same words in the banner grain. The
+     gate itself (check-in before the clinic shelf) is a gate with
+     a purpose and is NOT changed; the moment it stands satisfied,
+     the row renders live and acts on tap #1 exactly as h311.
+     (2) THE FAMILY-NEWS CALL — the sheet is an h303 adult beat
+     (familynews303) through WorldEv.present, the ONE presenter the
+     pool events and Doors 1–3 share. Its choice buttons
+     (we-abeat-0/1 → WorldEv.chooseBeat303) settle ONLY while
+     S.we.pending stands with kind "adult303"; "Decide later"
+     (we-later → WorldEv.dismiss) closes in EVERY state. The
+     desync, rig-reproduced on h311: the beat deals (pending set),
+     present() defers behind the Pace144 gap (sheet not yet shown);
+     inside that window WorldEv.maybe() — the hourly pool door —
+     finds the standing pending and DISMISSES it ("a sheet lost to
+     another surface resolves as dismissed"); the Pace pump then
+     presents the sheet anyway — a zombie: pending gone, both
+     choice buttons silent on every tap, Decide later still closes
+     it. THE FIX (at the ONE presenter): present() now carries the
+     deal's pending object, and a sheet whose pending no longer
+     stands at the moment of opening — first try, lane seat, or
+     Pace re-entry — is honestly ABSENT instead of undead. Every
+     WorldEv deal (Doors 1–3, the pool, the h303 beats) passes its
+     pending; sheets whose pending stands present byte-identically.
+     (3) COOK FROM GROCERIES AT ×0 — the handler already refuses OUT
+     LOUD when reached (rig-proven on h311: "🧊 None of that left —
+     no groceries in the fridge. Stock up at 🛒 FreshMart." — and
+     the same voice on the Leftovers / Snack / Drink rows, the
+     fridgeGate77 caregiver path, and every other Eat/Cook handler
+     in the census: fridge rows, feed311 rows, coffee/cocoa,
+     GroceryRun65, restock173, Order out — all speak when reached).
+     The playtest's silence is the tap never reaching it — pocket
+     (4). One true silent return in the family: PlacesContent.
+     eatBag's stale-row return (the tapped bag item already gone)
+     — it now speaks the family's voice too. No price, effect or
+     gate in the family changes.
+     (4) THE REPAINT-EATEN TAP — TapDoor297's proven coverage
+     assumes the rebuilt button stands where the pressed one stood:
+     judgeUp297 completes a mid-gesture rebuild only when the
+     release lands within ±28 px of the recorded geometry AND on a
+     same-signature button (or on no button). The sheet's periodic
+     repaints REFLOW it instead: Coverage.onPresence repaints the
+     ⚡ Actions sheet on every presence flip (the minute bus —
+     caregivers and the sitter come and go), and its top card (the
+     🧸 sitter card) inserts/removes ~120 px of height, shifting
+     every button below it; Flow201's queue ticks and _complete
+     repaint the place sheets the same way (the Clinic row inserts
+     above the flu row at check-in). Rig-reproduced on h311:
+     pointerdown on 🥦 Cook from groceries, the sitter card leaves
+     mid-gesture (button shifts −123 px), pointerup on the pressed
+     spot — now a DIFFERENT button — and the tap dies in total
+     silence (no handler, no refusal, no charge): judgeUp297 marks
+     it dead on the signature mismatch, and the browser's click
+     retargets to a surviving ancestor and fires nothing. That is
+     the h311 census's grocery eat and the tester's cook/flu eats.
+     THE FIX (inside TapDoor297, the ONE tap door — no second
+     system): when the pressed node DIED mid-gesture and an element
+     carrying the recorded identity still stands in the same root
+     (replaced297 below), a release inside the recorded geometry
+     completes the recorded action even though a different
+     actionable now occupies the pressed spot — the finger never
+     moved; the sheet did. Every other judgement is byte-identical:
+     a live pressed node, a drag beyond ±28 px, a release outside
+     the root, a pointercancel, and a removal with NO replacement
+     standing (the h297 named-honest misses) all behave exactly as
+     h311. The ghost-click swallow still guards the completion, so
+     nothing can double-fire.
+     NEW SAVED FIELDS: NONE. LOCKED SPECS ATTESTED: (1) the
+     anonymous-stats tracker block ships BYTE-IDENTICAL — install /
+     daily_open pings to the owner's Google Form under type "Other",
+     random install ID only, Settings → Data & Save toggle ON by
+     default, explicit OFF = zero pings (owner, Nov 9, 2026: "Keep
+     my stats tracker ON by default"); (2) GAME_VERSION 201 and
+     SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL, NO new saved
+     fields; (3) the stamp bumps h311 → h312 exactly once at each
+     established location (BUILD_STAMP + this changelog entry; the
+     Settings version row is dynamic — it reads BUILD_STAMP and so
+     reads h312); (4) ONE MOVING PART — the tap door's coverage and
+     the named buttons' voices only (the TapDoor297 rescue, the
+     WorldEv presenter guard, the flu row's face + voice at the
+     Flow201 gate, the one eatBag line): every other system
+     byte-identical (stamp v201-h312). */
   /* h297 — THE TAP DOOR (see the census above): one record per
      gesture, judged at pointerup, completed exactly once. */
   var TapDoor297 = {
@@ -59537,6 +61164,34 @@ function wireUI(){
       var out = [];
       for (var i = 0; i < attrs.length; i++){ var v = el.getAttribute(attrs[i]); out.push(v == null ? "" : v); }
       return out.join("|");
+    },
+    /* h312: the reflow witness — after a mid-gesture repaint that
+       MOVED the sheet (the Coverage presence repaint inserting /
+       removing the 🧸 sitter card at the sheet's head, a Flow201
+       queue repaint inserting a row), the pressed node is dead but
+       its action still stands in the same root under the same
+       identity. True when such a replacement exists; the judge
+       below then trusts the recorded geometry (the finger never
+       moved) instead of the stranger now occupying the spot. */
+    replaced297: function(rec){
+      if (!rec || !rec.rootEl || !rec.rootEl.querySelectorAll) return false;
+      var i, els;
+      if (rec.star){
+        els = rec.rootEl.querySelectorAll(".sc237-star");
+        for (i = 0; i < els.length; i++){
+          var host = els[i].closest ? els[i].closest("button") : null;
+          if (!host) continue;
+          var key = host.dataset.act || (host.dataset.w != null ? "w|" + host.dataset.w + "|" + (host.dataset.id == null ? "" : host.dataset.id) : null);
+          if (key && key === rec.key) return true;
+        }
+        return false;
+      }
+      els = rec.rootEl.querySelectorAll("button, [data-act], [data-cmd], [data-chip], [data-conv], [data-cf], [data-fbtype], [data-ph], [data-w], [data-cr], [data-en], [data-j], [data-fold], [data-call]");
+      for (i = 0; i < els.length; i++){
+        if (els[i] === rec.el) continue;
+        if (TapDoor297.sig297(els[i]) === rec.sig) return true;
+      }
+      return false;
     },
     record297: function(e){
       var t = e.target;
@@ -59616,10 +61271,14 @@ function wireUI(){
       if (upStar){
         var upHost = upStar.closest("button");
         var upKey = upHost ? (upHost.dataset.act || (upHost.dataset.w != null ? "w|" + upHost.dataset.w + "|" + (upHost.dataset.id == null ? "" : upHost.dataset.id) : null)) : null;
-        if (!(rec.star && upKey === rec.key)){ rec.dead = true; return; }
+        if (!(rec.star && upKey === rec.key)){
+          if (!(rec.el && !rec.el.isConnected && TapDoor297.replaced297(rec))){ rec.dead = true; return; }   // h312: the sheet reflowed under a still finger (the pressed node died, its replacement stands elsewhere in the root) — the recorded tap completes; a live-node drag onto another star stays dead exactly as h297
+        }
       } else {
         var upBtn = e.target.closest ? e.target.closest("button") : null;
-        if (upBtn && TapDoor297.sig297(upBtn) !== rec.sig){ rec.dead = true; return; }
+        if (upBtn && TapDoor297.sig297(upBtn) !== rec.sig){
+          if (!(rec.el && !rec.el.isConnected && TapDoor297.replaced297(rec))){ rec.dead = true; return; }   // h312: same reflow rescue — the release spot is occupied by a different button only because the repaint moved the sheet, not because the player moved
+        }
       }
       rec.done = true;
       TapDoor297.swallow = { rootEl: rec.rootEl, until: Date.now() + 350 };
@@ -59665,6 +61324,8 @@ function wireUI(){
   }, true);
   document.getElementById("panel").addEventListener("click", function(e){
     if (panelTapFrom135(e.target)){ TapDoor297.rec = null; return; }
+    var lk312 = (e.target && e.target.closest) ? e.target.closest('[data-actlock="plb-hosp-flu"]') : null;
+    if (lk312){ TapDoor297.rec = null; refuse("💉 The flu shot waits behind the front desk — check in first (the 🛋️ check-in card stands on the 🚗 Travel tab), then the whole clinic shelf, this shot included, opens.", "💉 Flu shot"); return; }   // h312: the entry-gated flu row speaks its requirement at the tap, in the shipped banner grain — its face states the same words (see Flow201.gate / actBtnHTML)
     TapDoor297.tryClick297("panel", e.target);
   });
   document.getElementById("call-root").addEventListener("click", function(e){
@@ -61190,7 +62851,22 @@ var Pop3 = {
     if (typeof Jail !== "undefined" && Jail.isIn && Jail.isIn()) return;
     var P = stage3();
     if (P.buyerDay === S.clock.day) return;
-    if (typeof Modal !== "undefined" && Modal.current) return;
+    /* h308: 🚪 POP-UP LAW, ROUND 2 — this door was never in the
+       h296 census: it checked Modal.current ONLY, so on the minute
+       bus it opened the buyer-ask sheet directly over a running
+       Busy card (shower / cook shift) and over the phone unlock
+       (rig-proven on h307, all three). The h296 arrival law now
+       stands where the Modal check stood: while the law stands the
+       tick SEATS in the ONE PopQ lane as an arrival and the roll
+       stays unconsumed (the shipped "modal up = roll NOT consumed"
+       grain, widened to the full law — the Maple / WorldEv re-run
+       pattern: the seat re-runs buyerTick, so the buyer, the roll
+       and the day stamp all settle at the presentation moment,
+       exactly as a modal-deferred tick always did). */
+    if (typeof arrivalBlocked296 === "function" && arrivalBlocked296()){
+      if (typeof PopQ !== "undefined" && PopQ.queueArrival296) PopQ.queueArrival296("buyer308", function(){ Pop3.buyerTick(); });
+      return;
+    }
     var held = [];
     PRODUCTS.forEach(function(pr){ if ((S.crime.stash[pr.key] || 0) > 0) held.push(pr); });
     if (!held.length) return;
