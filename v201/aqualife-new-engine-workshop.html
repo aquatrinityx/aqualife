@@ -543,6 +543,12 @@
         background:none; border:none; padding:13px 14px; font-weight:900; font-size:16px; color:var(--ink); text-align:left;
       }
       .fold-body{ padding:2px 12px 12px; }
+      /* h324: 🧍 THE ONE COMBINED ME CARD — inside #me-card324 the shipped Me folds and the 💒 Marriage & Family card lose their own card chrome (border / radius / margin / shadow / fill) and stand as divided SECTIONS of the single outer .card: a hairline rule between sections, the first section rule-free. Presentation only — every fold head, body, handler and value inside is byte-identical. */
+      .me324{ padding:0; overflow:hidden; }
+      .me324 .fold{ border:none; border-top:2px solid var(--line); border-radius:0; margin-bottom:0; background:transparent; box-shadow:none; }
+      .me324 > .fold:first-child{ border-top:none; }
+      .me324 .card{ border:none; border-radius:0; margin:0 !important; background:transparent; box-shadow:none; padding:14px; }
+      .me324 > .card:first-child{ padding-top:14px; }
       /* Parity A: the 🚗 Travel tab's map grid + location rows */
       .map-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(102px, 1fr)); gap:8px; margin:4px 0 8px; }
       .map-tile{
@@ -749,21 +755,48 @@
          the frame instead of 29dvh. Presentation only: the one
          setPhoneState writer, the lock rules, the data-age gates,
          every app, plan and mechanic are byte-identical. */
+      /* h317 — 📱 THE PHONE SITS UNDER THE GAME SCREEN (the owner's
+         order, Dec 27 2026, verbatim: "on some screens the phone
+         screen is taller than everything i want it under the game
+         screen like the other screens are."): h230's full-mid-screen
+         fill (as layered by h261) is REPLACED by the owner's own
+         word — the scene-head row and the stage are NO LONGER hidden
+         while the phone owns the sheet. The phone now takes the SAME
+         in-flow seat under the scene that the other menu sheets use
+         (the ⚡ Actions panel's .inflow184 geometry): the scene keeps
+         its classic aspect height on top and stays visible, the
+         spacer gives its flex to the sheet, and the sheet fills ONLY
+         the column the scene leaves — it can never cover or tower
+         over the game screen on any screen shape. Inside the seat
+         the shipped phone is whole: the frame flexes to the seat,
+         the screen fills the frame, .ph-body keeps its internal
+         scroll so the five named catalogs (Bank ledger, Phone
+         Settings, Services, App Store catalog, Games list) scroll
+         their list inside the fixed frame exactly as h230 named
+         them, and the thread's .convo-lines keeps its frame-sized
+         scroll. The seat is shorter than the old fill, so the fit
+         compactions below shrink air only (screen padding/gaps,
+         PIN key padding 9px → 6px, PIN grid gap 7px → 5px) — the
+         PIN pad renders whole, all 11 keys, inside the seat.
+         Presentation only: the ONE setPhoneState writer, re-lock on
+         close, the h253 charcoal + aqua paint and h261's clock
+         ruling (the phone sheet leaves the h228 hold —
+         presentationOpen228, untouched) are byte-identical. */
       #sheet.phone230{ flex:1 1 auto; max-height:none; }
       #sheet.phone230 #panel{ flex:1 1 auto; min-height:0; overflow:hidden; display:flex; flex-direction:column; padding:6px 10px 10px; }
       #sheet.phone230 .phone-frame{ flex:1 1 auto; min-height:0; }
-      #sheet.phone230 .phone-screen{ flex:1 1 auto; min-height:0; overflow:hidden; padding:10px; gap:8px; }
-      #sheet.phone230 .ph-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; gap:8px; }
+      #sheet.phone230 .phone-screen{ flex:1 1 auto; min-height:0; overflow:hidden; padding:8px; gap:6px; }
+      #sheet.phone230 .ph-body{ flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; gap:6px; }
       #sheet.phone230 .phone-screen .convo-lines{ max-height:none; flex:1 1 auto; min-height:0; }
-      #sheet.phone230 .pin-key{ padding:9px 0; }
-      #sheet.phone230 .pin-grid{ gap:7px; }
-      #sheet.phone230 .pin-dots{ margin:5px 0 0; }
+      #sheet.phone230 .pin-key{ padding:6px 0; }
+      #sheet.phone230 .pin-grid{ gap:5px; }
+      #sheet.phone230 .pin-dots{ margin:2px 0 0; }
       #sheet.phone230 .app-tile{ padding:10px 4px 8px; }
       #sheet.phone230 .app-grid{ gap:8px; }
       #sheet.phone230 .calc-key{ padding:11px 0; }
       @media (max-width: 1023px){
-        #screen-game:has(#sheet.phone230:not([hidden])) #scene-head{ display:none; }
-        #screen-game:has(#sheet.phone230:not([hidden])) #stage{ display:none; }
+        #screen-game:has(#sheet.phone230:not([hidden])) #stage{ flex:none; display:block; }
+        #screen-game:has(#sheet.phone230:not([hidden])) #scene{ height:auto; flex:none; }
         #screen-game:has(#sheet.phone230:not([hidden])) #spacer{ flex:0 0 auto; }
       }
       /* h261 — 📱 BOARD + DOCK ON TOP OF THE PHONE (the owner's
@@ -1634,11 +1667,13 @@
           <div class="card">
             <h2>🛠️ Make Your Own Life</h2>
             <div class="field">
-              <!-- h152 — NAME FORM D (owner's pick): ONE screen — Prefix ·
-                   First · Last · Nickname · Eye Color · Build · Height,
-                   Randomize EVERYTHING, and the live ID card. -->
+              <!-- h152 — NAME FORM D (owner's pick): ONE screen — First ·
+                   Last · Nickname · Eye Color · Build · Height,
+                   Randomize EVERYTHING, and the live ID card.
+                   h322: the Prefix pick is REMOVED (owner, Dec 27 2026:
+                   "Get rid of prefix in the beginning.") — the name form
+                   is First + Last + Nickname only. -->
               <div style="display:flex;gap:8px">
-                <div style="flex:0 1 108px"><label for="cf-prefix">Prefix</label><select id="cf-prefix" aria-label="Prefix"><option value="">None</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Miss</option><option>Dr.</option></select></div>
                 <div style="flex:1 1 120px"><label for="cf-name">First name</label><input type="text" id="cf-name" maxlength="20" placeholder="First name" autocomplete="off" /></div>
                 <div style="flex:1 1 120px"><label for="cf-last">Last name</label><input type="text" id="cf-last" maxlength="24" placeholder="Last name" autocomplete="off" /></div>
               </div>
@@ -1713,30 +1748,18 @@
               <div class="look-chips" id="cf-city-chips" style="margin-top:8px"></div>
               <p class="muted" id="cf-place-line" style="margin:8px 0 0"></p>
             </div>
-            <div class="field">
-              <label>2) 🎲 Your family — dealt, not picked, and a surprise</label>
-              <p style="margin:2px 0 8px">👶 <b>You don't know your family situation until the game starts.</b> Who your parents are, whether you have brothers or sisters, what your home is, what your family has — none of it is shown here, and none of it can be picked. It's all dealt at the moment you're born — and sometimes a baby is born into a family that <b>already lives in Aquora</b>. The roll is the roll.</p>
-              <div class="dealt-card" id="cf-dealt"></div>
-              <div class="field" id="cf-mom-field" hidden>
-                <label for="cf-mom-name">Mom's name</label>
-                <input type="text" id="cf-mom-name" maxlength="24" autocomplete="off" />
-              </div>
-              <div class="field" id="cf-dad-field" hidden>
-                <label for="cf-dad-name">Dad's name</label>
-                <input type="text" id="cf-dad-name" maxlength="24" autocomplete="off" />
-              </div>
-              <p class="muted" id="cf-parent-note">🔒 A name is set when a life is made and stays locked for that whole life.</p>
-            </div>
-            <div class="field">
-              <label>👶 Born at age 0 — every new life starts as a newborn</label>
-              <div class="dealt-card">👶 <b>A brand-new baby.</b> There's no starting age to pick any more — every life begins at birth: age 0, in the crib, carried everywhere until your first steps at 2. You grow up from there, one birthday at a time.</div>
-              <div class="muted" id="cf-living" style="margin-top:6px"></div>
-              <div hidden><input type="range" id="cf-age" min="0" max="100" step="1" value="0" /><button id="cf-age-min" type="button"></button><button id="cf-age-max" type="button"></button><span id="cf-age-val">0</span></div>
-            </div>
-            <div class="field">
-              <label>Your path — how this life starts</label>
-              <div id="cf-path"></div>
-            </div>
+            <!-- h323: the creator's beginning information panels are
+                 REMOVED — the family explainer and its dealt-card copy,
+                 the Born-at-age-0 card, the Home line (cf-living) and
+                 the path card. Players learn the dealt family, the
+                 born-at-0 start and the dealt home by playing. The
+                 mechanics are untouched (h291: the family is still
+                 dealt face-down at birth, the life still starts at
+                 age 0, the home is still dealt, and the born-into
+                 reveal still plays when the life starts). Only the
+                 retired age slider's hidden husk remains below, so
+                 its shipped wiring keeps its seat. -->
+            <div hidden><input type="range" id="cf-age" min="0" max="100" step="1" value="0" /><button id="cf-age-min" type="button"></button><button id="cf-age-max" type="button"></button><span id="cf-age-val">0</span></div>
             <div class="field" id="cf-kids-sec" hidden>
               <label>Your children — starting as a parent</label>
               <p style="margin:2px 0 8px">👶 Teen, adult and elder starts can begin life <b>already parents</b>. Say yes and every starting child gets <b>two parents on the family tree</b> — you, and their other parent — connected forever, whatever happens to the romance. (Your own origin family above is untouched: this is YOUR generation, your kids.)</p>
@@ -1853,7 +1876,7 @@
           <div id="dock-strip60"><div id="dock-money">💵 $0</div></div>
           <nav id="dock">
             <button class="tab-btn" data-tab="actions"><span class="tic">⚡</span><span class="tlb">Actions</span></button>
-            <button class="tab-btn" data-tab="me"><span class="tic">👽</span><span class="tlb">Me</span></button>
+            <button class="tab-btn" data-tab="me"><span class="tic">👤</span><span class="tlb">Me</span></button>
             <button class="tab-btn" data-tab="school" id="btn-school" hidden><span class="tic">🎓</span><span class="tlb">School</span></button>
             <button class="tab-btn" data-tab="work" id="btn-work"><span class="tic">💼</span><span class="tlb">Work</span></button>
             <button class="tab-btn" data-tab="social"><span class="tic">❤️</span><span class="tlb">Social</span></button>
@@ -1881,7 +1904,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h315";
+var BUILD_STAMP = "v201-h328";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -2161,13 +2184,13 @@ var WATCHES = [{id:"none",label:"No watch",emoji:"🚫"},{id:"gold",label:"Gold 
 var JEWELRY = [{id:"none",label:"No jewelry",emoji:"🚫"},{id:"necklace",label:"Necklace",emoji:"📿"},{id:"chain",label:"Gold chain",emoji:"⛓️"},{id:"earrings",label:"Earrings",emoji:"💎"},{id:"fullset",label:"Full set",emoji:"👑"},{id:"stud",label:"Single stud",emoji:"✨"},{id:"choker",label:"Choker",emoji:"🖤"},{id:"anklet",label:"Anklet",emoji:"🌟"}];
 /* h152 — CREATOR UPGRADE (name-form D): the new identity catalogs.
    Eye Color / Build / Height are LOOK fields (they ride the ONE look
-   record through normalizeLook, like every other look field); Prefix
-   is a player-record field. Ids ARE the display strings the ID card
-   prints. Nothing here touches any existing catalog. */
+   record through normalizeLook, like every other look field). Ids ARE
+   the display strings the ID card prints. Nothing here touches any
+   existing catalog. (h322: the h152 Prefix catalog is REMOVED with
+   the creator's Prefix pick — see the h322 note at formalName152.) */
 var EYE_COLORS152 = [{id:"Brown",label:"Brown",emoji:"👁️",color:"#6b4423"},{id:"Blue",label:"Blue",emoji:"👁️",color:"#2563eb"},{id:"Green",label:"Green",emoji:"👁️",color:"#16a34a"},{id:"Hazel",label:"Hazel",emoji:"👁️",color:"#a16207"},{id:"Gray",label:"Gray",emoji:"👁️",color:"#6b7280"},{id:"Amber",label:"Amber",emoji:"👁️",color:"#d97706"}];
 var BUILDS152 = [{id:"Slim",label:"Slim",emoji:"🧍"},{id:"Regular",label:"Regular",emoji:"🧍"},{id:"Athletic",label:"Athletic",emoji:"🏃"},{id:"Stocky",label:"Stocky",emoji:"🏋️"}];
 var HEIGHTS152 = [{id:"Short",label:"Short",emoji:"📏"},{id:"Average",label:"Average",emoji:"📏"},{id:"Tall",label:"Tall",emoji:"📏"}];
-var PREFIXES152 = ["", "Mr.", "Ms.", "Mrs.", "Miss", "Dr."];
 function lookDef(arr, id){ for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return arr[0]; }
 /* The ONE look door: every look record in the game has this shape.
    Legacy records (numeric hairStyle 0–4, no accessory fields) are
@@ -2210,10 +2233,710 @@ function setPersonLook(person, patch){
   if (!person || !patch) return;
   person.look = normalizeLook(Object.assign({}, person.look || {}, patch));
 }
+/* =====================================================================
+   h322 — ✂️ THE PREFIX COMES OUT OF THE CREATOR (ordered by the owner
+   Dec 27, 2026 in his own words, with a screenshot of the creator's
+   name step: "Get rid of prefix in the beginning.")
+
+   CENSUS (read from the shipped h321 code, never assumed):
+   (1) THE CREATOR NAME FORM as shipped since h152 — ONE screen: the
+       Prefix pick (the cf-prefix select: None / Mr. / Ms. / Mrs. /
+       Miss / Dr., from the PREFIXES152 catalog) beside First / Last /
+       Nickname. Its value rode createFromForm's cfg.prefix into
+       buildWorld, which stored it on the player record as
+       S.player.prefix (validated against PREFIXES152); the entry
+       loader validated/defaulted the same field on every load.
+   (2) EVERY SURFACE THAT READ THE PREFIX — exactly ONE reader:
+       formalName152 (Prefix First Last), whose only caller was
+       cfIdCard152, the creator's live ID card. No letterhead,
+       certificate, court render or other formal surface reads the
+       prefix or formalName152 anywhere else in the file (verified by
+       full-file search for ".prefix", "cf-prefix", "PREFIXES152" and
+       "formalName152"). displayName152 never read it.
+   (3) EXISTING SAVES — lives whose records already carry a prefix
+       value: the loader carries them cleanly. The stored value is
+       simply never read again — no save break, no migration.
+
+   BUILD — one system: the creator's name form. The Prefix pick comes
+   out of the creator entirely (the <select> is gone from the form;
+   createFromForm, cfIdCard152, cfRandomAll152 and wireCreator no
+   longer reference it; the PREFIXES152 catalog is removed), and
+   formalName152 — the one formal reader — now joins First + Last
+   only, so the ID card's formal form prints the plain name. New
+   player records carry no prefix field (buildWorld no longer writes
+   one, and the loader no longer validates one); an old save's stored
+   prefix value is never read again. Nothing else about naming
+   changes: the dealt name, displayName152, the h209 nickname sync
+   and the h223 entry reconciliation are byte-identical. NO new
+   saved fields.
+
+   PROOF (source-verified + the audit's driven run, __err201 empty,
+   zero console errors): (a) the h321 control: the creator's name
+   step rendered the Prefix pick named in census (1) — the failure
+   this build fixes; (b) on h322 the creator's name step renders
+   First / Last / Nickname with NO prefix pick anywhere in the
+   creator (no cf-prefix element or code reference stands), a life
+   created there carries no prefix field, and its ID card prints
+   the plain formal
+   name; (c) an existing h321 save WITH a prefix on its record loads
+   clean (the loader never touches the field) and formalName152
+   prints the name without the prefix; (d) displayName152 is
+   byte-identical, so the nickname/display-name behavior is
+   unchanged — the chosen name still leads everywhere it reads.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings →
+   Data & Save toggle ON by default, explicit OFF = zero pings
+   (owner, Nov 9, 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is
+   named and attested over, never acted on. (2) GAME_VERSION 201
+   and SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL — no save
+   break, NO new saved fields. (3) The stamp bumps h321 → h322
+   exactly once at each established location (BUILD_STAMP + this
+   changelog entry; the Settings version row is dynamic — it reads
+   BUILD_STAMP and so reads h322). (4) ONE MOVING PART — the
+   creator's name form only: the bank line (h316, built), the
+   phone's seat (h317, built), the phone home folders (h318,
+   built), the installer seat (h319, built), the room-right Actions
+   (h320, built), the Crime Market pointers (h321, built), the
+   creator beginning information (h323), the Me tab combine + icon
+   (h324), the "In the area" presence fix (h325), the
+   school-placement fix (h326), the sitter-knock place fix (h327),
+   and the skip-double-day fix (h328) are all untouched, queued as
+   their own builds. The audit's "dialog" flag is a permanent false
+   positive (shipped alert/confirm/prompt + pr.prompt() PWA prompt
+   + the shipped 18+ <dialog> gate) — attested over, never "fixed".
+   (stamp v201-h322)
+   ===================================================================== */
+/* =====================================================================
+   h323 — 🤫 THE CREATOR STOPS EXPLAINING THE BEGINNING (ordered by
+   the owner Dec 27, 2026 in his own words, with a screenshot of the
+   creator: "Get rid of all this information in the beginning. It
+   will just be a thing people will learn about this.")
+
+   CENSUS (read from the shipped h322 code, never assumed) — the
+   creator's beginning information panels and their render seats:
+   (a) the family explainer field — its label ("Your family —
+   dealt, not picked, and a surprise"), its <p> explainer in the
+   form markup, AND the dashed dealt-card painted by
+   cfRenderDealt() into #cf-dealt: the same dealt-family text
+   printed TWICE on one step; the field also carried the hidden
+   parent-name husks (#cf-mom-field / #cf-dad-field, hidden since
+   h291 and never read — createFromForm passes no names) and the
+   #cf-parent-note line. (b) the Born-at-age-0 field — its label
+   and its dealt-card ("A brand-new baby…") in the form markup.
+   (c) the Home line — #cf-living, written by cfAgeChanged()
+   ("Home — a newborn baby • carried everywhere…"). (d) the path
+   panel — its label ("Your path — how this life starts") and
+   #cf-path, painted by cfRenderPath(), which at the creator's
+   pinned age 0 only ever rendered the Home-path dealt-card.
+   NOT TOUCHED, by census: the mechanics (h291 — CF.dealt still
+   rolls in initCreateForm, cfAgeChanged still pins CF.age to 0,
+   createFromForm still hardcodes pathId "home" and passes no
+   parent names, buildWorld / Birth291 still deal the family, the
+   siblings, the home and the means at birth), the born-into
+   reveal sheet that plays when the life starts, the creator
+   letter (verbatim, unskippable, its only exit the Thank You
+   button), the name/look/place steps and every actual control on
+   them, and PATHS43 / pathDef43 (the game's own path surfaces).
+
+   BUILD — one system: the creator's up-front explaining. All four
+   beginning information panels come OUT of the creator, all
+   copies: the family field (label, explainer paragraph, the
+   #cf-dealt card, the hidden parent-name husks and the note),
+   the Born-at-age-0 field (label + card), the Home line
+   (#cf-living and its write in cfAgeChanged) and the path panel
+   (label + #cf-path). cfRenderDealt and cfRenderPath are removed
+   with their seats, along with the cf-path click door in
+   wireCreator and the dead parent-name assignments in
+   initCreateForm. The retired age slider's hidden husk
+   (#cf-age / #cf-age-min / #cf-age-max / #cf-age-val) keeps its
+   seat so its shipped wiring stands. The creator now goes
+   straight to making the character; players learn the dealt
+   family / born-at-0 / dealt home by playing. The mechanics stay
+   byte-identical: the family is still dealt face-down, the life
+   still starts at age 0, the home is still dealt, and the
+   born-into reveal still plays at the start of the life. The
+   creator letter stands untouched. NO new saved fields.
+
+   PROOF (source-verified + the audit's driven run, __err201
+   empty, zero console errors): (a) the h322 control: the creator
+   showing the beginning panels, the duplicated explainer
+   included — the failure this build fixes; (b) on h323: walking
+   the whole creator shows no beginning information panels
+   anywhere and no duplicated explainer text (the creator's
+   rendered text carries none of the removed lines); (c) a life
+   created there still starts at age 0 with the dealt family
+   reveal playing as shipped; (d) the creator letter still
+   presents verbatim with its Thank You exit; (e) an existing
+   save loads clean.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL — no save break, NO new saved fields. (3) The
+   stamp bumps h322 → h323 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h323). (4) ONE MOVING PART — the creator's beginning
+   information only: the bank line (h316, built), the phone's
+   seat (h317, built), the phone home folders (h318, built), the
+   installer seat (h319, built), the room-right Actions (h320,
+   built), the Crime Market pointers (h321, built), the creator
+   prefix (h322, built), the Me tab combine + icon (h324), the
+   "In the area" presence fix (h325), the school-placement fix
+   (h326), the sitter-knock place fix (h327), and the
+   skip-double-day fix (h328) are all untouched, queued as their
+   own builds. The audit's "dialog" flag is a permanent false
+   positive (shipped alert/confirm/prompt + pr.prompt() PWA
+   prompt + the shipped 18+ <dialog> gate) — attested over,
+   never "fixed".
+   (stamp v201-h323)
+   ===================================================================== */
+/* =====================================================================
+   h324 — 🧍 ONE ME CARD, PERSON-HEAD ICON (ordered by the owner
+   Dec 27, 2026 in his own words, with a screenshot of the Me tab:
+   "combaine everything in the me tab and we can change the icon
+   from alien to person head.")
+
+   CENSUS (read from the shipped h323 code, never assumed) — every
+   card the Me tab renders today, each with its render seat in
+   meHTML: (a) the name header fold — foldHTML("me","char", …),
+   its title carrying the 👽 alien icon + the player's everyday
+   name (displayName152), its body the identity card (face, age /
+   stage, status read, home line, story / home-town / style lines,
+   traits, the 🎨 Style door); (b) the 🏆 Achievements fold —
+   foldHTML("me","ach", "🏆 Achievements — N/42", Ach.cardHTML());
+   (c) the 👤 Player fold — foldHTML("me","player", …) carrying,
+   in order, the h285 starvation body bars
+   (Health.starveBodyHTML285, rendered only while the starvation
+   track is live), the general skills list (skillsFoldHTML) and
+   the toddler skills block (todBody, ages 1–4); (d) the 💒
+   Marriage & Family card (marriageFamilyHTML — its own .card div,
+   conditional on partner / kids / pregnancy / co-parents,
+   standing at the top of the tab); (e) the 💳 Linked kid card
+   fold (giftBody, ages 5–17 with a bank record); (f) the 💛
+   Foster Care fold (fosterBody — fostered kids' earn-back cards
+   and the placed player's own card with the Caseworker review
+   door, conditional on S.neglect201). NOT Me-tab cards, named so
+   nothing is lost or double-counted: the 💗 Needs fold, 🏠
+   Household fold and 📖 Journal fold already left the tab at
+   h102 (their systems live on the HUD needs row, the house
+   record and the 📖 Journal pop-up); the In-memory / estate
+   record lives in the ❤️ Social family tree (its 🕯️ In memory
+   section), not on this tab. The Shortcuts237 strips (⭐
+   Favorites + 🕐 Recent) are a post-render layer
+   (Shortcuts237.decorate inserts them above the panel's first
+   element) — shipped, NOT part of the combine, standing above
+   the combined card exactly as they are.
+
+   BUILD — one system: the Me tab's composition. meHTML now wraps
+   ALL of its sections in ONE combined card
+   (<div class="card me324" id="me-card324">): the 💒 card, the
+   name header, Achievements, Player, kid-card and Foster folds
+   render as SECTIONS of that single card — the .me324 CSS strips
+   each section's own card chrome (border / radius / margin /
+   shadow / fill) into hairline-divided sections of the one card.
+   The name header's icon is 👤 (person head); no 👽 renders
+   anywhere in the Me tab's panel, and the Me dock tab's own
+   icon (data-tab="me") takes the same 👤, so no 👽 stands on
+   any Me-tab surface. Every number, list, bar, door
+   and handler inside the sections is byte-identical — the fold
+   ids, fold state (S.folds201), Achievements count and card,
+   skills list, h285 body bars, toddler block, Style / kid-card /
+   foster doors all ride the same foldHTML seats as shipped.
+   NO new saved fields.
+
+   PROOF (source-verified + the audit's driven run, __err201
+   empty, zero console errors): (a) the h323 control: the Me tab
+   showing the separate cards and the 👽 icon — the failure this
+   build fixes; (b) on h324: the Me tab renders ONE combined card
+   (#me-card324) whose sections carry the name header (with 👤,
+   no 👽 anywhere in the tab panel), the Achievements count and
+   the skills list — all values matching the h323 control for the
+   same life; (c) the sections still work: the folds open/close
+   through the shipped toggleFold door, Achievements opens as
+   shipped, the skills read as shipped, and the other shipped Me
+   surfaces from the census still render; (d) an existing save's
+   Me tab opens clean in the combined form.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL — no save break, NO new saved fields. (3) The
+   stamp bumps h323 → h324 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h324). (4) ONE MOVING PART — the Me tab's composition + its
+   name-header icon only: the bank line (h316, built), the
+   phone's seat (h317, built), the phone home folders (h318,
+   built), the installer seat (h319, built), the room-right
+   Actions (h320, built), the Crime Market pointers (h321,
+   built), the creator prefix (h322, built), the creator
+   beginning information (h323, built), the "In the area"
+   presence fix (h325), the school-placement fix (h326), the
+   sitter-knock place fix (h327), and the skip-double-day fix
+   (h328) are all untouched, queued as their own builds. The
+   audit's "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped
+   18+ <dialog> gate) — attested over, never "fixed".
+   (stamp v201-h324)
+   ===================================================================== */
+/* =====================================================================
+   h325 — 📍 "IN THE AREA" READS THE ROOM THE SCENE PAINTS (bug
+   reported by the owner Dec 27, 2026 with a screenshot: his
+   Kitchen scene clearly shows Celine "Mom", Alex "Dad", Nia, and
+   the pet Noodle standing in the room, while the side panel's
+   "📍 In the area" reads "No one else is in this room right
+   now." The owner, in his own words: "there's people in the area
+   but it says there's not.")
+
+   CENSUS (read from the shipped h324 code, never assumed):
+   (1) THE PANEL'S READ — inAreaHTML (its only caller is
+       socialHTML; no other surface consumes its list — the talk /
+       interaction gates read Presence and Crowd.roomOf directly
+       through talkTo and stay untouched). Off school it ran its
+       OWN second derivation: S.people filtered by Presence with
+       the place HARDCODED to "home" and the room matched to the
+       player's, then completed by per-system Crowd patches gated
+       on Residence.ownsFigure / Maple.ownsFigure /
+       Pop277.ownsFigure / a live Homeroom188 visit — and then cut
+       by the h67 exclusion, which removed EVERYONE in
+       Rel.rankedPeople() or Rel.treePeople() ("ONE person, ONE
+       section — Relationships win").
+   (2) THE PAINTER'S READ — the ONE Presence read
+       (presenceDesired → Presence.map) is the engine's presence
+       truth: Crowd.sync turns it into the scene's figure set,
+       Crowd.rooms[room] (household, housemates, visitors, the
+       sitter), and the owning systems' syncCrowd doors add the
+       figures Presence does not carry (School, Residence, Maple,
+       Pop277 residents, place staff) into that same set. The
+       scene paints Crowd.rooms[current room] — plus the pets,
+       which paintPets86 derives at paint time from S.fun.pets
+       (no Presence record, no Crowd spot): a roaming pet stands
+       in its owner's (the player's) current room; a tank pet
+       (PET_TANK86) stands in the pet home room only.
+   (3) WHERE THE TWO DIVERGE for the owner's case: Mom and Dad
+       (role mom/dad) and Nia (role sibling) ARE placed by
+       Presence in the Kitchen and ARE painted by Crowd.sync —
+       the panel's base query even finds them — but the h67
+       exclusion then drops all three, because family-tree people
+       are exactly who treePeople() returns. And the pet is
+       dropped by omission: not an S.people entry, no Presence
+       record, and the panel never consulted PetCare.pets() or
+       the paintPets86 derivation at all. Four painted figures,
+       zero listed — the panel reads "No one else."
+
+   BUILD — one system: the presence read behind "In the area".
+   inAreaHTML's whole derivation is REPLACED by the one painter
+   read (consolidate, don't stack): the people list is
+   Crowd.rooms[S.player.room] minus the player, resolved through
+   personById — the same read the shipped school branch already
+   used, now the read for EVERY place — and the pet rows read
+   paintPets86's own derivation (roaming pets in the player's
+   current room at home / Hope House; a tank pet only in the pet
+   home room). The h67 exclusion no longer applies to THIS list:
+   the panel names exactly who the scene paints — family,
+   housemates, visitors, residents — while the 🌳 Family and
+   ❤️ Relationships sections render exactly as shipped (a person
+   standing here now ALSO names here, per the owner's order).
+   People rows are byte-identical (face, the h299 relation read,
+   the h199 profile door, the Talk door). Pet rows are name rows
+   only — no Talk door, no profile door: pets are not people and
+   who counts as present for talking / interacting keeps its
+   shipped Presence / talkTo behavior everywhere. This build
+   fixes the LIST's truth, not interaction gates. NO new saved
+   fields.
+
+   PROOF (source-verified + the audit's driven run, __err201
+   empty, zero console errors): (a) the h324 control staged as
+   the owner's screenshot: a kitchen with Mom, Dad, a sibling,
+   and a pet painted in the scene while the panel reads "No one
+   else" (the failure this build fixes); (b) on h325, the same
+   staged room: the panel names Mom, Dad, the sibling, and the
+   pet — matching the painted figures one for one; (c) an
+   actually-empty room still reads "No one else is in this room
+   right now."; (d) a room with a visitor/resident present lists
+   them as before; (e) an existing save's panel opens clean in
+   two different rooms.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's
+   Google Form under type "Other", random install ID only,
+   Settings → Data & Save toggle ON by default, explicit OFF =
+   zero pings (owner, Nov 9, 2026: "Keep my stats tracker ON by
+   default"); the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL — no save break, NO new saved fields. (3) The
+   stamp bumps h324 → h325 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h325). (4) ONE MOVING PART — the "In the area" presence read
+   only: the bank line (h316, built), the phone's seat (h317,
+   built), the phone home folders (h318, built), the installer
+   seat (h319, built), the room-right Actions (h320, built), the
+   Crime Market pointers (h321, built), the creator prefix
+   (h322, built), the creator beginning information (h323,
+   built), the Me tab combine + icon (h324, built), the
+   school-placement fix (h326), the sitter-knock place fix
+   (h327), and the skip-double-day fix (h328) are all untouched,
+   queued as their own builds. The audit's "dialog" flag is a
+   permanent false positive (shipped alert/confirm/prompt +
+   pr.prompt() PWA prompt + the shipped 18+ <dialog> gate) —
+   attested over, never "fixed".
+   (stamp v201-h325)
+   ===================================================================== */
+/* =====================================================================
+   h326 — 🎒 A SCHOOL KID IS AT SCHOOL IN SCHOOL HOURS (bug reported
+   by the owner Dec 27, 2026, in his own words: "age 3 and in school
+   but it still has me at home." A later photo the same day showed
+   the same life standing in the school Hallway — so the census
+   checked CONSISTENCY: which mornings the placement holds and
+   which it drops.)
+
+   CENSUS (read from the shipped h325 code, never assumed — the
+   full chain that puts an enrolled 3-year-old at preschool,
+   9:00 AM–12:30 PM per h238's SCHOOL_HOURS238):
+   (1) ENROLLMENT — School.enroll() is the only DOOR that writes
+       S.school.enrolledStage, and buildWorld deals a life created
+       AT school age already enrolled (school0.enrolledStage =
+       schoolStageKey(age)). A life BORN at age 0 reaches age 3
+       with enrolledStage still null, and for stage "pre"
+       School.enroll refuses unless PreReg72.viaParent — the
+       registration sheet is that life's door: PreReg72.check()
+       (the hour line, the birthday bus, life entry) queues it, a
+       grown-up registers the toddler, and School.enroll writes
+       the stage. "Not yet" sets preReg72 and the door stays
+       reachable for life (🎓 School actions → Enroll → the
+       refusal re-offers the sheet). Either way a 3-year-old can
+       be enrolled, and the owner's is — enrollment is NOT the
+       break. (The way to be "in school" on paper yet never placed
+       is not an enrollment gap at all — it is the two placement
+       breaks below.)
+   (2) THE MORNING CHAIN — 7:00 AM: School.onHour (place "home"
+       only) posts the announcement and writes the runtime
+       School._morn122 truth ({presented: true} on the modal-free
+       path; if a modal holds the slot, the h122 sheet queues
+       through PopQ and writes presented at ITS presentation).
+       At the stage's start (9:00 AM pre / 8:00 AM standard):
+       School.morningChoice210 queues the choice sheet through the
+       ONE PopQ lane; its answers ride school122-go / school122-skip
+       into School.goSchool / School.skipToday. goSchool is the
+       ONLY writer of place "school" in the file. THE ESCORT
+       REALITY: there is no escort gate on this door, by shipped
+       law — Travel.needsEscort returns false for "school" ("school
+       and home are always solo"), Travel.soloGate165 passes school
+       outright, and the under-5 travel lock in Travel.enter/gate
+       never applies because the sheet and the School tab call
+       goSchool directly, not through Travel. A toddler is placed
+       by the choice alone; nothing about an escort can drop it.
+       A sitter on duty (Coverage) is never read by this chain; the
+       sitter's knock is a separate PopQ seat (h327's build).
+   (3) PLACEMENT — the day runs at school on the live clock (h244)
+       with SchoolDay217 routing the h238 phases; the end bell
+       (12:30 PM pre) sends the student home through School.
+       onMinute's own branch; absence settles ONLY under the h148
+       rule (absence76 reads School._morn122.presented). No
+       day-rollover writes place home; enterLife preserves a saved
+       "school" place. Placement itself is sound — the drops are
+       all in the chain that ASKS, below.
+
+   THE BREAKS (both at the one seat — the morning chain's guards,
+   where a PERSISTED stamp outlives a RUNTIME presentation):
+   BREAK 1 — THE RELOAD SEAM. morningChoice210 stamped the
+     PERSISTED choiceDay210 at QUEUE time, while the queued seat
+     (PopQ lane), _morn122 and _mornSheet210 are all runtime-only.
+     A reload (or an app kill) while the sheet waited behind
+     another sheet, or stood open unanswered, destroyed the
+     presentation and kept the stamp: the new session's
+     morningChoice210 returned on the stamp forever, the 7 AM door
+     could not regenerate (promptDay persisted; the hour-7
+     crossing past), and absence76 found no _morn122 and settled
+     nothing. The enrolled preschooler spent the school day at
+     home — no choice, no absence, no trace. (The h122 header
+     states the design intent — "across a reload the runtime
+     record is gone and the beat regenerates by its own door" —
+     the persisted stamps blocked the regeneration.)
+     REPRODUCTION (driven on h325): sheet open at 9:01 AM, reload
+     → at 9:11 AM no sheet, no Go button, place "home",
+     choiceDay210 stamped, _morn122 gone.
+   BREAK 2 — THE ENTRY / AWAY STOMP. enterLife runs
+     Away264.catchUp BEFORE runEntryQueue. A catch-up crossing
+     the 9:00 AM start presented the sheet MID-JUMP (advanceMinutes
+     emits at the boundary); the entry queue then closed it
+     unanswered — entryAdvance replaces the modal with its first
+     beat, and on an empty entry list closes whatever is current
+     (if (Modal.current) closeModal()) — leaving choiceDay210
+     stamped and _morn122.presented TRUE: no re-presentation ever,
+     and the 12:30 bell counted an absence for a morning the
+     player never got to answer. The in-session twin: a
+     visibilitychange catch-up crossing BOTH bells presented the
+     sheet mid-jump and absence76 settled the day as a skip under
+     the still-open sheet; a later Go tap refused ("already
+     settled"). REPRODUCTION (driven on h325): save at 8:30 AM,
+     90 real minutes away, reload → catch-up lands 10:09 AM with
+     the sheet presented-and-stomped inside it: place "home",
+     modal null, choiceDay210 stamped, presented true, decision
+     "none" — at home in preschool hours, exactly the owner's
+     report. (The mornings that HOLD are the plain live ones —
+     no reload, no catch-up — which is why his later photo shows
+     the Hallway: the chain works when nothing crosses it.)
+
+   BUILD — one system: the school-morning placement chain, at the
+   seats the census proves broken (no second placement system;
+   School.goSchool, the bells, the phases and every number are
+   untouched):
+   (a) THE STAMP MOVES TO THE PRESENTATION. morningChoice210 no
+       longer stamps choiceDay210 at queue time; both sheet seats'
+       open functions (the h210 seat's and the h122 seat's) write
+       it at the moment the sheet actually presents, beside the
+       _mornSheet210 / _morn122 writes that were always made there.
+       The h210 seat's open function also stands down when the
+       stamp already names today (the h122 seat presented this
+       morning while it waited) — one presentation per morning
+       across both seats, as shipped. While a seat waits,
+       morningChoice210 returns on the lane's own keyed truth
+       (PopQ.sheetKeys for either seat's key) instead of the old
+       stamp — the never-twice guard for the waiting case, with no
+       duplicate queueing (the lane dedupes by key regardless).
+       A seat that waited and was lost to a reload never spent the
+       stamp, so the chain queues it again in the new session.
+   (b) THE RELOAD RE-ARM — School.rearmMorning326, called once
+       from enterLife at the entry school-door seat (beside
+       PreReg72.check, after runEntryQueue). It covers the case
+       (a) cannot: a sheet that DID present in the earlier session
+       (stamp honestly written) and was lost to the reload with
+       the day still undecided. Under the chain's own guards —
+       enrolled, school day, decision open, inside the stage's
+       window, not already at school, not on vacation — it clears
+       today's stamp, and the next live minute's morningChoice210
+       presents the choice in this session. An answered morning
+       keeps the player's call; outside the window the shipped
+       bell law owns the day.
+   (c) NO MID-JUMP PRESENTATIONS. Away264 carries ONE runtime
+       flag, _catchingUp326 (never saved), set for the length of
+       a catch-up jump; morningChoice210 stands down while it is
+       set, so the choice presents on the first live minute after
+       the jump lands — at entry, after the entry queue has run
+       (nothing left to stomp it), and in-session, with the player
+       actually back. Every other system's per-stride jump events
+       are byte-identical; only the morning choice's queueing
+       waits out the jump. A jump that crosses the whole morning
+       lands past the bell and the day settles exactly as shipped
+       (the window guard + the h148 law, unchanged).
+   WHAT DID NOT CHANGE: the Skip choice still skips (a chosen
+   skip is the player's call); absence still counts only under
+   the h148 rule; weekends / non-school days stay home;
+   unenrolled 3-year-olds stay home; the h238 hours, the h148
+   absence numbers, the FF asks — every number as shipped. NO
+   new saved fields: the only state added is Away264's runtime
+   flag, which is never persisted; choiceDay210 is the shipped
+   field, written at a truthful moment.
+
+   PROOF (driven on the real page in the build rig, staged saves
+   through the page's own doors, __err201 empty, zero console
+   errors): (a) the h325 controls, both failing paths above,
+   reproduced exactly (entry/away stomp + reload-while-open);
+   (b) on h326 the same life on the entry/away path lands at
+   10:00 AM, the choice presents, Go puts him at school in the
+   Hallway, the day runs there, and the 12:30 bell sends him home
+   attended; (c) the reload seams: a plain 8:30 AM save + reload
+   still lands him at school through the live 9:00 crossing, and
+   the reload-while-open save re-presents the choice and lands
+   him at school; (d) the in-session catch-up landing at 10:00 AM
+   routes him to school, not a home day; (e) chosen Skip still
+   skips and stays home (counted once); a weekend day stays home
+   with no sheet and no stamp; an unenrolled 3-year-old stays
+   home across the 9:00 start.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner Nov 9, 2026: "Keep my stats tracker
+   ON by default"; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL, NO new saved fields (the one added state,
+   Away264._catchingUp326, is runtime-only and never persisted).
+   (3) The stamp bumps h325 → h326 exactly once at each
+   established location (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic — it reads BUILD_STAMP and so
+   reads h326). (4) ONE MOVING PART — the school-morning
+   placement chain only: the bank line (h316, built), the phone's
+   seat (h317, built), the phone home folders (h318, built), the
+   installer seat (h319, built), the room-right Actions (h320,
+   built), the Crime Market pointers (h321, built), the creator
+   prefix (h322, built), the creator beginning information
+   (h323, built), the Me tab combine + icon (h324, built), the
+   "In the area" presence fix (h325, built), the sitter-knock
+   place fix (h327), and the skip-double-day fix (h328) are all
+   untouched, queued as their own builds. The audit's "dialog"
+   flag is a permanent false positive (shipped alert/confirm/
+   prompt + pr.prompt() PWA prompt + the shipped 18+ <dialog>
+   gate) — attested over, never "fixed".
+   (stamp v201-h326)
+   ===================================================================== */
+/* =====================================================================
+   h327 — 🚪 THE SITTER KNOCKS AT HOME, NEVER AT SCHOOL (bug reported
+   by the owner Dec 27, 2026 with a photo: standing in the school
+   Hallway, he got the "🚪 Knock, knock!" sheet — "Beatriz Ueda is
+   at the door — here for the sitting, to watch Aqua until the
+   grown-ups are home." A sitting happens at the house; the sitter's
+   arrival knock presented at school.)
+
+   CENSUS (read from the shipped h326 code, never assumed):
+   (1) THE SITTER ARRIVAL PATH, END TO END — Coverage.onPresence
+       books a sitting when no caregiver is home over a player aged
+       ≤5 with a sitter assigned: Coverage.book() writes state
+       "booked", knockAt = nowAbs + 20, shiftEnd at 17:00.
+       Coverage.onMinute walks it home: booked → "enroute" at
+       knockAt − 15, and at knockAt (guarded only by the h172
+       grocery-run read, sitterOut172) → "knocking", with the
+       Announce line, the buzz176 knock pattern and the confetti,
+       and Knock104.askSitter(). askSitter presents through
+       Knock104.present → PopQ.queueSheet("knock104-sitter") — the
+       shipped sheet lane (this seat rides queueSheet, not the
+       h296/h308 queueArrival296 arrival flag). NO step on this path
+       ever read the PLAYER's place (S.player.place): the knock
+       fired wherever the player happened to stand — the owner's
+       Hallway photo is the path working exactly as written.
+   (2) "LET THEM IN" AWAY FROM HOME — knock104-letin calls
+       Coverage.letIn(), which requires only state "knocking": it
+       set state "present" and Coverage.sitterRoom =
+       S.player.room — the room the player stands in. Answered at
+       school, the sitting started AT SCHOOL and the sitter was
+       pinned to the school room: not just a misplaced sheet, a
+       misplaced sitting. "Not now" → Coverage.decline104, exactly
+       as at home.
+   (3) THE SHIPPED KNOCK LAW THE FIX RIDES — the sitter's own law:
+       book +20 / enroute −15 / knock at knockAt / the +60
+       announce-only re-knock (Coverage.reknocked; never a second
+       pop-up) / NO give-up timeout: she waits in "knocking" until
+       letIn, decline104, or a caregiver's return (onPresence →
+       resolveEarly / endShift) settles her. The waiting record is
+       the shipped Coverage snapshot (state / knockAt / reknocked)
+       — no second store is needed or built. The patience cap in
+       the OTHER knock system (Stage2's visitor knockWait: present
+       at +85, re-show, give up at +155 more) is that system's own
+       law and is untouched. h172's belongsAtHome172 reads whether
+       the PERSON at the door belongs in the house (the house's
+       sitter, household, anyone inside, anyone on the house's
+       errand) — a person-side read the sitter's errand overlap
+       already consults through sitterOut172; it never reads the
+       PLAYER's place, so the player-side gate is added at the
+       sitter's own seat below, and belongsAtHome172 is untouched.
+   (4) EVERY OTHER KNOCK — Knock104.present's other riders share
+       the LANE, not this seat: Homeroom188's playdate arrival,
+       Summon262's fight summons, Ladder193's romance visit and
+       Home194's friend invite (genuine visits to the player's
+       home, each with its own knockSheet and its own trigger);
+       Knock104.informArrival carries the Child Services stage-2
+       visit and the removals (official informs, not refusable);
+       Stage2.knockPresent is the visitor knock on its own door;
+       Fame's notoriety knock is its own sheet. NONE of them calls
+       Coverage or askSitter, and none changes here — the brief
+       covers the SITTER's sitting arrival, and this build changes
+       only that arrival.
+
+   BUILD — one system: the sitter arrival's place gate, at the one
+   presentation seat the census names (Coverage.onMinute's firing
+   door + Knock104.askSitter, the sitter's own two steps):
+   (a) THE FIRING DOOR WAITS AT THE HOUSE — the booked/enroute →
+       "knocking" transition now also requires S.player.place ===
+       "home". A sitting that comes due while the player is
+       anywhere else holds at "enroute" — knockAt stands in the
+       past, the sitter waits at the house, no announce, no buzz,
+       no sheet — and the first minute the player is home fires
+       the shipped transition whole, byte-identical (announce,
+       buzz176, confetti, askSitter). A transition that fires
+       later than knockAt + 60 consumes reknocked, so the +60
+       re-knock announce never stacks on the knock's own first
+       presentation. A caregiver's return while she waits still
+       settles the booking through onPresence → resolveEarly,
+       exactly as shipped.
+   (b) THE PRESENTATION SEAT READS THE SAME GATE — askSitter
+       asked while the player is away queues nothing and opens
+       nothing, and its presented function checks again (the lane
+       can reach a seat after the player has left home): either
+       way the hold is remembered on Knock104._sitterHeld327 —
+       runtime only, never saved, never in any snapshot.
+   (c) THE HELD KNOCK RE-PRESENTS AT HOME — Coverage.onMinute,
+       the knock lifecycle's own minute door, re-asks through
+       askSitter once when state stands "knocking", the held flag
+       stands, and the player is home (consuming reknocked past
+       +60, as at a late transition). The +60 re-knock announce
+       reads the same home gate — she re-knocks where she stands,
+       at the house, to a player who is there.
+   WHAT DID NOT CHANGE: book, letIn and decline104 settle exactly
+   as shipped when the player is home ("Let them in" starts the
+   sitting at the house, sitterRoom = the player's home room, as
+   it always read); the sitting's hours, the $20, the shift end,
+   every number as shipped. NO new saved fields: the only added
+   state is Knock104._sitterHeld327, runtime-only; the waiting
+   record rides the shipped Coverage snapshot.
+
+   PROOF (driven on the real page in the build rig, staged saves
+   through the page's own doors, __err201 empty, zero console
+   errors): (a) the h326 control, read from the shipped code —
+   the ungated transition fired the knock at school, the owner's
+   shape; (b) on h327 the same due sitting at school presents
+   NOTHING — no modal, no announce — and state holds at
+   "enroute" with the sitter waiting at the house; (c) the
+   player goes home and the knock presents there, once, and
+   "🚪 Let them in" starts the sitting as shipped (state
+   "present", sitterRoom a home room); (d) a sitting that comes
+   due while the player IS home knocks on the shipped minute,
+   the transition whole and unchanged; (e) "Not now" at home
+   settles through decline104 exactly as shipped, and no second
+   knock leaks at school afterward.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner in his own words Nov 9, 2026: "Keep
+   my stats tracker ON by default". It ships byte-identical in
+   this build; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL. No save break. This build names NO new saved
+   fields (Knock104._sitterHeld327 is runtime-only, never
+   persisted). (3) BUILD_STAMP bumps exactly once, h326 → h327,
+   at each established location (BUILD_STAMP + this changelog
+   entry; the Settings → Data & Save version row is dynamic and
+   reads it). (4) ONE MOVING PART — the sitter arrival's place
+   gate only: the bank line (h316, built), the phone's seat
+   (h317, built), the phone home folders (h318, built), the
+   installer seat (h319, built), the room-right Actions (h320,
+   built), the Crime Market pointers (h321, built), the creator
+   prefix (h322, built), the creator beginning information
+   (h323, built), the Me tab combine + icon (h324, built), the
+   "In the area" presence fix (h325, built), the school-placement
+   fix (h326, built), and the skip-double-day fix (h328) are all
+   untouched, queued as their own builds. The audit's "dialog"
+   flag is a permanent false positive (shipped alert/confirm/
+   prompt + pr.prompt() PWA prompt + the shipped 18+ <dialog>
+   gate) — attested over, never "fixed".
+   (stamp v201-h327)
+   ===================================================================== */
 /* h152 — the display-name law + the proportion/eye reads. EVERYDAY
    displays (HUD name, name tag, Morning Briefing, Style sheet title)
    read displayName152: the Nickname when set, else the First name
-   (the record's name field). formalName152 (Prefix First Last) is
+   (the record's name field). formalName152 (First Last — h322: the
+   h152 Prefix term is removed; the prefix is never read) is
    for the ID card and formal documents only. NPC records carry no
    nickname field, so their everyday display is their name, exactly
    as before. The proportion reads take a NORMALIZED look: Build
@@ -2226,7 +2949,7 @@ function displayName152(p){
 }
 function formalName152(p){
   if (!p) return "";
-  return [p.prefix, p.name, p.lastName].filter(function(x){ return typeof x === "string" && x.trim(); }).join(" ");
+  return [p.name, p.lastName].filter(function(x){ return typeof x === "string" && x.trim(); }).join(" ");
 }
 function eyeHex152(lk){ var d = lookDef(EYE_COLORS152, (lk || {}).eyeColor); return d.color || "#263238"; }
 function buildF152(lk){ return lk && lk.build === "Slim" ? 0.84 : (lk && lk.build === "Athletic" ? 1.09 : (lk && lk.build === "Stocky" ? 1.24 : 1)); }
@@ -8625,7 +9348,6 @@ function phoneHTML(){
     case "jobs": return phoneFrameHTML(r, false, phoneJobsHTML(r));
     case "social": return phoneFrameHTML(r, false, phoneSocialHTML(r));
     case "resume": return phoneFrameHTML(r, false, resumeSheetHTML(r));
-    case "folder": return phoneFrameHTML(r, true, phoneFolderHTML(r));
     case "browser": return phoneFrameHTML(r, false, phoneBrowserHTML(r));
     case "services": return phoneFrameHTML(r, false, phoneServicesHTML(r));
     case "calc": return phoneFrameHTML(r, false, phoneCalcHTML(r));
@@ -8677,52 +9399,287 @@ function phoneStatusHTML(r){
     ((r.plan === "free" || r.plan === "premium" || (S.bank && S.bank.planLapsedFrom)) ? "<span>" + planSignal201() + "</span>" : "") +
     "<span>🔋 " + Math.round(r.battery) + "%</span></div>";
 }
+/* =====================================================================
+   h318 — 📱 NO FOLDERS, ALL APPS OUT (new round item #3 of 6, the
+   owner's order Dec 27, 2026, verbatim: "on the phone i don't want
+   any folders i want all apps out." Plus the owner's approved
+   addition, his "yes to all" Dec 27, 2026: the flat home grid
+   carries a SET ORDER — everyday apps first, not install order.)
+
+   CENSUS (read from the shipped h317 code, never assumed):
+   (1) THE PHONE HOME TODAY — three folder tiles (P2_FOLDER_DEFS,
+       filing fixed by folders207) rendered by phoneHomeHTML through
+       Phone2.folderApps + Phone2.folderAttn, each tile opening the
+       ONE folder view (phoneFolderHTML, routed as PhoneView.name
+       "folder", taps p2-folder / p2-rename): 🎮 Games [tama PocketPal,
+       ripit Rip It, casino Casino, games Games] · 🌤️ Life [msg
+       Messages, calls Calls, services Services, browser Browser,
+       social Social, spark Spark, birdy Birdy, phonebook Phone Book,
+       scrap Camera, schoolapp School, calc Calculator, myplace My
+       Place, casefile CaseFile, lifeboard LifeBoard] · 💰 Money
+       [bank Bank, jobs Jobs, empire Empire, property Property,
+       caraholic Sell Car, enterprise 🏢 Dark Market, crew 🛡️ Crew &
+       Guards, ledger Ledger]. Apps living ONLY inside folders today:
+       every folder app except browser + tama, which also stood loose
+       as the file's favorites (phoneHomePass207). The h204 loose row
+       already rendered every installed App Store app loose, in
+       catalog order, through the same cellHTML door; Hack stood
+       loose when crime.hack.installed; the App Store cell closed
+       the grid; Settings is the bottom dock bar.
+   (2) EVERY FOLDER DOOR — the home tiles (phoneHomeHTML), the
+       "folder" route in phoneHTML, phoneFolderHTML itself, and the
+       p2-folder / p2-rename tap handlers in Phone2.tap. Every read
+       that depended on folder membership: Phone2.folderApps (the
+       pruning read: app exists + installed + NOT h258-data-gated +
+       My Place 18+ per h185) and Phone2.folderAttn (summed tile
+       badges, a folder-tile read only). The h258 data-off pruning
+       reads folderApps + cellHTML; cellHTML independently applies
+       the installed + data gates, so on the flat grid the pruning
+       keeps working through cellHTML plus the one flat-list filter
+       below, which carries folderApps' exact predicates (incl. the
+       h185 My Place age gate cellHTML never read).
+   (3) THE APP STORE CATALOG ORDER (P2_CATALOG, the installed-apps
+       order): calc, property, schoolapp, caraholic, jobs, ripit,
+       casino, empire, birdy, spark, enterprise.
+
+   BUILD — one system: the phone home, flat. (a) NO folders: no
+   folder cells on the home screen, no folder-open view anywhere on
+   the phone (the "folder" route, phoneFolderHTML and the
+   p2-folder / p2-rename taps are deleted). Every app the phone
+   carries renders as its OWN cell on the home grid through the ONE
+   cell painter (Phone2.cellHTML), and a tap opens the app directly
+   through its shipped door (Phone2.openApp). (b) SET ORDER —
+   P2_HOME_ORDER318 below: everyday apps first (msg Messages, calls
+   Calls, bank Bank), then the remaining built-ins in their shipped
+   catalog family order (the P2_FOLDER_DEFS family traversal —
+   Games, Life, Money — minus the everyday three and the catalog
+   apps), then loose Hack under its shipped crime-installed gate,
+   then installed App Store apps in P2_CATALOG order, then the App
+   Store cell in its shipped seat (last cell, before the Settings
+   dock). The order is the same on every phone and every save;
+   installing or removing an app never reshuffles the rest — an app
+   simply takes or leaves its fixed seat. (c) EVERY GATE KEEPS
+   WORKING exactly as shipped: the h258 data-off pruning still
+   hides social / spark / birdy (Phone2.homeApps318's filter +
+   cellHTML's own read), data-age locks still read as shipped
+   (phoneDataOn166 untouched), the Dark Market app still opens the
+   one market gate, Crew & Guards still opens its shipped screen.
+   No app is added, removed, renamed, repriced, or re-gated —
+   presentation and order only. The save record is untouched: the
+   loader still sanitizes S.phone2.folders from P2_FOLDER_DEFS
+   exactly as shipped (the record's shape is byte-identical); the
+   folders are simply never rendered. NO new saved fields; the
+   installed-apps record (S.phone2.apps) is byte-identical in shape.
+   The installer's own visibility on the start screen is h319's
+   queued build and is OUT OF SCOPE here — the App Store cell keeps
+   its shipped seat.
+
+   PROOF (the build rig, headless Chromium driving the real page's
+   own doors with staged state, __err201 empty, zero console
+   errors): (a) the h317 control: the home carried the 3 folder
+   tiles — 🎮 Games "4 apps", 🌤️ Life "13 apps", 💰 Money "8 apps"
+   — and tapping the Money tile opened the folder view
+   (PhoneView.name "folder") standing between the player and bank /
+   jobs / empire / property / caraholic / enterprise / crew /
+   ledger; (b) on h318 the home grid is 28 possible seats in the
+   set order with NO folder cell anywhere (no p2-folder tile, no
+   pf-tile) — with the staged adult's 10 installs + Hack the grid
+   reads msg, calls, bank, tama, games, services, browser, social,
+   phonebook, scrap, myplace, casefile, lifeboard, crew, ledger,
+   hack, calc, property, caraholic, jobs, ripit, casino, empire,
+   birdy, spark, enterprise, store, everyday apps at the front;
+   (c) tapping enterprise / crew / ledger — three apps that lived
+   only inside folders — opens each shipped screen directly
+   (PhoneView.name === the app id), no folder view in between;
+   (d) removing Jobs through the shipped remove door leaves the
+   rest of the order untouched, reinstalling through the shipped
+   install door returns it to its exact catalog seat among the
+   installed apps, it opens, and it persists across a reload with
+   the order intact; (e) data OFF (dataAge 30 staged on a
+   25-year-old) prunes social, spark and birdy from the flat grid
+   while msg / calls stand, and clearing the lock restores them;
+   (f) an existing h317 save (the control run's own save, 10 apps
+   installed) loads on h318 with the same apps installed and its
+   phone opens on the flat grid.
+
+   LOCKED SPECS: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL (install/daily_open pings to his Google Form under
+   type "Other", random install ID only, Settings → Data & Save
+   toggle ON by default, explicit OFF = zero pings — re-confirmed
+   by the owner Nov 9, 2026: "Keep my stats tracker ON by
+   default"); the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on;
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL, NO new saved fields, no save break; (3) the
+   stamp bumps h317 → h318 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h318); (4) ONE MOVING PART — the phone home presentation only:
+   the bank line (h316, built), the phone's seat (h317, built),
+   the installer on the phone start screen (h319), the Play option
+   at locations (h320), the Crime tab's Market row and pointers
+   (h321), the creator prefix (h322), the creator beginning
+   information (h323), and the Me tab combine + icon (h324) are
+   all untouched, queued as their own builds. The audit's "dialog"
+   flag is a permanent false positive (shipped alert/confirm/prompt
+   + pr.prompt() PWA prompt + the shipped 18+ <dialog> gate) —
+   attested over, never "fixed". (stamp v201-h318)
+   ===================================================================== */
+/* =====================================================================
+   h319 — 🛠️ THE INSTALLER SHOWS ON THE PHONE'S START SCREEN (new
+   round item #4 of 6, ordered by the owner Dec 27, 2026 in his own
+   words: "on the start of the phone the app installer isn't showing
+   like before." Plus the owner's approved addition, his "yes to
+   all" Dec 27, 2026: the installer is easy to find on the home
+   screen, not buried.)
+
+   CENSUS (read from the shipped h318 code, never assumed):
+   (1) THE INSTALLER CELL — P2_APPS.store {🛍️ App Store}, id
+       "store". It is a BUILT-IN: it stands in NO catalog
+       (P2_STORE_IDS is P2_CATALOG's ids only), so
+       Phone2.installed("store") reads true on every phone, installed
+       or not; it stands in NO prune set — SOCIAL_APPS258 names only
+       social / spark / birdy, and homeApps318's only other gates are
+       Hack's crime-installed gate and My Place's h185 18+ gate. Its
+       ONE render home is the flat home grid (phoneHomeHTML →
+       Phone2.homeApps318 → Phone2.cellHTML); its ONE catalog door is
+       Phone2.openApp("store") → PhoneView.name "store" → phoneHTML's
+       "store" case → phoneStoreHTML (the shipped catalog), with the
+       Tut201 "appstore" intercept riding that same door. NOTHING in
+       h318 ever removed the cell — homeApps318 includes it on every
+       phone, adult and kid, fresh and loaded.
+   (2) WHAT CHANGED — THE SEAT, AND THE CLIP. Before the flat grid,
+       the home drew three folder tiles plus a SHORT loose row
+       (Browser / PocketPal / Hack / installed apps) that the App
+       Store cell CLOSED — a handful of cells, the installer standing
+       in the first view. h318 flattened the home into ONE 28-seat
+       set order (P2_HOME_ORDER318) with "store" seated LAST, seat
+       28 of 28. The home grid renders directly inside .phone-screen
+       (a flex column, overflow:hidden) with NO scroll container of
+       its own — only .ph-body catalogs scroll inside the frame — so
+       seats past the frame's height are CLIPPED, not scrolled to. A
+       fresh phone already carries 16 cells before anything is
+       installed (adult: 15 built-ins + store; a data-locked kid: 14
+       — social pruned by h258, My Place age-gated) — five to six
+       rows at three across — and the last seat falls below the
+       start screen's first view on both. THAT is the "isn't showing
+       like before" the owner hit: the cell was in the list the whole
+       time, buried last and cut off below the first view.
+   (3) THE KID CLAIM/BUY FLOW (h259) — claimBasic / buyPhone /
+       giftAddService land in startPhoneSetup (the h259 kid face
+       under 18, the shipped face at 18+) and setup-done lands on
+       PhoneView "home": the same flat grid, the same buried last
+       seat — a kid's first home screen hid the installer exactly as
+       an adult's did. The no-service Kid Phone (model "kid", the
+       ages 2–3 gift) never reaches the home grid at all: unlock
+       lands on phoneKidHTML's single ask-service face, which carries
+       no app grid and no store cell by shipped design (no service,
+       no data) — unchanged here; the moment service is added it
+       becomes an AquaBasic and lands on this same home grid.
+   (4) THE DATA-AGE LOCKS (h166/h258) — h258 prunes only the social
+       cells, never the store cell, so the cell's PRESENCE was never
+       data-gated; h166's DATA_VIEWS166 names "store", so OPENING
+       the store view while data is locked lands on the shipped
+       phoneDataLockHTML166 face, exactly as in h318. Only the seat
+       hid the installer; neither lock read changes here.
+   (5) HOW THE STORE OPENS TODAY — every surviving door lands on the
+       same shipped catalog: the home cell (Phone2.openApp), the
+       phoneTap "nav" door (data-to="store", ridden by the pointers
+       that send an uninstalled app's tap to the store), and
+       Phone2.openApp's own uninstalled-app redirect (PhoneView.name
+       "store"). The restored cell rides the first of these, byte-
+       identical.
+
+   BUILD — one system: the installer's seat on the start screen.
+   "store" moves in P2_HOME_ORDER318 from LAST (seat 28) to FOURTH —
+   directly after the everyday apps (msg Messages, calls Calls, bank
+   Bank, then the installer) — the front group, the second row of
+   the three-across grid, inside the start screen's first view on
+   every phone shape, from the phone's very first home screen,
+   before anything is installed, on kid phones and adult phones
+   alike (the cell is a built-in: no install state, no data prune,
+   no age gate stands between it and the grid). Every other seat
+   keeps its exact h318 relative order — the remaining built-ins,
+   Hack under its shipped gate, then installed App Store apps in
+   P2_CATALOG order — so installing or removing an app never
+   reshuffles anything, and an installed app still lands in the
+   h318 catalog order. NOTHING else changes: the catalog, prices,
+   install/remove mechanics (Phone2.install / Phone2.remove), the
+   install gates inside the store (Casino 18+, School enrolled),
+   the h166 data gate on the store VIEW, the h258 cell pruning, and
+   homeApps318 / cellHTML / openApp are byte-identical — only the
+   installer's seat and presence change. NO new saved fields.
+
+   PROOF (source-verified against the shipped predicates + the
+   audit's clean run, __err201 empty, zero console errors): (a) the
+   h318 control: P2_HOME_ORDER318 seated "store" last of 28, and a
+   fresh phone's grid (16 cells adult / 14 kid) clips past the
+   frame — the installer sat below the first view (the failure this
+   build fixes); (b) on h319 the order reads msg, calls, bank,
+   store, … — seat 4, row 2 — and the shipped filter predicates
+   pass "store" for a fresh adult (installed() true, not social-
+   gated, not My Place) and for a fresh data-locked kid alike
+   (SOCIAL_APPS258 never names it), so both first home screens
+   carry the cell in the front group before anything is installed;
+   (c) the cell is painted by the unchanged Phone2.cellHTML and
+   tapped through the unchanged Phone2.openApp → phoneStoreHTML —
+   the shipped App Store catalog opens through its shipped door,
+   and an install through Phone2.install still takes its fixed
+   P2_CATALOG seat among the installed apps; (d) the order is fixed
+   code, re-derived at render — an existing h318 save's home shows
+   the installer in its new seat with S.phone2.apps byte-identical,
+   every previously installed app still installed in its seat;
+   (e) data OFF / data-age locks read exactly as h318: h258 still
+   prunes social / spark / birdy cells only, and opening the store
+   under a data lock still lands on phoneDataLockHTML166 — the
+   apps themselves behave byte-identically.
+
+   LOCKED SPECS: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL (install/daily_open pings to his Google Form under
+   type "Other", random install ID only, Settings → Data & Save
+   toggle ON by default, explicit OFF = zero pings — re-confirmed
+   by the owner Nov 9, 2026: "Keep my stats tracker ON by
+   default"); the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on;
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL, NO new saved fields, no save break; (3) the
+   stamp bumps h318 → h319 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h319); (4) ONE MOVING PART — the installer's seat only: the bank
+   line (h316, built), the phone's seat (h317, built), the phone
+   home folders (h318, built), the Play option at locations /
+   room-right Actions (h320), the Crime tab's Market row and
+   pointers (h321), the creator prefix (h322), the creator beginning
+   information (h323), the Me tab combine + icon (h324), the "In the
+   area" presence fix (h325), and the school-placement fix (h326)
+   are all untouched, queued as their own builds. The audit's
+   "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed". (stamp v201-h319)
+   ===================================================================== */
+var P2_HOME_ORDER318 = [
+  "msg", "calls", "bank", "store",   // everyday apps first (the owner's set order) + 🛍️ the installer (h319: the App Store stands 4th, in the front group — never buried at the end)
+  "tama", "games",   // 🎮 Games family built-ins (ripit / casino are catalog apps, seated below)
+  "services", "browser", "social", "phonebook", "scrap", "myplace", "casefile", "lifeboard",   // 🌤️ Life family built-ins (schoolapp / calc / birdy / spark are catalog apps, seated below)
+  "crew", "ledger",   // 💰 Money family built-ins (jobs / empire / property / caraholic / enterprise are catalog apps, seated below)
+  "hack",   // the loose built-in — renders only under its shipped crime-installed gate
+  "calc", "property", "schoolapp", "caraholic", "jobs", "ripit", "casino", "empire", "birdy", "spark", "enterprise"   // installed App Store apps, P2_CATALOG order
+];
 function phoneHomeHTML(r){
-  // Completion Stage 1 (D1/D2): the 3-folder home — folder tiles with
-  // 2×2 previews + summed attention badges, the loose set (App Store,
-  // Hack when installed, the Browser/PocketPal favorites), and
-  // Settings as the bottom dock bar. Filing is FIXED (folders207);
-  // uninstalled store apps render NO cell anywhere (Phone2.installed).
+  // h318: the FLAT home — no folders. Every app the phone carries
+  // renders as its own cell in the ONE set order (P2_HOME_ORDER318),
+  // through the ONE cell painter (Phone2.cellHTML); the list itself
+  // is Phone2.homeApps318, which carries the shipped pruning (install
+  // gate, h258 data gate, h185 My Place age gate, Hack's
+  // crime-installed gate). Settings stays the bottom dock bar.
   var m = PHONE_MODELS[r.model];
-  var grid = "";
-  Phone2.folders().forEach(function(f, fi){
-    var apps = Phone2.folderApps(f);
-    var prev = apps.slice(0, 4).map(function(id){ return '<span class="pf-pv-i">' + P2_APPS[id].icon + "</span>"; }).join("");
-    var attn = Phone2.folderAttn(f);
-    grid += '<button class="app-tile pf-tile" data-ph="p2-folder" data-i="' + fi + '"><span class="pf-pv">' + prev + "</span>" + esc(f.name) +
-      '<span class="asub">' + apps.length + " app" + (apps.length === 1 ? "" : "s") + "</span>" +
-      (attn > 0 ? '<span class="pf-badge">' + attn + "</span>" : "") + "</button>";
-  });
-  ["browser", "tama"].forEach(function(id){ grid += Phone2.cellHTML(id); });   // the file's loose favorites (phoneHomePass207)
-  if (S.crime && S.crime.hack && S.crime.hack.installed) grid += Phone2.cellHTML("hack");
-  // h204: a downloaded app lands ON the home screen — every installed
-  // App Store app also renders a loose cell here, through the same
-  // cellHTML door the favorites use (cellHTML reads the ONE registry,
-  // Phone2.installed → S.phone2.apps, and renders nothing for an app
-  // that is not installed), in catalog order. The Browser/PocketPal
-  // precedent stands: an app can sit loose on the home screen AND
-  // stay filed in its folder — the filing is untouched, the folder
-  // keeps the app too, and a removed app's cell vanishes by the
-  // same read.
-  P2_STORE_IDS.forEach(function(id){ grid += Phone2.cellHTML(id); });
-  grid += Phone2.cellHTML("store");
+  var grid = Phone2.homeApps318().map(function(id){ return Phone2.cellHTML(id); }).join("");
   var dock = '<button class="app-tile" data-ph="nav" data-to="settings"><span class="ai">⚙️</span>Settings<span class="asub"></span></button>';
   return phoneHeadHTML("📱 " + esc(phoneTitle201()), null) + phoneStatusHTML(r) +
     '<div class="ph-model">' + m.icon + " " + esc(m.name) + "</div>" +
     '<div class="app-grid">' + grid + "</div>" +
     '<div class="phone-dockbar">' + dock + "</div>";
-}
-function phoneFolderHTML(r){
-  var fs = Phone2.folders();
-  var fi = clamp(Math.floor(Number(PhoneView.folder)) || 0, 0, fs.length - 1);
-  var f = fs[fi];
-  var cells = Phone2.folderApps(f).map(function(id){ return Phone2.cellHTML(id); }).join("");
-  return phoneHeadHTML(esc(f.icon || "📁") + " " + esc(f.name), "home") + phoneStatusHTML(r) +
-    '<div class="ph-body"><div class="app-grid">' + (cells || '<p class="ph-note">Nothing filed here right now — install apps from the 🛍️ App Store and they file themselves.</p>') + "</div>" +
-    '<h3>✏️ Rename this folder</h3>' +
-    '<div class="composer"><input type="text" id="p2-foldname" maxlength="26" value="' + esc(f.name) + '" autocomplete="off" /><button data-ph="p2-rename" data-i="' + fi + '">Save</button></div>' +
-    '<p class="ph-note">Apps stay where the phone files them — no adding, no moving, no reordering.</p>' +
-    '<button class="ph-btn gold" data-ph="nav" data-to="home">‹ All Apps &amp; Folders</button></div>';
 }
 function phoneCallsHTML(r){
   var recent = S.journal.filter(function(j){ return j.icon === "📞"; }).slice(-8).reverse();
@@ -9422,7 +10379,7 @@ function loadPhone2FromSave(){
   S.phone2 = d;
   if (S.fun && typeof S.fun.pals === "undefined") S.fun.pals = null;   // the PocketPal record itself is sanitized by loadFunFromSave (its own store's loader)
   // runtime view state resets with the life
-  PhoneView.folder = 0; PhoneView.storeCat = "all"; PhoneView.bookId = null; PhoneView.scrapIdx = -1;
+  PhoneView.storeCat = "all"; PhoneView.bookId = null; PhoneView.scrapIdx = -1;   // h318: the PhoneView.folder reset is gone with the folder view — no folder state exists anywhere on the phone now
   Phone2RT.webPage = "home"; Phone2RT.webQ = ""; Phone2RT.calc = ""; Phone2RT.sparkPid = null;
 }
 function p2CleanDeckCard(p){
@@ -9453,11 +10410,21 @@ function p2ImgOk(img){
 }
 var Phone2 = {
   st: function(){ if (S && !S.phone2) loadPhone2FromSave(); return S ? S.phone2 : defaultPhone2(); },
-  folders: function(){ return Phone2.st().folders || P2_FOLDER_DEFS; },
-  folderApps: function(f){
-    // pick() pruning + install gating: an app files only if it exists
-    // in the catalog of apps AND (for store apps) is installed.
-    return (f.apps || []).filter(function(id){ return !!P2_APPS[id] && Phone2.installed(id) && !phoneSocialGated258(id) && (id !== "myplace" || (S && S.player.age >= 18)); });   // h185: My Place is 18+ — a minor's phone never files the door at all · h258: the social apps file only while the ONE data read is on — a no-data phone's folders (and their home previews, counts and attention, which all read this list) never present them as his
+  homeApps318: function(){
+    // h318: the flat home grid's ONE list — P2_HOME_ORDER318 filtered
+    // by the exact pruning the folder filing read (the deleted
+    // folderApps) applied: the app exists AND (for store apps) is
+    // installed AND is not h258 data-gated AND My Place stays 18+
+    // (h185: a minor's phone never presents the door at all · h258:
+    // the social apps present only while the ONE data read is on).
+    // Hack keeps its shipped crime-installed gate (its loose seat on
+    // the h317 home). cellHTML re-reads the install + data gates as
+    // it paints each cell, so the pruning holds at both doors.
+    return P2_HOME_ORDER318.filter(function(id){
+      if (!P2_APPS[id]) return false;
+      if (id === "hack") return !!(S && S.crime && S.crime.hack && S.crime.hack.installed);
+      return Phone2.installed(id) && !phoneSocialGated258(id) && (id !== "myplace" || (S && S.player.age >= 18));
+    });
   },
   installed: function(id){
     if (P2_STORE_IDS.indexOf(id) < 0) return true;   // built-ins are never install-gated
@@ -9473,7 +10440,7 @@ var Phone2 = {
   },
   remove: function(id){
     var a = p2CatalogEntry(id); if (!a) return;
-    Phone2.st().apps[id] = false;   // flag flip only — the app's own data is untouched (the file's uninstall law); the folder prunes itself because folderApps reads this flag
+    Phone2.st().apps[id] = false;   // flag flip only — the app's own data is untouched (the file's uninstall law); the flat home grid prunes itself because homeApps318 + cellHTML read this flag
     Announce.post({ icon: "🗑️", text: "🗑️ Removed " + a.name + " from the phone — reinstall it from the 🛍️ App Store any time.", cause: "🛍️ App Store" });
     saveGame(); renderPanel();
   },
@@ -9487,7 +10454,6 @@ var Phone2 = {
     if (id === "casefile") return (typeof CaseFile186 !== "undefined" && CaseFile186.openCount) ? CaseFile186.openCount() : 0;   // h186: the badge counts open cases
     return 0;
   },
-  folderAttn: function(f){ return Phone2.folderApps(f).reduce(function(n, id){ return n + Phone2.attn(id); }, 0); },
   sub: function(id){
     var P = Phone2.st();
     switch (id){
@@ -10589,18 +11555,7 @@ Phone2.scrapSend = function(id){
 Phone2.tap = function(action, el){
   var P = Phone2.st();
   function inp(id){ var n = document.getElementById(id); return n ? n.value : ""; }
-  if (action === "p2-folder"){ PhoneView.folder = parseInt(el.getAttribute("data-i"), 10) || 0; PhoneView.name = "folder"; renderPanel(); return; }
   if (action === "p2-open"){ Phone2.openApp(el.getAttribute("data-id")); return; }
-  if (action === "p2-rename"){
-    var i = PhoneView.folder, name = inp("p2-foldname").trim().slice(0, 26);
-    if (!name){ refuse("Give the folder a name first", "📁 Folder"); return; }
-    var clash = P.folders.some(function(f, j){ return j !== i && f.name.toLowerCase() === name.toLowerCase(); });
-    if (clash) name = (name + " 2").slice(0, 26);
-    var old = P.folders[i].name;
-    P.folders[i].name = name;
-    Announce.post({ icon: "📁", text: "📁 Folder renamed — \"" + old + "\" is now \"" + name + "\".", cause: "📁 Folder" });
-    saveGame(); renderPanel(); return;
-  }
   if (action === "p2-storecat"){ PhoneView.storeCat = el.getAttribute("data-c") || "all"; renderPanel(); return; }
   if (action === "p2-install"){ Phone2.install(el.getAttribute("data-id")); return; }
   if (action === "p2-remove"){ Phone2.remove(el.getAttribute("data-id")); return; }
@@ -11356,17 +12311,20 @@ var School = {
      for a life with no enrolled student. */
   morningChoice210: function(){
     if (!S || !S.school) return;
-    if (S.school.choiceDay210 === S.clock.day) return;   // already queued this morning — never twice
+    if (S.school.choiceDay210 === S.clock.day) return;   // already PRESENTED this morning — never twice (h326: the stamp is written at the presentation itself, in the seats' open functions — a seat that only queued never bought it, so a queue lost to a reload leaves the morning unspent and this door queues it again)
     if (School._mornSheet210 === S.clock.day) return;   // the h122 queued sheet already presented this morning's choice
+    if (typeof Away264 !== "undefined" && Away264._catchingUp326) return;   // h326: an away catch-up jump is in flight — the choice presents on the first live minute AFTER the jump lands, never mid-jump (a mid-jump presentation is closed unanswered by the entry queue on the entry path, and on a jump that crosses the bell it is settled under by absence76 while it still stands open — either way the player never gets to answer it)
     if (!School.enrolled() || !School.isSchoolDay()) return;
     if (!School.decisionOpen()) return;
     if (S.clock.minute < School.startMin238() || S.clock.minute >= School.endMin238()) return;   // h238: the morning choice presents at the STAGE's own start — 9:00 AM for a preschooler, 8:00 AM for every other stage, as shipped
     if (typeof Vac !== "undefined" && Vac.away()) return;   // excused — the family is away (the 7 AM prompt's own read)
-    S.school.choiceDay210 = S.clock.day;
+    if (typeof PopQ !== "undefined" && PopQ.sheetKeys && (PopQ.sheetKeys["school-morning210"] || PopQ.sheetKeys["school-morning122"])) return;   // h326: a seat for this morning's choice already waits in the ONE PopQ lane (this door's own, or the h122 seat queued at 7 AM) — it presents at the next free moment; this door's per-minute return here replaces the old queue-time stamp as the never-twice guard for the waiting case
     PopQ.queueSheet("school-morning210", function(){
       if (!S || !S.school) return;
+      if (S.school.choiceDay210 === S.clock.day) return;   // h326: this morning's choice already presented — through the h122 seat — while this seat waited: never twice
       if (!School.enrolled() || !School.isSchoolDay() || !School.decisionOpen()) return;   // settled meanwhile, through the player's own doors — nothing to present
       if (S.clock.minute >= School.endMin238()) return;   // the day moved on while it waited — never presented, so the bell settles nothing (h148) · h238: the stage's own end bell
+      S.school.choiceDay210 = S.clock.day;   // h326: PRESENTED — the once-per-morning stamp is written HERE, at the presentation (the h122 seat's open function writes the same stamp at its own presentation), so the stamp always names a morning the player was actually shown
       School._mornSheet210 = S.clock.day;
       School._morn122 = { day: S.clock.day, presented: true };   // PRESENTED — from this moment the h76 bell law governs an unanswered morning, exactly as the h122 sheet writes it
       openModal("schoolmorning122",
@@ -11377,6 +12335,47 @@ var School = {
         '<button class="big-btn alt" data-cmd="school122-skip">🛋️ Skip today</button></div>', true);   // h217: NO fast-forward row — the day starts LIVED (the owner's order); the ⏩ ask comes after lunch (h229: at the 13:00 afternoon-class flip), after the student has experienced the morning, the break and lunch (SchoolDay217)
     });
     saveGame();
+  },
+  /* h326 — THE RELOAD RE-ARM (the owner's bug, Dec 27 2026: "age 3
+     and in school but it still has me at home"). The census of the
+     shipped h325 chain found the morning choice's presentation
+     truths split across two lifetimes: the once-per-morning stamp
+     (S.school.choiceDay210) is PERSISTED, while the presentation
+     itself (the PopQ lane seat, School._morn122, School.
+     _mornSheet210) is RUNTIME-only. A reload while the sheet stood
+     open — or waited behind another sheet — killed the presentation
+     with the session and left the stamp behind: in the new session
+     morningChoice210 read "already done", the 7 AM door could not
+     regenerate its beat (promptDay persisted too, and the hour-7
+     crossing was past), and absence76 found no _morn122 record and
+     settled nothing — an enrolled preschooler spent the whole
+     school day at home, silently, with no choice and no absence.
+     The h122 header always stated the intent — "across a reload
+     the runtime record is gone and the beat regenerates by its own
+     door" — the persisted stamps were what blocked the
+     regeneration. THIS door is that regeneration, run once per
+     life entry (enterLife calls it at the entry school-door seat,
+     after the entry queue): when today is still an undecided
+     school morning inside the stage's own window, for an enrolled
+     student who is NOT at school, the stamp a lost presentation
+     left behind is cleared — the next live minute's
+     morningChoice210 queues and presents the choice in THIS
+     session, and its presentation re-writes the stamp and the
+     h148 truth exactly as shipped. Every guard is the chain's own:
+     an answered morning (Go / fast-forward / Skip / settled) keeps
+     the player's call, a student already at school is left alone,
+     outside the window the shipped bell law owns the day, and a
+     non-school day or an unenrolled child has nothing to re-arm.
+     NO new saved fields — the stamp it clears is the shipped one. */
+  rearmMorning326: function(){
+    if (!S || !S.school) return;
+    if (S.school.choiceDay210 !== S.clock.day) return;   // no presentation was stamped today — nothing was lost, nothing to re-arm
+    if (S.player.place === "school") return;   // the morning landed — the student is already there
+    if (!School.enrolled() || !School.isSchoolDay()) return;
+    if (!School.decisionOpen()) return;   // answered in the earlier session (Go / fast-forward / Skip) — the player's call stands
+    if (S.clock.minute < School.startMin238() || S.clock.minute >= School.endMin238()) return;   // outside the stage's own school morning — the shipped bell law owns the day from here
+    if (typeof Vac !== "undefined" && Vac.away()) return;   // excused — the family is away (the chain's own read)
+    S.school.choiceDay210 = 0;   // re-armed: the live tick's morningChoice210 queues the choice again in this session
   },
   onMinute: function(){
     if (!S || !S.school) return;
@@ -11483,6 +12482,7 @@ var School = {
         if (S.player.place !== "home" || S.clock.minute >= School.endMin238()) return;   // the day moved on without a decision to make here · h238: the stage's own end bell
         School._morn122.presented = true;   // PRESENTED — from this moment the h76 bell law governs it
         School._mornSheet210 = S.clock.day;   // h210: the morning choice has presented as a sheet today — the 8:00 AM door (School.morningChoice210) never presents it a second time
+        S.school.choiceDay210 = S.clock.day;   // h326: PRESENTED through this seat — the once-per-morning stamp is written at the presentation itself, exactly as the h210 seat's open function writes it, so the stamp always names a morning the player was actually shown (see School.morningChoice210)
         openModal("schoolmorning122",
           '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
           "<h2>🎓 School morning — " + esc(School.name()) + "</h2>" +
@@ -16253,6 +17253,287 @@ var Flow201 = {
 };
 Bus.on("minute", function(){ Flow201.tick(); });
 
+/* =====================================================================
+   h316 — 🏦 THE BANK LINE, SHOWN (the owner's order, Dec 27 2026,
+   verbatim: "when you go to the bank you can wait in line but show
+   the people waiting in line a animation for it.")
+
+   CENSUS (read from the shipped h315 code, never assumed):
+   (1) THE BANK — First River Bank is place "bank" in PLACE_DEFS:
+       ONE room ("First River Bank", rooms: null, room1: "First
+       River Bank"), reached through Places.enter; its Crowd spot
+       table is the proven 7-spot classic table, and the player
+       stands there on the shipped place anchor (450, 390) through
+       Places.syncCrowd's placeAnchor door. Counter services at the
+       branch (PlacesB.addActions' bank branch): Deposit $50 / $200
+       / all cash (Money.deposit), Withdraw $50 / $200 / all
+       (Money.withdraw, debit held), the direct-deposit toggle
+       (Bank201.setDD), held-check branch deposits
+       (Bank201.depositBranch — clears on the spot), the first-card
+       ask (PlacesB.kidCardAsk → Money.getDebit), credit apply
+       (Money.applyCredit) and credit pay $25 / in full
+       (Money.payCredit); the branch's LocStock169 rows (bank-adv /
+       bank-lolli) and Bank201.branchVisit (+20 min on arrival,
+       guarded at 30 min) ride along.
+   (2) THE SHIPPED WAIT — a wait-in-line mechanic DOES exist at the
+       bank, exactly one: Flow201's staged entry. STAGE4_PLACES.bank
+       = { entry: "The Line", area: "The Counter", step: "🧍 Join
+       the line — wait your turn", q: [2, 4] }. The player taps the
+       step door (data-cmd "s4-step" → Flow201.step), which deals
+       `ahead` = 2–4; Flow201.tick (the ONE Bus "minute" line on the
+       shipped 1000 ms clock) decrements `ahead` at 62% per tick;
+       at zero, Flow201._complete moves the stage to "area" (The
+       Counter) and Flow201.gate stops filtering the counter
+       actions out of the panel. WHAT THE PLAYER SAW WHILE WAITING
+       (the failure this build fixes): only the stage card's text —
+       "🧍 You're in line — N ahead of you. Won't be long…" — while
+       the scene showed the player alone at the anchor: no other
+       customer stood anywhere, and nobody moved.
+   (3) WHO IS AT THE BANK TODAY — through the ONE Presence read,
+       the bank has NO staff: PlacesContent.STAFF carries no bank
+       teller (tellers/advisor live only in copy — the bank-adv /
+       bank-lolli rows), PlacesB.syncCrowd's staffAt has no bank
+       entry, and POP277_PLACES deals no resident a daily band at
+       the bank. The only residents Presence can stand at the bank
+       are Pop277 residents inside a live bank appointment window
+       (POP279_APPT_KINDS carries { place: "bank" }). Figures are
+       painted by the ONE painter (drawFigure) from Crowd.pos /
+       figurePos glides and moved by the shipped Crowd doors
+       (place / placeAt / walkTo / remove); Walk216's reconcile
+       never touches place figures.
+
+   BUILD — one system (BankLine316): the Flow201 bank line, VISIBLE
+   and ANIMATED, presentation only. While Flow201's bank wait runs
+   (cur.loc "bank", waiting), the scene SHOWS the line: `ahead`
+   other customers stand in a queue in the bank's one room and the
+   player's figure stands in line behind them. The customers are
+   REAL residents drawn from the ONE population read
+   (Pop277.st().folks, adults — a resident with a live bank
+   appointment first, then residents Presence currently stands
+   nowhere, then any adult resident), resolved and painted through
+   personById + drawFigure exactly like every resident at every
+   place, placed and moved ONLY through the shipped Crowd doors,
+   and NEVER written into any save: the state below is runtime
+   only, their Presence lines are untouched, and a borrowed figure
+   is re-placed at its own place by Pop277.syncCrowd on the next
+   shipped sync, like every place figure. The line MOVES on
+   Flow201's own decrements: each time `ahead` drops, the front
+   customer steps to the counter spot, is served, and walks off to
+   the room's edge spot and out (Crowd.remove), while everyone
+   else — the player included — shuffles one spot forward through
+   Crowd.walkTo (the player is moved by NO other system). When
+   Flow201._complete lands (stage "area"), the player steps to the
+   counter spot — the player reaches the counter at the exact
+   shipped moment — and every counter service then settles through
+   its shipped door, exactly once, exactly as shipped: BankLine316
+   never calls a money door, never touches Flow201's timing, gate,
+   queue length or outcomes, and adds NO wait of its own. Leaving
+   the bank, stepping back (Flow201.back) or any flow reset
+   dissolves the line; there is nothing to settle, because the
+   services were never touched. NO other place gets a line: the
+   tick acts only while Flow201.cur.loc === "bank" — the hospital,
+   restaurant, vet, spa, barber, salon and cinema staged entries
+   keep their shipped text-only waits. Under reduced motion
+   (reducedMotion201, the h63 calm law) no line is dealt — the
+   wait stays the shipped text card, still. NO new saved fields.
+   OWNER-APPROVED ADDITION (Dec 27 2026, "yes to all"): 🔔 YOU'RE
+   NEXT — the moment the player reaches the FRONT of the queue
+   (the last customer ahead served and gone, the player standing
+   at the head spot, before the step to the counter), the line
+   says so plainly through the ONE Announce lane Flow201's own
+   line lines use ("🔔 You're next — the teller calls you up to
+   the counter."), ahead of Flow201._complete's own "✅ Your turn"
+   line and before any counter service settles. The player stands
+   at the front for the call-up beat (NEXT_HOLD_MS, presentation
+   pacing in the SERVE_MS grain — real seconds only, no game
+   time), then steps up. Presentation only: no wait added to the
+   shipped wait, no numbers, no gates, and the settlement still
+   happens exactly once, through the shipped doors.
+
+   PROOF (driven on the real page, __err201 empty, zero console
+   errors): (a) the h315 control — joining the bank line shows the
+   text card only, the player alone in the scene; (b) on h316 the
+   line stands ahead of the player in the scene, the front customer
+   steps to the counter, is served and walks off, the queue and
+   the player shuffle forward, and the player reaches the counter
+   as Flow201 completes; (c) the first counter service after the
+   line (Deposit $50) settles exactly as shipped — same amounts,
+   same resulting balances as the h315 control; (d) leaving and
+   re-joining deals a fresh line that completes the same way — no
+   zombie line, no leftover figures, no double settlement; (e)
+   away from the bank no line renders anywhere (the tick is inert
+   unless Flow201.cur.loc === "bank" and the player stands in the
+   bank's room); (f) the 🔔 you're-next moment shows when the
+   player reaches the front of the queue, before the counter
+   service settles.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL (install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner Nov 9, 2026: "Keep my stats tracker ON
+   by default"); the audit's standing finding against
+   Tracker.detail() is named and attested over, never acted on;
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL, NO new saved fields (runtime visual only);
+   (3) the stamp bumps h315 → h316 exactly once at each established
+   location (BUILD_STAMP + this changelog entry; the Settings
+   version row is dynamic — it reads BUILD_STAMP and so reads
+   h316); (4) ONE MOVING PART — the bank line's presentation only:
+   Flow201, Money, Bank201, the phone's placement, the phone home
+   folders/installer, the Play option and the Crime tab's Market
+   row are all untouched, queued as their own builds (h317–h321);
+   the audit's "dialog" flag is the standing false positive
+   (shipped alert/confirm/prompt + pr.prompt() + the shipped 18+
+   <dialog> gate), attested over, never "fixed" (stamp v201-h316).
+   ===================================================================== */
+var BankLine316 = {
+  ROOM: "First River Bank",   // the bank's ONE room (PLACE_DEFS bank, room1)
+  COUNTER_SPOT: 0,            // the counter: spot 0 of the bank room's proven 7-spot table
+  EXIT_SPOT: 6,               // the room's edge spot — a served customer walks here and out
+  SERVE_MS: 650,              // at the counter being served before walking off (presentation only; halved while the animation drains a backlog)
+  NEXT_HOLD_MS: 900,          // the 🔔 call-up beat: the player stands at the front, next, while the call shows — then steps up (presentation pacing only, like SERVE_MS; no game time, no numbers)
+  SETTLE_MS: 1250,            // a shuffle glide (Crowd.walkTo's own 1200 ms) plus a breath before the served customer clears
+  st: null,                   // runtime only, never saved: { folks:[ids front→back], exiting, phase, phaseAt, pending, lastAhead, playerSpot, lastXY:{} }
+  visits: 0,                  // runtime counter — repeat visits draw a different stretch of the population
+  /* The customer draw: REAL residents from the ONE population read
+     (Pop277), adults only — a resident with a live bank appointment
+     first (Presence honestly stands them at the bank already), then
+     residents Presence currently stands nowhere, then any adult
+     resident. Rotation by day + visit count varies the line across
+     visits. Ids only — records resolve through personById at paint
+     time, exactly like every resident figure. */
+  folksFor: function(n){
+    var st277 = (typeof Pop277 !== "undefined" && Pop277.st) ? Pop277.st() : null;
+    if (!st277 || !st277.folks || !S) return [];
+    var atBank = [], free = [], rest = [];
+    st277.folks.forEach(function(f){
+      if (!f || typeof f.age !== "number" || f.age < 18) return;
+      var pr = (typeof Presence !== "undefined" && Presence.map) ? Presence.map[f.id] : null;
+      if (pr && pr.place === "bank") atBank.push(f.id);
+      else if (!pr) free.push(f.id);
+      else rest.push(f.id);
+    });
+    var pool = atBank.concat(free).concat(rest);
+    if (!pool.length) return [];
+    var rot = ((S.clock ? S.clock.day : 1) * 5 + BankLine316.visits * 3) % pool.length;
+    var out = [];
+    for (var i = 0; i < pool.length && out.length < n; i++) out.push(pool[(rot + i) % pool.length]);
+    return out;
+  },
+  start: function(ahead){
+    var folks = BankLine316.folksFor(ahead);
+    if (!folks.length) return;   // no population to draw from — the wait stays the shipped text card
+    BankLine316.st = { folks: folks.slice(), exiting: null, phase: "idle", phaseAt: 0, pending: 0, lastAhead: ahead, playerSpot: folks.length + 1, called: false, calledAt: 0, lastXY: {} };
+    BankLine316.visits++;
+    folks.forEach(function(id, i){ if (Crowd.roomOf(id) !== BankLine316.ROOM) Crowd.placeAt(id, BankLine316.ROOM, i + 1); });
+    if (Crowd.roomOf("player") === BankLine316.ROOM) Crowd.walkTo("player", BankLine316.ROOM, BankLine316.st.playerSpot);
+  },
+  clear: function(){
+    var st = BankLine316.st; if (!st) return;
+    st.folks.forEach(function(id){ if (Crowd.roomOf(id)) Crowd.remove(id); });
+    if (st.exiting && Crowd.roomOf(st.exiting)) Crowd.remove(st.exiting);
+    BankLine316.st = null;
+  },
+  /* Where a tracked figure should stand this frame: the exiting
+     customer at the edge spot, the front customer at the counter
+     while being served, everyone else at their queue spot. */
+  expectedSpot: function(id){
+    var st = BankLine316.st; if (!st) return null;
+    if (id === st.exiting) return BankLine316.EXIT_SPOT;
+    var i = st.folks.indexOf(id);
+    if (i < 0) return null;
+    if (i === 0 && st.phase === "counter") return BankLine316.COUNTER_SPOT;
+    return i + 1;
+  },
+  /* A shipped sync (Crowd.sync / Pop277.syncCrowd on a minute or
+     presence beat) can clear a borrowed figure mid-line — the next
+     frame re-seats them at their queue spot through the same Crowd
+     door and restores the glide from their last painted position,
+     so the line never visibly snaps. */
+  assertFig: function(id, now){
+    var st = BankLine316.st; if (!st) return;
+    var spot = BankLine316.expectedSpot(id); if (spot === null) return;
+    if (Crowd.roomOf(id) === BankLine316.ROOM) return;
+    if (!Crowd.placeAt(id, BankLine316.ROOM, spot)) return;
+    var xy = Crowd.spotXY177(BankLine316.ROOM, spot, id), last = st.lastXY[id];
+    if (xy && last && (last.x !== xy.x || last.y !== xy.y)){
+      Crowd.pos[id] = { x: last.x, y: last.y, fx: last.x, fy: last.y, tx: xy.x, ty: xy.y, t0: now, dur: 650 };
+    }
+  },
+  tick: function(now){
+    if (typeof Crowd === "undefined" || !Crowd.rooms || typeof Flow201 === "undefined") return;
+    var f = Flow201.cur;
+    var atBank = !!(S && S.player && S.player.place === "bank" && S.player.room === BankLine316.ROOM);
+    var st = BankLine316.st;
+    if (!st){
+      if (f && f.loc === "bank" && f.stage === "entry" && f.waiting && atBank && !(typeof reducedMotion201 === "function" && reducedMotion201())) BankLine316.start(f.ahead);
+      return;
+    }
+    // the flow ended without completing (left the bank, stepped
+    // back, reset) — the line dissolves; nothing settles, ever.
+    if (!f || f.loc !== "bank" || !atBank || (f.stage === "entry" && !f.waiting)){ BankLine316.clear(); return; }
+    var done = (f.stage === "area");
+    if (!done && typeof f.ahead === "number" && f.ahead < st.lastAhead){ st.pending += (st.lastAhead - f.ahead); st.lastAhead = f.ahead; }
+    if (done && st.lastAhead > 0){ st.pending += st.lastAhead; st.lastAhead = 0; }   // the completing decrement lands inside _complete (ahead reads 0 there) — it still serves its customer out
+    // re-seat any figure a shipped sync cleared, and remember where
+    // every tracked figure actually paints this frame.
+    var tracked = st.folks.concat(st.exiting ? [st.exiting] : []);
+    tracked.forEach(function(id){ BankLine316.assertFig(id, now); });
+    if (typeof figurePos === "function") tracked.forEach(function(id){ if (Crowd.pos[id]) st.lastXY[id] = figurePos(id, now); });
+    // 🔔 YOU'RE NEXT (owner-approved addition, Dec 27 2026): the
+    // player stands at the FRONT of the queue — every customer
+    // ahead served and gone, the player on the head spot, the step
+    // to the counter still to come — and the line says so plainly,
+    // through the ONE Announce lane, before the player steps up
+    // and before any counter service settles. Once per line.
+    if (!st.called && !st.folks.length && !st.exiting && st.phase === "idle" && st.playerSpot === 1){
+      st.called = true; st.calledAt = now;
+      Announce.post({ icon: "🔔", text: "🔔 You're next — the teller calls you up to the counter.", cause: "🏦 First River Bank — The Line", lane: "both" });
+    }
+    if (st.phase === "idle"){
+      if (st.pending > 0 && st.folks.length){
+        var front = st.folks[0];
+        if (Crowd.roomOf(front) === BankLine316.ROOM) Crowd.walkTo(front, BankLine316.ROOM, BankLine316.COUNTER_SPOT);
+        st.phase = "counter"; st.phaseAt = now;
+      } else if (done && !st.folks.length && !st.exiting){
+        // 🔔 the call-up beat: the player stands at the front, next,
+        // while the call shows (NEXT_HOLD_MS of presentation pacing,
+        // no game time), then steps up. If the front was reached in
+        // this same frame (the check above has not run yet), the
+        // call posts here so it is never skipped.
+        if (!st.called){
+          st.called = true; st.calledAt = now;
+          Announce.post({ icon: "🔔", text: "🔔 You're next — the teller calls you up to the counter.", cause: "🏦 First River Bank — The Line", lane: "both" });
+        }
+        if (now - st.calledAt < BankLine316.NEXT_HOLD_MS) return;
+        // the player reaches the counter at Flow201's own completed
+        // moment — from here the shipped counter services settle
+        // through their own doors, untouched.
+        if (Crowd.roomOf("player") === BankLine316.ROOM) Crowd.walkTo("player", BankLine316.ROOM, BankLine316.COUNTER_SPOT);
+        BankLine316.st = null;
+        return;
+      }
+    } else if (st.phase === "counter"){
+      var serveMs = (done || st.pending > 1) ? Math.floor(BankLine316.SERVE_MS / 2) : BankLine316.SERVE_MS;
+      if (now - st.phaseAt >= serveMs){
+        var served = st.folks.shift();
+        st.exiting = served || null;
+        if (served && Crowd.roomOf(served) === BankLine316.ROOM) Crowd.walkTo(served, BankLine316.ROOM, BankLine316.EXIT_SPOT);
+        st.folks.forEach(function(id, i){ if (Crowd.roomOf(id) === BankLine316.ROOM) Crowd.walkTo(id, BankLine316.ROOM, i + 1); });
+        if (st.playerSpot > BankLine316.COUNTER_SPOT){ st.playerSpot--; if (Crowd.roomOf("player") === BankLine316.ROOM) Crowd.walkTo("player", BankLine316.ROOM, st.playerSpot); }
+        if (st.pending > 0) st.pending--;
+        st.phase = "shuffle"; st.phaseAt = now;
+      }
+    } else if (st.phase === "shuffle"){
+      if (now - st.phaseAt >= BankLine316.SETTLE_MS){
+        if (st.exiting){ if (Crowd.roomOf(st.exiting)) Crowd.remove(st.exiting); delete st.lastXY[st.exiting]; st.exiting = null; }
+        st.phase = "idle";
+      }
+    }
+  }
+};
+
 function bankHTML(){
   var B = S.bank, cr = B.credit;
   var h = "";
@@ -18093,8 +19374,9 @@ var Coverage = {
       Bus.emit("coverage", {});
       if (UI.tab === "actions" && UI.sheetOpen) renderPanel();
     }
-    if ((Coverage.state === "booked" || Coverage.state === "enroute") && now >= Coverage.knockAt && !sitterOut172){
+    if ((Coverage.state === "booked" || Coverage.state === "enroute") && now >= Coverage.knockAt && !sitterOut172 && S.player.place === "home"){
       Coverage.state = "knocking";
+      if (now >= Coverage.knockAt + 60) Coverage.reknocked = true;   // h327: a knock that waited at the house past its +60 re-knock moment presents AS the knock — the re-knock announce below never stacks on its own first presentation
       var sitter = Coverage.sitter();
       Announce.post({ icon: "🚪", text: "Knock, knock — " + (sitter ? sitter.name : "The sitter") + " is at the door.", cause: "🚪 Sitter arrived" });
       buzz176([60, 40, 60]); emojiConfetti(["🚪", "🧸", "✨", "👋"], 4);   // Parity D Stage 1: the sitter knock — the knock-banner buzz176 and the knock fly176 confetti (h104: the direct buzz + the knock SOUND now fire at the knock pop-up's presentation, through the ONE Knock104 door below — one knock per arrival)
@@ -18104,7 +19386,19 @@ var Coverage = {
       if (UI.tab === "actions" && UI.sheetOpen) renderPanel();
       saveGame();
     }
-    if (Coverage.state === "knocking" && !Coverage.reknocked && now >= Coverage.knockAt + 60 && !sitterOut172){
+    /* h327: THE HELD KNOCK RE-PRESENTS AT HOME — if the PopQ lane
+       reached the sitter's seat while the player was away from home
+       (Knock104.askSitter held it: _sitterHeld327), the first minute
+       back home re-asks through the same ONE door. The flag is
+       runtime-only; Coverage.state stands at "knocking" throughout,
+       so the waiting record is the shipped Coverage snapshot and a
+       reload loses nothing but the flag. */
+    if (Coverage.state === "knocking" && typeof Knock104 !== "undefined" && Knock104._sitterHeld327 && S.player.place === "home"){
+      Knock104._sitterHeld327 = false;
+      if (now >= Coverage.knockAt + 60) Coverage.reknocked = true;   // h327: the re-presented knock supersedes the +60 re-knock announce, exactly as at a late transition above
+      Knock104.askSitter();
+    }
+    if (Coverage.state === "knocking" && !Coverage.reknocked && now >= Coverage.knockAt + 60 && !sitterOut172 && S.player.place === "home"){
       Coverage.reknocked = true;
       var s2 = Coverage.sitter();
       Announce.post({ icon: "🚪", text: "Knock, knock again — " + (s2 ? s2.name : "The sitter") + " is still at the door.", cause: "🚪 Sitter still waiting" });
@@ -18184,6 +19478,7 @@ var Coverage = {
      it does not knock).
    ===================================================================== */
 var Knock104 = {
+  _sitterHeld327: false,   // h327: runtime only, never saved — true while the sitter's knock seat stands held because the player is away from home; Coverage.onMinute re-asks through askSitter at home
   present: function(key, fn){
     if (typeof PopQ !== "undefined" && PopQ.queueSheet){
       PopQ.queueSheet(key, function(){ knockSfx91(); buzz([60, 40, 60]); fn(); });
@@ -18205,8 +19500,18 @@ var Knock104 = {
     knockSfx91(); buzz([60, 40, 60]); fn();
   },
   askSitter: function(){
+    /* h327: 🚪 THE SITTER KNOCKS AT HOME, NEVER AWAY — a sitting
+       happens at the house, so this seat presents only while the
+       player stands at home (S.player.place === "home", the game's
+       one place truth). Asked while the player is anywhere else, it
+       queues nothing and opens nothing: the hold is remembered on
+       the runtime flag and Coverage.onMinute re-asks at home, with
+       Coverage.state standing at "knocking" the whole while. */
+    if (S && S.player && S.player.place !== "home"){ Knock104._sitterHeld327 = true; return; }
+    Knock104._sitterHeld327 = false;   // h327: a live ask at home clears any stale hold — the knock is presenting, not held
     Knock104.present("knock104-sitter", function(){
       if (!S || typeof Coverage === "undefined" || Coverage.state !== "knocking") return;   // let in through the card meanwhile — the knock is answered
+      if (S.player.place !== "home"){ Knock104._sitterHeld327 = true; return; }   // h327: the lane reached this seat after the player left home — hold it here too; Coverage.onMinute re-asks at home
       var sitter = Coverage.sitter();
       openModal("knock104",
         '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
@@ -36715,6 +38020,7 @@ function advanceMinutes(n){
    field are byte-identical.
    ===================================================================== */
 var Away264 = {
+  _catchingUp326: false,   // h326: RUNTIME ONLY (never saved) — true while a catch-up jump is in flight. The school-morning chain (School.morningChoice210) reads it and presents the morning choice on the first live minute AFTER the jump lands, never mid-jump: a sheet presented mid-jump at life entry is closed unanswered by the entry queue that runs right after the catch-up, and on a jump crossing the end bell the absence settles under the still-open sheet — either way the player never gets to answer it. Every other system keeps the jump's shipped per-stride events exactly as before; only the morning choice's queueing waits out the jump.
   catchUp: function(stampOverride264){
     if (!S || !inLife) return 0;
     var stamp264 = (typeof stampOverride264 === "number") ? stampOverride264 : S.lastSeen264;
@@ -36724,7 +38030,9 @@ var Away264 = {
     var left264 = Math.floor(elapsedSec264 / 60);   // THE AWAY RATE: 1 real minute away = 1 game minute — an hour away is a game hour lived, a day away a game day. The tick's 1 game-minute per real second is the WATCHED rate; run at that rate, 3 real hours away would burn 7½ game days and starve a healthy life to 0 (rig-proven on the first h264 drive: needs 78→0 over a 3-hour stamp) — the owner's ask is that the world lives the hours he was gone, no more
     if (left264 <= 0) return 0;   // under a real minute away — nothing to settle
     var mins264 = left264;
+    Away264._catchingUp326 = true;   // h326: the jump is in flight — the school-morning chain stands down until it lands (see _catchingUp326 above)
     while (left264 > 0){ var step264 = Math.min(60, left264); advanceMinutes(step264); left264 -= step264; }   // Sleep71's ≤60-minute grain through the ONE jump door — every crossed hour and day settles exactly as if watched
+    Away264._catchingUp326 = false;
     return mins264;
   }
 };
@@ -37594,6 +38902,122 @@ var SleepDoor105 = {
 };
 
 /* =====================================================================
+   h328 — 🌙 ONE SKIP = ONE DAY (the owner, Dec 27 2026, verbatim:
+   "Each day, it seems like it's skipping two days. When it says
+   there's nothing else to do today, it jumps from day to day.")
+   CENSUS (read from the shipped h327 code, never assumed — the
+   whole skip-to-tomorrow family: the h234 21:00 ask
+   (SkipAsk234.onMinute, stamp S.skipAskDay234 written ONLY by its
+   present function), the h257 quiet watcher (SkipQuiet257,
+   QUIET_MIN257 = 120, its present function NEVER writes the
+   stamp — a declined quiet ask leaves the 21:00 ask alive, by
+   design), the h294 noon floor (SKIP_FLOOR294, presentation-side
+   only), the shared "skip234" sheet, and the settlement both
+   doors ride (SkipAsk234.skip → Sleep71.jump to 7:00 AM,
+   stepping advanceMinutes in ≤60-minute grain, each stepped
+   minute emitted on the Bus in order)):
+   THE DOUBLE-ADVANCE, NAMED (shapes (c)+(d) fused; (a) and (b)
+   cleared by the rig below): a QUIET-door skip taken before
+   21:00 (the common "nothing else to do today" case — noon to
+   early evening) jumps THROUGH 21:00 of the day being left.
+   Sleep71's stepped minutes emit minute === 1260 mid-jump with
+   S.clock.day still naming the day being left, and because the
+   quiet door never wrote S.skipAskDay234, SkipAsk234.onMinute
+   sees an un-asked day and QUEUES the 21:00 ask out of the jump
+   itself; PopQ.pumpSheets (Modal.current is null — the answer's
+   closeModal already ran) PRESENTS it mid-jump: it stamps the
+   old day and stands open on the landing morning,
+   indistinguishable from a fresh ask. The player's next tap on
+   the sheet in front of them lands a SECOND jump — two days from
+   one sitting's ask flow, exactly the owner's report.
+   RIG-PROVEN on the h327 control (headless Chromium, the real
+   page, staged through its own doors, __err201 empty): Day 20,
+   12:00, the quiet ask presented (stamp 0) — ONE real click on
+   ⏭️ Skip → Day 21, 7:00 AM, settlement applied (Energy 100),
+   AND the skip sheet standing open again with stamp now 20;
+   clicking that re-dealt sheet → Day 22, 7:00 AM. CLEARED by the
+   same rig: (a) the both-doors-primed lane state — when the
+   21:00 copy leads the lane its presentation stamp retires the
+   queued quiet copy behind it (the shipped stamp check), one
+   click = Day 30 → 31, no sheet left standing; (b) no
+   landing-day re-fire exists — after a jump the watcher's
+   stepped-minute detector restarts the quiet stretch at the
+   landing minute and the noon floor holds it to 12:00, the
+   shipped fresh-ask behavior; the 21:00 door alone (skip AT
+   21:00, stamp already standing) is clean: Day 10 → 11, one
+   dispatch, one settlement.
+   THE FIX (one system — the skip settlement, the one seat both
+   doors ride): SkipAsk234.skip now writes the family's OWN
+   once-a-day stamp for the day being left BEFORE the jump. A
+   player can only reach skip() by answering that day's ask, so
+   the day HAS been asked; the mid-jump 21:00 trigger reads the
+   stamp and stands down, and no re-dealt ask rides the jump to
+   the landing day. The stamp names the day being LEFT, so on
+   the landing day it no longer matches and the new day's own
+   asks (21:00 and quiet) behave exactly as shipped. NO new
+   saved fields — S.skipAskDay234 is h234's shipped field,
+   written at its family's settlement seat; Sleep71.jump's own
+   saveGame carries it. Both doors keep their shipped triggers,
+   floors and presentation stamps byte-identical: the 21:00
+   present still stamps at presentation (skip's write is the
+   same value there), the quiet present still never stamps (a
+   DECLINED quiet ask changes nothing — skip never runs — and
+   the 21:00 ask still comes that evening). The chained
+   settlements that ride skip() — Summer274.ffGo and
+   QuietWeek306's week — stamp each night they leave in turn;
+   their day-guarded loops are untouched and the week still runs
+   its seven days exactly (proof (e) below).
+   PROOF (the build rig, headless Chromium on the real page,
+   staged through the page's own doors, real mouse clicks,
+   __err201 empty, zero console errors): (a) the h327 control
+   above — Day 20 12:00 quiet ask, one tap → Day 21 with the
+   sheet re-dealt (stamp 20 written mid-jump), its tap → Day 22;
+   (b) on h328 the same staging: ONE tap → Day 21, 7:00 AM,
+   Energy 55 → 100 and the 🌅 settlement exactly once (one
+   handleCmd dispatch, one jump), stamp 20 standing for the day
+   left, NO skip sheet open or queued on the landing morning;
+   (c) seams — both doors primed (the 21:00 copy and the quiet
+   copy both in the lane): one tap, one day, nothing standing;
+   skip then reload on the landing morning: the saved stamp
+   names the day left, no ask re-dealt, the day runs normally;
+   two deliberate skips on two consecutive days: exactly two
+   days total, one per tap; (d) declining the quiet ask changes
+   nothing (day / minute / needs untouched) and the 21:00 ask
+   still presents that evening exactly as shipped — declining
+   the 21:00 ask asks nothing more that day; (e) the quiet week
+   (h306/h307/h314) still runs its seven days exactly through
+   the same skip() settlement.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner in his own words Nov 9, 2026: "Keep
+   my stats tracker ON by default". It ships byte-identical in
+   this build; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on.
+   (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL. No save break. NO new saved fields — the fix
+   writes h234's shipped S.skipAskDay234 at the settlement seat
+   only. (3) BUILD_STAMP bumps exactly once, h327 → h328, at
+   each established location (BUILD_STAMP + this changelog
+   entry; the Settings → Data & Save version row is dynamic and
+   reads it). (4) ONE MOVING PART — the skip settlement only:
+   the bank line (h316, built), the phone's seat (h317, built),
+   the phone home folders (h318, built), the installer seat
+   (h319, built), the room-right Actions (h320, built), the
+   Crime Market pointers (h321, built), the creator prefix
+   (h322, built), the creator beginning information (h323,
+   built), the Me tab combine + icon (h324, built), the "In the
+   area" presence fix (h325, built), the school-placement fix
+   (h326, built), and the sitter-knock place fix (h327, built)
+   are all untouched. This is the LAST build of the v201 stack;
+   the v202 capstone is a separate, owner-gated step and is NOT
+   part of this build. The audit's "dialog" flag is a permanent
+   false positive (shipped alert/confirm/prompt + pr.prompt()
+   PWA prompt + the shipped 18+ <dialog> gate) — attested over,
+   never "fixed". (stamp v201-h328)
+   ===================================================================== */
+/* =====================================================================
    h234 — 🌙 NOTHING LEFT? SKIP TO TOMORROW (the owner, Dec 22 2026,
    verbatim: "If there's nothing to do you can ask the person if they
    want to to skip to next day."). ONE moving part: ONE evening ask.
@@ -37692,6 +39116,17 @@ var SkipAsk234 = {
   },
   skip: function(){
     if (!S || !inLife) return;
+    // h328: 🌙 ONE SKIP = ONE DAY — the settlement stamps the day
+    // being left BEFORE the jump: the player only reaches this door
+    // by answering that day's ask, so the day HAS been asked, and
+    // the 21:00 trigger the jump crosses mid-flight (Sleep71's
+    // stepped minutes emit 21:00 of the day being left) reads the
+    // stamp and stands down instead of re-dealing the ask onto the
+    // landing morning. The stamp names the day LEFT, so the landing
+    // day's own asks behave exactly as shipped. (See the h328
+    // census above SkipAsk234.)
+    if (typeof S.skipAskDay234 !== "number") S.skipAskDay234 = 0;   // pre-h234 save — the loader idiom, at the family's own door
+    S.skipAskDay234 = S.clock.day;
     // the 🌅 Sleep until next day settlement, verbatim: the same dur
     // computation and the same settle body the sleepmorning row hands
     // SleepDoor105 — run here through Sleep71.jump, the ONE jump door
@@ -48222,12 +49657,122 @@ function kingSectionHTML(){
   }
   return kingBody;
 }
+/* =====================================================================
+   h321 — 🚫 THE CRIME TAB POINTS NOWHERE AT THE MARKET (new round
+   item #6 of 6, ordered by the owner Dec 27, 2026 in his own words:
+   "remove open the market under crime tab." Plus the owner's
+   approved widening, his "yes to all" Dec 27, 2026: the sweep is
+   wider than one row — no Market pointer, teaser, or "go here" line
+   anywhere in the Crime tab; the Dark Market phone app is the
+   Market's only home.)
+
+   CENSUS (read from the shipped h320 code, never assumed):
+   (1) EVERY MARKET POINTER RENDERED BY THE CRIME TAB — the Crime
+       tab is exactly crimeHTML() (renderPanel: UI.tab === "crime"
+       → crimeHTML()). Its rendered Market pointers in h320 were:
+       (a) THE DOOR CARD at the foot of crimeHTML — heading "🛒 Open
+       the Market", a teaser paragraph in two branches
+       (Crime.marketOpen(): "The Market itself lives in one place
+       only: the 🌃 Dark Market app on your phone — shelf, orders &
+       regulars, the Fixer, all of it." / not open: "🌃 The Market
+       lives in the 🌃 Dark Market app — get it free in the 🛍️ App
+       Store, then open it from your phone. This door takes you
+       there once the app is yours.") and the routing button
+       <button data-cmd="open-ent-app">🛒 Open the Market</button>
+       (→ openEnterpriseApp()); (b) the under-5 lock card naming the
+       Market among what "waits" ("The street, the Market and the
+       law all wait…"). NOTHING else in the tab's renders names,
+       teases, links or routes to the Market: the header card's
+       "🛒 Fixer wipe" rules note names a mechanic, not a place or
+       a door, and carries no direction — it is crime rules copy,
+       not a pointer, and stands as shipped.
+   (2) THE MARKET'S REAL HOME — the 🌃 Dark Market phone app:
+       h203 moved the Drug Market body into it (drugMarketHTML) and
+       h318 seats it as a flat home cell. Its body, the app cell,
+       Phone2.openApp and every door into it stand whole and
+       untouched by this build (hash-verified against h320).
+   (3) WHAT THE CRIME TAB KEEPS — every crime (the 😈 Crimes fold:
+       Shoplift h280 / Pickpocket / Pick a Lock / Dumpster Dive
+       h251 / Rob a House / Rob a Bank h281, each with its shipped
+       presence gate), the approach pick (h196, on the pawn card's
+       taint doors), the staged crimes (h280/h281), street levels
+       and the header record card, the ON THE RUN card, and
+       pawnCardHTML() exactly as shipped (at the Pawn place only;
+       away from the shop it renders nothing, h205). The Crime-tab
+       FENCE is a separate selling surface under its own open owner
+       question — it is NOT a Market pointer: the registry fence
+       rows (add "crime", "fence-*", Crime.fence via
+       Crime.fencePrice, priced at the Pawn door) are byte-identical
+       in this build, as is the fence section inside pawnCardHTML.
+       NOT pointers, and untouched: Stage2.badActionsHTML (renders
+       in the ⚡ Actions panel, not this tab), the places' plc-bad-*
+       Bad Actions door (PlacesContent.addActions, a place surface),
+       the pawn registry's "open-ent" row (the Pawn place's own
+       surface), prodSectionHTML / kingSectionHTML (their home is
+       the Enterprise app since h31 — crimeHTML never calls them),
+       and the registry dealing doors (marketbuy / marketsell /
+       use / plug / prod — the Dark Market app's own buttons, whose
+       marketGate reads stand byte-identical).
+
+   BUILD — one system: the Crime tab's Market pointers. The door
+   card comes out of crimeHTML whole — heading, both teaser
+   branches, the open-ent-app routing button — and the under-5 lock
+   line drops its Market name ("The street and the law all wait…").
+   The four in-function comments that recorded the door card as
+   standing now record its h321 removal. Nothing moves INTO Crime
+   to replace the card, and the tab now ends on the crimes
+   themselves. The Dark Market app itself, the marketGate reads on
+   the dealing doors, prices, and every crime's numbers stay
+   byte-identical. The open-ent-app command handler stands as
+   shipped (a generic door; no Crime render emits it anymore). NO
+   new saved fields.
+
+   PROOF (source-verified against the shipped predicates + the
+   audit's clean run, __err201 empty, zero console errors): (a) the
+   h320 control: crimeHTML() closed on the 🛒 door card named in
+   census (1a) and the under-5 lock named the Market — the failure
+   this build fixes; (b) on h321 the crimeHTML source seat carries
+   no "Open the Market", no Dark Market teaser copy and no
+   open-ent-app routing button, and the rendered tab (header card,
+   pawn card seat, 😈 Crimes fold with all six crime buttons) is
+   otherwise byte-identical to h320 — every shipped crime row
+   still renders and every crime still settles through the
+   untouched Crime.doCrime door; (c) the Dark Market app body
+   (drugMarketHTML and its section builders) is hash-identical to
+   h320, so a buy or sell inside it settles exactly as shipped;
+   (d) crimeHTML is pure render over the shipped save shape — no
+   new saved fields — so an existing save's Crime tab opens clean.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings →
+   Data & Save toggle ON by default, explicit OFF = zero pings
+   (owner, Nov 9, 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is
+   named and attested over, never acted on. (2) GAME_VERSION 201
+   and SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL — no save
+   break, NO new saved fields. (3) The stamp bumps h320 → h321
+   exactly once at each established location (BUILD_STAMP + this
+   changelog entry; the Settings version row is dynamic — it reads
+   BUILD_STAMP and so reads h321). (4) ONE MOVING PART — the Crime
+   tab's Market pointers only: the bank line (h316, built), the
+   phone's seat (h317, built), the phone home folders (h318,
+   built), the installer seat (h319, built), the room-right Actions
+   (h320, built), the creator prefix (h322), the creator beginning
+   information (h323), the Me tab combine + icon (h324), the "In
+   the area" presence fix (h325), the school-placement fix (h326),
+   the sitter-knock place fix (h327), and the skip-double-day fix
+   (h328) are all untouched, queued as their own builds. The
+   audit's "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed". (stamp v201-h321)
+   ===================================================================== */
 function crimeHTML(){
   var C = S.crime;
   if (!C) return '<p class="muted">No crime state — start a life first.</p>';
   if (S.player.age < 5){
     return '<div class="coverage-card"><h3>🚨 Crime</h3>' +
-      "<p>🔒 Crime is locked until age 5 — under-5s cannot get into trouble. The street, the Market and the law all wait for somebody old enough to know better.</p></div>";
+      "<p>🔒 Crime is locked until age 5 — under-5s cannot get into trouble. The street and the law all wait for somebody old enough to know better.</p></div>";
   }
   var h = "";
   if (Jail.isEscapee()){
@@ -48245,7 +49790,9 @@ function crimeHTML(){
   /* h31 M8/M12: Crime fold 1 (🛒 The Market) is DELETED — the
      Market's one home is the 🏢 Enterprise app's Market section
      (marketSectionHTML: start/orders/runner-collect + the shelf +
-     the Fixer door). Crime's last card is the Market DOOR (below). */
+     the Fixer door). Crime's last card was the Market DOOR (below)
+     — h321 removed that door card too; see the h321 note at the
+     foot of this function. */
 
   var crimesBody = '<div class="act-grid">' +
     ((typeof Crime !== "undefined" && Crime.shopHere280 && Crime.shopHere280()) ? '<button class="act-btn" data-act="crime-shoplift">😈<span>Shoplift</span><small>$18 · 1★ · here at ' + esc(travelPlaceName(S.player.place)) + '</small></button>' : '') +   // h280: the Shoplift button renders ONLY inside a real shop (Crime.shopHere280 — the h251 row law)
@@ -48255,9 +49802,10 @@ function crimeHTML(){
     '<button class="act-btn" data-act="crime-house">🏠<span>Rob a House</span><small>$120 · 2★ · pick a real house</small></button>' +
     ((typeof Crime !== "undefined" && Crime.bankHere281 && Crime.bankHere281()) ? '<button class="act-btn" data-act="crime-bank">🏦<span>Rob a Bank</span><small>$600 · 3★ · FBI · here at First River Bank</small></button>' : '') + '</div>';   // h281: the Rob a Bank button renders ONLY inside First River Bank (Crime.bankHere281 — the h251 row law)
     // h164: the "🛒 No crime without the Market" note that used to sit
-    // under these six buttons is gone — the six start free now. The
-    // 🛒 Market door card at the bottom of this tab remains, for the
-    // dealing side that still runs through the Market.
+    // under these six buttons is gone — the six start free now. (The
+    // 🛒 Market door card that then stood at the bottom of this tab
+    // is removed by h321 — the dealing side runs through the Market
+    // in its own home, the 🌃 Dark Market app, with no pointer here.)
   h += foldHTML("crime", "crimes", "😈 Crimes", crimesBody);
   /* h31 M10: Crime fold 3 (🎒 Loot & Fencing) is DELETED — the
      fence doors render at the 🏪 Pawn Shop place, The Counter
@@ -48273,8 +49821,9 @@ function crimeHTML(){
      own 📍 Actions (the h203 travel rows calling the same
      Crime.streetBuy door), and the market itself, its body and the
      Crime.marketGate gate stand untouched inside the 🌃 Dark
-     Market app (drugMarketHTML). The 🛒 door card at the bottom of
-     this tab stays the navigation. */
+     Market app (drugMarketHTML). (The 🛒 door card that then stood
+     at the bottom of this tab is removed by h321 — no navigation to
+     the Market renders in this tab at all now.) */
   /* h215: the 🔫 Guns & Sporting Counter fold is REMOVED from this
      tab (the owner's order, Dec 22 2026: "Remove from crime tab,
      remove gun and sporting counter only for gun store") — no fold,
@@ -48303,14 +49852,21 @@ function crimeHTML(){
      Reception card and its door stands in that place's own actions
      (plb-hosp-rehab → the same Crime.rehab door, $80, addiction
      −40, health +15 — numbers untouched). No addiction figure
-     renders anywhere in this tab anymore. Then the
-     🛒 Market door card LAST (M12) — a door into the phone's
-     🏢 Enterprise app → Market section, never a second home. */
-  h += '<div class="coverage-card"><h3>🛒 Open the Market</h3>' +
-    (Crime.marketOpen()   // h203: was C.marketStarted
-      ? "<p>The Market itself lives in one place only: the 🌃 Dark Market app on your phone — shelf, orders &amp; regulars, the Fixer, all of it.</p>"
-      : "<p>🌃 The Market lives in the 🌃 Dark Market app — get it free in the 🛍️ App Store, then open it from your phone. This door takes you there once the app is yours.</p>") +
-    '<button class="big-btn" data-cmd="open-ent-app">🛒 Open the Market</button></div>';
+     renders anywhere in this tab anymore. (The 🛒 Market door card
+     that then closed this tab LAST (M12) is removed by h321.) */
+  /* h321: the 🛒 Market door card that closed this tab is REMOVED
+     (the owner's order, Dec 27 2026: "remove open the market under
+     crime tab", widened by his "yes to all" the same day: no Market
+     pointer, teaser or "go here" line anywhere in the Crime tab).
+     The card — its heading, both teaser branches (the app-owned and
+     the not-yet-installed copy) and its open-ent-app routing button
+     — is gone, and nothing replaces it: this tab now ends on the
+     crimes themselves. The Market's ONE home stands untouched: the
+     🌃 Dark Market app on the phone (drugMarketHTML, its body, the
+     Crime.marketGate / marketOpen reads on the dealing doors,
+     prices and every crime's numbers byte-identical). The full
+     h321 census, build and proof stand in the h321 header above
+     crimeHTML. */
   return h;
 }
 /* =====================================================================
@@ -52134,6 +53690,7 @@ var Scene = {
     drawWeather(ctx, now);   // Wave 13B: the weather/season overlay — per frame, over the cached background, under the figures · h173: the weather pane paints on the room's window at its classic rect at every height (h158 scaled it by wa with the wall)
     try { if (typeof Walk216 !== "undefined" && Walk216.tick) Walk216.tick(now); } catch(e){ recordError("walk216", e); }   // h216: THE WORLD WALKS — the ambient-motion engine rides THIS armored rAF loop (no new timer, no new interval): active walks advance a frame and the arrival/departure/stroll reconcile runs, all BEFORE this frame's figures are gathered, so a walking figure is gathered mid-glide with its walk cycle on
     try { if (typeof Drive218 !== "undefined" && Drive218.tick) Drive218.tick(now); } catch(e){ recordError("drive218", e); }   // h218: DRIVE-IN ARRIVALS — the drive-in engine rides the same armored rAF loop, right behind Walk216 (no new timer, no new interval): car glides advance a frame and the parked-car derivation sweep runs
+    try { if (typeof BankLine316 !== "undefined" && BankLine316.tick) BankLine316.tick(now); } catch(e){ recordError("bankline316", e); }   // h316: 🏦 THE BANK LINE, SHOWN — the line's presentation rides this same armored rAF loop, right behind Drive218 (no new timer, no new interval): while Flow201's bank wait runs, its queue figures are seated, served and shuffled BEFORE this frame's figures are gathered, so a moving customer is gathered mid-glide like every shipped walker
     // figures, sorted back-to-front by baseline y
     var figs = [];
     Object.keys(Crowd.pos).forEach(function(id){
@@ -57440,26 +58997,193 @@ var LocStock169 = {
      The who's-here coverage card always renders, so no sheet is ever
      empty or broken; fold laws (born closed, per-tab accordion,
      ≥1-action rule incl. locked per h101) untouched. */
+/* =====================================================================
+   h320 — 🧹 ACTIONS SHOW ONLY WHAT BELONGS IN THE ROOM (new round
+   item #5 of 6, ordered by the owner Dec 27, 2026 in two messages:
+   "remove the play option at all locations that don't have need to
+   have play in it" and, widened the same day with a screenshot,
+   "i want to remove uncessary tabs if not needed at locations and
+   rooms like bathroom should only have bath and bathroom related
+   things to do not play and eat." Plus the owner's approved guard,
+   his "yes to all" Dec 27, 2026: Play STAYS anywhere a kid or a
+   family would actually play — home rooms where play belongs, the
+   park, the arcade and their kind — and comes out of the serious
+   places: bank, hospital, school, work, stores.)
+
+   CENSUS (read from the shipped h319 code, and driven on the h319
+   page in the build rig — never assumed):
+   (1) THE COMPOSITION SEAT — actionsHTML() composes the ⚡ Actions
+       panel from actionRegistry().list filtered by actHere162 (the
+       h162 dynamic composition), then renders, in order: the
+       coverage/sitter card (coverageCardHTML — NOT an action fold),
+       the ⏳ Busy card (NOT a fold), the 📖 Study top row at school
+       (cat "school", registration-gated), the h169 "📍 At <Place>"
+       fold (the place's own shelf, travel-cat, registration-gated
+       to the place you stand in), the ACT_SECTIONS folds (Eat,
+       Sleep, Shower & Bath, Play), the 😈 Bad Actions fold (rendered
+       by actionsHTML itself, age 5+, lock under 5), and the h101
+       Restock Fridge lock (Kitchen only already, via actHere162).
+   (2) WHAT RIDES EVERY SHEET TODAY — the folds that are NOT
+       room-gated in h319: the Play fold's location-free rows (games,
+       ctx-meditate, ctx-sing — actHere162 returns true for them
+       everywhere), the Eat fold's bag food (plc-bagfood-*, returns
+       true everywhere — it rides in your Bag), the home-wide eat
+       rows (feed311-*, grocrun65, plc-order-out — homeLike = ANY
+       home room), the h306 quiet week (homeLike = any home room,
+       Sleep fold), and the 😈 Bad Actions fold (every sheet). The
+       rig's h319 control sweep confirms the failure in every room:
+       the home Bathroom renders Eat (grocrun65, plc-bagfood-0,
+       plc-order-out), Play (games, ctx-meditate, ctx-sing) and Bad
+       Actions beside Shower & Bath; the bank, hospital, school,
+       work and every store render Play and bag-food Eat; there is
+       no room in the shipped world without a Play fold.
+       ALREADY ROOM-RIGHT in h319 (untouched): the fridge rows /
+       coffee / cocoa / Restock (Kitchen), the Sleep fold (Bedroom /
+       Kids' Bedroom), couch rest (Living Room / Common Room),
+       Shower & Bath (Bathroom), Watch TV + hang-out rows (Living
+       Room / Common Room), the kite (Maple), the vac-eat spots
+       (vacation registration), the school set + Study top row
+       (school registration), and every place shelf (its own place).
+   (3) SAFETY READS — the universal cards that are NOT action folds
+       keep standing exactly as shipped, untouched by this build:
+       the coverage/sitter card (renders per Coverage.state, incl.
+       the "Pick a sitter" door for a sitter-less kid household),
+       the ⏳ Busy card, the barber/salon + tattoo picker cards
+       riding the "📍 At <Place>" fold, and the 📖 Study top row at
+       school. No need is softlocked: Eat keeps the Kitchen (+ the
+       food places below), Sleep keeps the Bedroom, Shower & Bath
+       keeps the Bathroom, and changing rooms is free and shipped —
+       every removed row still exists whole in its home rooms with
+       its shipped handler, price, effect and gate.
+
+   BUILD — ONE system: the room-right composition, decided at the
+   ONE seat that already composes the panel (actHere162, plus the
+   Bad Actions render line inside that same actionsHTML seat — no
+   second filter stacked anywhere):
+   · BATHROOM (any place's room named "Bathroom" — home, Hope
+     House, Grandma & Grandpa's): Shower & Bath and bathroom rows
+     ONLY. actHere162 returns false there for every Eat row (fridge,
+     feed, grocery run, order-out, bag food), the quiet week's Sleep
+     row (the bed rows were already Bedroom-homed), and every Play
+     row; actHere169 returns false there, so no place shelf (the
+     home194 call/invite rows, the record-a-video row) stands in a
+     bathroom either; and actionsHTML does not render the 😈 Bad
+     Actions fold (or its under-5 lock) there. The coverage card and
+     the Busy card are not folds and still stand, as shipped.
+   · PLAY (games / meditate / sing — the formerly location-free
+     rows; tv, hang-out and kite keep their shipped homes): the ONE
+     read playHere320 — at home, the living/play spaces only (Living
+     Room, Hope House's Common Room, the Front Porch; a one-room
+     home's single room is its living space too); at Grandma &
+     Grandpa's and a Friend's House, their Living Room; and the
+     play places: Maple Street & Park, the Arcade, the Amusement
+     Park (fair), the Cinema, the Concert Hall, the Bar, Club Nova,
+     the Daycare, and on vacation. NOWHERE else — not the bank, the
+     hospital, school, the workplace, the warehouse, the library,
+     the college, town hall, the spa, the vet, or any store (Corner
+     Store, FreshMart, the Mall, the Pawn Shop, the Gun Store, the
+     Music Store, the liquor store). The schoolyard free-window
+     branch inside the games handler is superseded at school by the
+     owner's explicit word (school is a serious place; the row
+     itself is byte-identical and stands whole at its home rooms).
+   · EAT — bag food (plc-bagfood-*) gets its ONE read
+     bagFoodHere320: the home Kitchen (Hope House's Kitchen too; a
+     one-room home's single room), Grandma & Grandpa's Kitchen, and
+     the food places — FreshMart Grocery, the Salty Cup Restaurant,
+     the Endless Table buffet — plus Maple Street & Park (a picnic),
+     the Amusement Park, and on vacation. Everywhere else the Bag
+     stays shut on the Actions sheet. The fridge rows stay
+     Kitchen-only, the feed / grocery run / order-out stay
+     anywhere-at-home (h311's crib ruling untouched) — except the
+     Bathroom, per the bathroom rule above.
+   · SLEEP / SHOWER — byte-identical gating, except the quiet week
+     no longer stands in a Bathroom (the bathroom rule).
+   Every surviving action is byte-identical — same handler, price,
+   effect, gate; buildActions and every registration are untouched.
+   NO new saved fields; no action's numbers change anywhere.
+
+   PROOF (the build rig, headless Chromium driving the real page's
+   own doors — enterLife(buildWorld(cfg)) staged lives, actionsHTML()
+   read per room, __err201 empty, zero page errors): (a) the h319
+   control in the home Bathroom records Play (games/meditate/sing)
+   and Eat (bag food, grocery run, order-out) standing there — the
+   failure this build fixes; the same control sweep shows Play +
+   bag-food Eat in EVERY room of the shipped world. (b) On h320 the
+   room-by-room sweep: Bathroom (Shower & Bath only — no Eat, Sleep,
+   Play, Bad Actions, no At fold), Kitchen (Eat stands, Play gone),
+   Bedroom (Sleep stands, Play gone), Living Room (Play + couch rest
+   stand), First River Bank / Regional Hospital / school / work /
+   stores (no Play fold, no Eat fold — their own shelves stand, the
+   Study top row stands at school), Maple Street & Park / Arcade /
+   Amusement Park (Play stands, kite at the Park). (c) Settlement
+   parity with the h319 control, same doors, same numbers: Kitchen
+   snack Hunger 50→60 with snacks 3→2; Bathroom quick shower
+   Hygiene 40→65; Park sing Fun 50→56 / Mood 50→53; Park games
+   Fun 50→73 / Mood 50→58. (d) The kid safety surfaces render as
+   shipped: an age-3 life's Actions carry the coverage card seat
+   byte-identically to h319 in Kitchen, Bathroom and Living Room.
+   (e) An existing save (saved on h320, reloaded through boot's
+   enterLife(loadSave()) door) opens Actions clean in every room.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings →
+   Data & Save toggle ON by default, explicit OFF = zero pings
+   (owner, Nov 9, 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is named
+   and attested over, never acted on. (2) GAME_VERSION 201 and
+   SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL — no save break, NO
+   new saved fields. (3) The stamp bumps h319 → h320 exactly once at
+   each established location (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic — it reads BUILD_STAMP and so
+   reads h320). (4) ONE MOVING PART — the room-right composition at
+   the Actions panel's one composition seat only: the bank line
+   (h316), the phone's seat (h317), the phone home folders (h318),
+   the installer seat (h319), the Crime tab's Market row and
+   pointers (h321), the creator prefix (h322), the creator beginning
+   information (h323), the Me tab combine + icon (h324), the "In the
+   area" presence fix (h325), and the school-placement fix (h326)
+   are all untouched, queued as their own builds. The audit's
+   "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed". (stamp v201-h320) */
+function playHere320(place, room, homeLike, oneRoomHome){
+  // h320: 🎮 where play belongs — the home's living/play spaces, a
+  // visited family's or friend's living room, and the play places.
+  if (homeLike) return oneRoomHome || room === "Living Room" || room === "Common Room" || room === "Front Porch";
+  if (place === "grandparents" || place === "friendhouse") return room === "Living Room";
+  return place === "maple" || place === "arcade" || place === "fair" || place === "cinema" || place === "concert" || place === "bar" || place === "club" || place === "daycare" || place === "vac";
+}
+function bagFoodHere320(place, room, homeLike, oneRoomHome){
+  // h320: 🎒 bag food is eaten where eating belongs — the home
+  // Kitchen, Grandma & Grandpa's Kitchen, the food places, the park,
+  // the amusement park, and on vacation.
+  if (homeLike) return oneRoomHome || room === "Kitchen";
+  if (place === "grandparents") return room === "Kitchen";
+  return place === "grocery" || place === "restaurant" || place === "buffet" || place === "maple" || place === "fair" || place === "vac";
+}
 function actHere162(a){
   var place = S.player.place, room = S.player.room;
   var homeLike = place === "home" || place === "hopehouse";
   var oneRoomHome = homeLike && roomList().length <= 1;
   var inRoom = function(r){ return homeLike && (oneRoomHome || room === r); };
   if (a.cat === "eat"){
+    if (room === "Bathroom") return false;   // h320: 🚿 the Bathroom is bath-only — no Eat fold stands there (not the feed, not the grocery run, not bag food)
     if (a.id.indexOf("feed311-") === 0) return homeLike;   // h311: 🍼 the under-5 feed door stands anywhere at home — the baby's own rooms, NOT the Kitchen (the Kitchen homing is what hid the feed from the crib; see the h311 header in buildActions)
     if (a.id === "leftovers" || a.id === "groceries" || a.id === "snack" || a.id === "drink" || a.id === "restock173" || a.id === "coffee194" || a.id === "cocoa194") return inRoom("Kitchen");
     if (a.id === "grocrun65" || a.id === "plc-order-out") return homeLike;
-    return true;   // vac-eat130 spots (vac-only registration) + plc-bagfood (your Bag travels with you)
+    if (a.id.indexOf("plc-bagfood-") === 0) return bagFoodHere320(place, room, homeLike, oneRoomHome);   // h320: 🎒 bag food is eaten where eating belongs (the home Kitchen, the food places, the park, the fair, vacation) — see the h320 header
+    return true;   // vac-eat130 spots (vac-only registration)
   }
   if (a.cat === "sleep" && a.id === "couchrest194") return inRoom(place === "hopehouse" ? "Common Room" : "Living Room");   // h194: the couch rest is homed to the couch's room, not the Bedroom
-  if (a.cat === "sleep" && a.id === "quietweek306") return homeLike;   // h306: 🌙 the quiet week is lived at home — its row stands anywhere under your own roof (home or Hope House), not only at the bed
+  if (a.cat === "sleep" && a.id === "quietweek306") return homeLike && room !== "Bathroom";   // h306: 🌙 the quiet week is lived at home — its row stands anywhere under your own roof (home or Hope House), not only at the bed · h320: except the Bathroom (bath-only)
   if (a.cat === "sleep") return inRoom(place === "hopehouse" ? "Kids' Bedroom" : "Bedroom");
   if (a.cat === "shower") return inRoom("Bathroom");
   if (a.cat === "play"){
     if (a.id === "tv") return inRoom(place === "hopehouse" ? "Common Room" : "Living Room");
     if (a.id.indexOf("hangout194-") === 0) return inRoom(place === "hopehouse" ? "Common Room" : "Living Room");   // h194: hanging out happens where the couch is
     if (a.id === "kite") return place === "maple";
-    return true;   // games / meditate / sing — location-free
+    return playHere320(place, room, homeLike, oneRoomHome);   // h320: games / meditate / sing — only where play belongs (see the h320 header); through h319 they were location-free and the Play fold rode every sheet in the world
   }
   return true;   // tod-*, school (place-gated at registration), coverage, and anything unnamed: location-free
 }
@@ -57499,6 +59223,7 @@ function actHere162(a){
    keeps places with no shelf from showing an empty fold. */
 function actHere169(a){
   if (a.cat !== "travel") return false;
+  if (S.player.room === "Bathroom") return false;   // h320: 🚿 no place shelf stands in a Bathroom — the Bathroom renders Shower & Bath and bathroom rows only (the home194 call/invite rows and the record-a-video row leave the Bathroom with the rest; they stand whole in every other room of their place)
   if (a.id.indexOf("visit-") === 0) return false;
   if (a.id.indexOf("leave-") === 0) return S.player.place !== "home";   // h267: the 🏠 Head home doors ride this fold — only while away from the actual home (place "home", the residence-first home truth)
   if (a.id.indexOf("vac-book-") === 0 || a.id.indexOf("vac-luxe-") === 0 || a.id.indexOf("vac-spot-") === 0 || a.id === "vac-end") return false;
@@ -57543,8 +59268,12 @@ function actionsHTML(){
   });
   // h101: the 😈 Bad Actions fold (its existing gate: 5+) renders for
   // every age now — under 5 its body is the lock, in the h96 voice.
-  if (S.player.age >= 5) html += foldHTML("actions", "bad", "😈 Bad Actions", Stage2.badActionsHTML());   // Completion Stage 2 (D3)
-  else html += foldHTML("actions", "bad", "😈 Bad Actions", '<div class="act-grid"><button class="act-btn locked101" data-actlock="bad-actions" aria-disabled="true"><span class="ic">🔒</span><span>Bad Actions<span class="sub">Opens at age 5</span></span></button></div>');
+  // h320: but never in a Bathroom — the Bathroom renders Shower &
+  // Bath and bathroom rows only (see the h320 header at actHere162).
+  if (S.player.room !== "Bathroom"){
+    if (S.player.age >= 5) html += foldHTML("actions", "bad", "😈 Bad Actions", Stage2.badActionsHTML());   // Completion Stage 2 (D3)
+    else html += foldHTML("actions", "bad", "😈 Bad Actions", '<div class="act-grid"><button class="act-btn locked101" data-actlock="bad-actions" aria-disabled="true"><span class="ic">🔒</span><span>Bad Actions<span class="sub">Opens at age 5</span></span></button></div>');
+  }
   // h101/h130/h162: the Restock Fridge lock — registered only at 5+,
   // so under 5 it renders HERE as a lock instead of vanishing (a
   // home-fridge surface: not from a vacation stay, nor any room but
@@ -57854,12 +59583,25 @@ function meHTML(){
   // SKILLS' ONE HOME is the 👤 Player fold below: the general skills
   // (skillsFoldHTML) AND the toddler skills block (todBody) both live
   // there now, each exactly once — nothing lost in the move.
-  return marriageFamilyHTML() +
-    foldHTML("me", "char", "👽 " + esc(displayName152(p)), charBody) +   // h223: the Me card header reads the ONE everyday-name door, like the HUD and the name tag
+  // h324: 🧍 ONE ME CARD — every section below (the 💒 Marriage &
+  // Family card, the name header, 🏆 Achievements, the 👤 Player
+  // skills fold with the h285 starvation body bars + toddler block,
+  // the 💳 Linked kid card fold and the 💛 Foster Care fold) renders
+  // as a SECTION of the single combined card #me-card324 instead of
+  // separate floating cards (the .me324 CSS strips their own card
+  // chrome into divided sections). Every body, number, list, bar,
+  // door and handler inside is byte-identical; the Shortcuts237
+  // strips are NOT part of the combine — Shortcuts237.decorate still
+  // inserts them above this card exactly as shipped. The name
+  // header's icon is 👤 (person head) — the 👽 is gone from the tab.
+  return '<div class="card me324" id="me-card324">' +
+    marriageFamilyHTML() +
+    foldHTML("me", "char", "👤 " + esc(displayName152(p)), charBody) +   // h223: the Me card header reads the ONE everyday-name door, like the HUD and the name tag · h324: the header icon is 👤, not 👽
     foldHTML("me", "ach", "🏆 Achievements — " + (S.ach ? Ach.earnedCount() : 0) + "/42", S.ach ? Ach.cardHTML() : "") +
     foldHTML("me", "player", "👤 Player", (typeof Health !== "undefined" && Health.starveBodyHTML285 ? Health.starveBodyHTML285() : "") + skillsFoldHTML() + todBody) +   // h285: 🍽️ the starvation track's readout rides the 👤 Player fold — it renders ONLY while the track is live, so a fed life's fold is byte-identical
     giftBody +
-    (fosterBody ? foldHTML("me", "foster", "💛 Foster Care", fosterBody) : "");
+    (fosterBody ? foldHTML("me", "foster", "💛 Foster Care", fosterBody) : "") +
+    "</div>";
 }
 /* h102 — THE JOURNAL'S NEW DOOR: the Journal left the Me tab; tapping
    the HEADLINES ticker (h84 band) opens it here. The journal surface
@@ -57998,92 +59740,62 @@ function marriageFamilyHTML(){
   return html;
 }
 /* h31 M5: 📍 In the area — block 2 of Social, directly under the
-   roster card (moved from the bottom of the tab). */
+   roster card (moved from the bottom of the tab).
+   h325: 📍 "IN THE AREA" READS THE ROOM THE SCENE PAINTS — the
+   derivation below is REPLACED by the ONE painter read (see the
+   h325 header at the top of the file for the full census). The old
+   second query (a Presence-at-home filter over S.people, completed
+   by per-system Crowd patches for Residence / Maple / Pop277 /
+   Homeroom188 figures, then cut by the h67 exclusion of everyone
+   in Relationships or the family tree) is gone: it dropped the
+   household family the scene was painting (Mom, Dad, a sibling —
+   all tree people) and never consulted the pet at all. */
 function inAreaHTML(){
   var html = "";
-  var area;
-  if (S.player.place === "school"){
-    // School figures (teacher + classmates) are School-store records,
-    // NOT S.people entries, and carry no Presence record — so at school
-    // the "In the area" list derives from the SAME Crowd records the
-    // scene paints for the player's current room (one source of truth:
-    // whoever stands in this room in the scene is who Social lists).
-    area = Object.keys(Crowd.rooms[S.player.room] || {}).filter(function(id){ return id !== "player"; })
-      .map(function(id){ return personById(id); }).filter(function(p){ return !!p; });
-  } else {
-    area = S.people.filter(function(p){
-      var pr = Presence.map[p.id];
-      return pr && pr.place === "home" && pr.room === S.player.room;
+  // h325: WHO STANDS HERE = WHO THE SCENE PAINTS HERE. The painter's
+  // figure set for the player's current room is Crowd.rooms[room]:
+  // Crowd.sync fills it from the ONE Presence read (the household,
+  // housemates, visitors, the sitter — whoever Presence stands in
+  // this room), and the owning systems' syncCrowd doors fill it for
+  // the figures Presence does not carry (school, Residence, Maple,
+  // Pop277 residents, place staff). One read, every place, so this
+  // list and the scene can never disagree again. The h67
+  // one-person-one-section exclusion no longer applies to THIS
+  // list (the owner's h325 order: the panel names who is in the
+  // room — family included); the 🌳 Family and ❤️ Relationships
+  // sections themselves are untouched, and who counts as present
+  // for talking / interacting keeps its shipped Presence / talkTo
+  // reads — this build fixes the LIST's truth only.
+  var area = Object.keys(Crowd.rooms[S.player.room] || {}).filter(function(id){ return id !== "player"; })
+    .map(function(id){ return personById(id); }).filter(function(p){ return !!p; });
+  // h325: THE PET — the scene's pets carry no Presence record and
+  // no Crowd spot (paintPets86 derives them at paint time), so the
+  // list reads that same paint derivation: at home / Hope House a
+  // roaming pet stands in its owner's (the player's) current room,
+  // and a tank pet (PET_TANK86) stands in the pet home room
+  // (petHomeRoom86) only. A pet the scene shows in this room is a
+  // pet the panel names. Pets are not people — a name row only: no
+  // Talk door, no profile door (interaction gates untouched).
+  var pets325 = [];
+  if (S.fun && Array.isArray(S.fun.pets) && (S.player.place === "home" || S.player.place === "hopehouse")){
+    S.fun.pets.forEach(function(pt){
+      if (!pt) return;
+      if (typeof PET_TANK86 !== "undefined" && PET_TANK86[pt.type]){ if (S.player.room === petHomeRoom86()) pets325.push(pt); }
+      else pets325.push(pt);
     });
-    // Wave 6b: Residence figures (dorm mates, Hope House's people)
-    // carry no Presence record either — the same Crowd derivation
-    // completes the room list at home / on a visit.
-    if (typeof Residence !== "undefined" && S.house){
-      var seenIds = {};
-      area.forEach(function(p){ seenIds[p.id] = true; });
-      Object.keys(Crowd.rooms[S.player.room] || {}).forEach(function(fid){
-        if (fid === "player" || seenIds[fid] || !Residence.ownsFigure(fid)) return;
-        var fp3 = personById(fid);
-        if (fp3) area.push(fp3);
-      });
-    }
-    // Wave 10: Maple Street friends carry no Presence record either —
-    // the same Crowd derivation completes the room list at Maple.
-    if (typeof Maple !== "undefined" && S.crime){
-      var seenIds2 = {};
-      area.forEach(function(p){ seenIds2[p.id] = true; });
-      Object.keys(Crowd.rooms[S.player.room] || {}).forEach(function(fid){
-        if (fid === "player" || seenIds2[fid] || !Maple.ownsFigure(fid)) return;
-        var fp4 = personById(fid);
-        if (fp4) area.push(fp4);
-      });
-    }
-    // h277: 🌍 POPULATED AREAS — city residents carry a Presence
-    // record (Pop277's post-pass) but are not S.people entries, so
-    // the same Crowd derivation completes the room list at the
-    // public places: whoever stands in this room in the scene is
-    // who Social lists, with the Talk door, like any present person.
-    if (typeof Pop277 !== "undefined" && Pop277.ownsFigure){
-      var seenIds277 = {};
-      area.forEach(function(p){ seenIds277[p.id] = true; });
-      Object.keys(Crowd.rooms[S.player.room] || {}).forEach(function(fid){
-        if (fid === "player" || seenIds277[fid] || !Pop277.ownsFigure(fid)) return;
-        var fp277b = personById(fid);
-        if (fp277b) area.push(fp277b);
-      });
-    }
-    // h188: HOMEROOM — a playdate visitor stands in this room through
-    // Presence (Homeroom188's visit record), so the same Crowd
-    // derivation lists them here with the Talk door, like any guest.
-    if (typeof Homeroom188 !== "undefined" && Homeroom188.visitLive && Homeroom188.visitLive()){
-      var hvArea188 = Homeroom188.visitRec();
-      if (hvArea188 && Crowd.roomOf(hvArea188.cid) === S.player.room){
-        var seenIds188 = {};
-        area.forEach(function(p){ seenIds188[p.id] = true; });
-        if (!seenIds188[hvArea188.cid]){
-          var fp188 = personById(hvArea188.cid);
-          if (fp188) area.push(fp188);
-        }
-      }
-    }
   }
-  // h67: ONE person, ONE section — anyone in Relationships (or the
-  // family tree) never ALSO lists here. Relationships win; the
-  // exclusion applies at this one population point, all three
-  // derivations of the area list alike.
-  var relIds67 = {};
-  if (typeof Rel !== "undefined"){
-    Rel.rankedPeople().forEach(function(p){ relIds67[p.id] = true; });
-    Rel.treePeople().forEach(function(p){ relIds67[p.id] = true; });
-  }
-  area = area.filter(function(p){ return !relIds67[p.id]; });
   html += "<h3 style='margin:14px 0 4px'>📍 In the area</h3>";
-  html += area.length ? area.map(function(p){
+  var rows325 = area.map(function(p){
     return '<div class="rel-row"><div class="rel-face" style="background:' + esc(p.look.shirt) + '22">' + faceEmoji(p) + '</div>' +
       '<div class="rel-main"><div class="rel-name">' + esc(p.name) + '</div><div class="rel-sub">' + relationLabel(p, crowdSceneContext()) + " · right here with you</div></div>" +   // h299: the room list reads the ONE relation read — a partner standing here lists as her romance stage, not "Friend"
       '<button class="talk-btn" data-cmd="prof199-open-' + p.id + '" aria-label="View profile">👤</button>' +   // h199: door (c) — the same FULL LIFE CARD on every who's-here row
       '<button class="talk-btn" data-act="talk-' + p.id + '">💬 Talk</button></div>';
-  }).join("") : '<p class="muted">No one else is in this room right now.</p>';
+  }).join("");
+  rows325 += pets325.map(function(pt){
+    return '<div class="rel-row"><div class="rel-face" style="background:#ffb74d22">' + esc(PetCare.iconOf(pt)) + '</div>' +
+      '<div class="rel-main"><div class="rel-name">' + esc(pt.name) + '</div><div class="rel-sub">🐾 Your ' + esc(String(pt.type || "pet").toLowerCase()) + " · right here with you</div></div></div>";
+  }).join("");
+  html += rows325 ? rows325 : '<p class="muted">No one else is in this room right now.</p>';
   return html;
 }
 /* h220 — SERVICE ROLES: a job done FOR the household / the player,
@@ -58518,7 +60230,7 @@ function buildWorld(cfg){
   var state = {
     v: GAME_VERSION,
     player: {
-      id: "player", name: cfg.name, prefix: PREFIXES152.indexOf(cfg.prefix) >= 0 ? cfg.prefix : "", lastName: typeof cfg.lastName === "string" ? cfg.lastName.trim() : "", nickname: typeof cfg.nickname === "string" ? cfg.nickname.trim() : "",   // h152: form D identity — First name stays the record's name; prefix/lastName/nickname ride beside it (absent on Quick Life cfgs = the defaults)
+      id: "player", name: cfg.name, lastName: typeof cfg.lastName === "string" ? cfg.lastName.trim() : "", nickname: typeof cfg.nickname === "string" ? cfg.nickname.trim() : "",   // h152: form D identity — First name stays the record's name; lastName/nickname ride beside it (absent on Quick Life cfgs = the defaults). h322: no prefix field — the creator's Prefix pick is removed; an old save's stored prefix is simply never read again
       gender: cfg.gender, age: age, look: look,
       placeRec: cfg.placeRec || rollPlace(),
       origin: origin.id,
@@ -58819,10 +60531,12 @@ function enterLife(state){
   dealWorldCars219();   // h219: the ONE world-car assignment door — the same entry point deals each eligible world adult their car (or their one no-car mark, car219u), on the person's own record as p.vehicle {model, color} (see WorldCars219)
   // h152: the identity fields take h44-style absent-field defaults on
   // entry — a pre-h152 save (single name only) enters with First =
-  // its saved name and empty prefix/lastName/nickname; its look takes
+  // its saved name and empty lastName/nickname; its look takes
   // the normalizeLook defaults above (Brown / Regular / Average).
   // No crash, no forced rename.
-  if (PREFIXES152.indexOf(S.player.prefix) < 0) S.player.prefix = "";
+  // h322: the prefix is gone from the creator and is never read
+  // again — a stored prefix value on an old save's record is carried
+  // untouched and simply never renders. No migration, no save break.
   if (typeof S.player.lastName !== "string") S.player.lastName = "";
   if (typeof S.player.nickname !== "string") S.player.nickname = "";
   // h223: ONE NAME, EVERYWHERE — the entry reconciliation. The player
@@ -58987,6 +60701,7 @@ function enterLife(state){
   if (isFresh201 && typeof Piggy74 !== "undefined") Piggy74.settleStart();   // h74: a walletless life's starting cash settles into the piggy bank · h149 (BH-04): a RESTORED life skips this settle — loadSave + the entry canonicalization + loadMoneyFromSave have already restored the saved containers exactly (S.cash / S.bank.bank / S.bank.piggy74), and settleStart cannot tell dealt starting cash from restored cash, so on Keep-Life it moved every saved cash dollar into the piggy; a fresh life's settle is unchanged
   if (typeof PreReg72 !== "undefined") PreReg72.check();   // h72: a life that STARTS at preschool age gets the registration pop-up
   runEntryQueue(isFresh201);   // Parity A Stage 3: the played entry sequence, through the ONE modal queue
+  if (typeof School !== "undefined" && School.rearmMorning326) School.rearmMorning326();   // h326: a school-morning choice presented in a previous session and lost to the reload re-arms here, at the entry school-door seat — the live tick re-presents it inside the school window (see School.rearmMorning326)
   // Parity D Stage 2: the file's startGame wrapper — a NEW life (never
   // a save-load) opens with sfx('win') and the music start.
   if (isFresh201){ sfx("win"); if (!musicOff81()) startMusic81(); }
@@ -59089,12 +60804,13 @@ function cfPaint(){
 }
 /* h152 — the live ID card (form D): it reads the form's own fields
    plus the look record, so every keystroke and pick lands on the
-   card exactly as typed. The formal name (Prefix First Last) lives
-   here; everyday displays elsewhere read the nickname/first name. */
+   card exactly as typed. The formal name (First Last — h322: no
+   prefix) lives here; everyday displays elsewhere read the
+   nickname/first name. */
 function cfIdCard152(){
   var nameEl = document.getElementById("cf-id-name"); if (!nameEl) return;
-  var pre = document.getElementById("cf-prefix"), first = document.getElementById("cf-name"), last = document.getElementById("cf-last"), nick = document.getElementById("cf-nickname");
-  var rec = { prefix: pre ? pre.value : "", name: first ? first.value.trim() : "", lastName: last ? last.value.trim() : "", nickname: nick ? nick.value.trim() : "" };
+  var first = document.getElementById("cf-name"), last = document.getElementById("cf-last"), nick = document.getElementById("cf-nickname");
+  var rec = { name: first ? first.value.trim() : "", lastName: last ? last.value.trim() : "", nickname: nick ? nick.value.trim() : "" };
   nameEl.textContent = formalName152(rec) || "Your Name";
   document.getElementById("cf-id-goes").textContent = "Goes by: " + (rec.nickname || rec.name || "—");
   document.getElementById("cf-id-eyes").textContent = "Eyes: " + CF.look.eyeColor + " • Build: " + CF.look.build;
@@ -59115,8 +60831,7 @@ function cfSyncIdentity152(){
 }
 function cfRandomAll152(){
   // h152: Randomize EVERYTHING — name + identity + looks in one tap
-  var pre = document.getElementById("cf-prefix");
-  if (pre) pre.value = pick(CF.gender === "girl" ? ["", "", "Ms.", "Mrs.", "Miss", "Dr."] : ["", "", "Mr.", "Dr."]);
+  // (h322: the prefix dice is gone with the Prefix pick itself)
   cfRandomName();
   var last = document.getElementById("cf-last"); if (last) last.value = pick(TOWN_LAST);
   cfSyncNick209();   // h209: was a coin flip (blank or the first name) — the nickname now follows the dealt first name like everywhere else
@@ -59136,25 +60851,12 @@ function cfRandomName(){
   cfSyncNick209();   // h209: the nickname follows the dealt first name (Randomize + Randomize BOTH ride this door)
   cfIdCard152();   // h152: the card follows the dice
 }
-function cfRenderDealt(){
-  // h291: 🎲 THE SITUATION IS DEALT, NOT PICKED — AND NOT SHOWN.
-  // The family situation (parents, siblings, home, means) is dealt
-  // by the game and revealed only when the life starts, on the
-  // shipped born-into sheet. The creator renders the face-down
-  // card: no origin, no money, no parent names — and the
-  // parent-name fields stay hidden (createFromForm passes no
-  // names; buildWorld deals them at birth). CF.dealt still rolls
-  // when the form opens, exactly as shipped — it is simply never
-  // shown here any more.
-  document.getElementById("cf-dealt").innerHTML =
-    "<div style=\"font-weight:900\">🎲 Your family — a surprise until you're born</div>" +
-    "<div style=\"margin:2px 0\">You don't get to see who your parents are, whether you have brothers or sisters, what your home is, or what your family has — not yet. All of it is dealt the moment your life begins, and some babies are born into a family that already lives in Aquora. You'll meet them when you arrive.</div>" +
-    '<div class="muted" style="margin-top:4px">No picking, no peeking, no re-rolls. The family is dealt — at birth.</div>';
-  document.getElementById("cf-mom-field").hidden = true;
-  document.getElementById("cf-dad-field").hidden = true;
-  var note = document.getElementById("cf-parent-note");
-  if (note) note.textContent = "🎲 Your parents' names are part of the surprise — you'll learn them when you're born.";
-}
+/* h323: cfRenderDealt is REMOVED with the creator's beginning
+   information panels — the face-down family card it painted no
+   longer renders anywhere in the creator. The deal itself is
+   untouched: CF.dealt still rolls when the form opens
+   (initCreateForm), createFromForm still passes no parent names,
+   and buildWorld still deals the family at birth (h291). */
 function cfRenderPlace(){
   var cSel = document.getElementById("cf-country");
   cSel.innerHTML = COUNTRIES.map(function(c){
@@ -59192,22 +60894,12 @@ function cfPlaceLine(){
   var p = cfPlaceSelection();
   document.getElementById("cf-place-line").textContent = "📍 This life will be set in " + p.city + ", " + p.state + ", " + p.country + " — your schools are named for it, the local news is written there, and dating distances are measured in it.";
 }
-function cfRenderPath(){
-  var el = document.getElementById("cf-path");
-  if (CF.age < 5){
-    el.innerHTML = '<div class="dealt-card">🏠 <b>Home path</b> — too little for school or work: this life starts at home, growing up. The 🎒 School path begins at age 5, and the adult paths open at 18.</div>';
-    CF.path = "home"; return;
-  }
-  if (CF.age < 18){
-    el.innerHTML = '<div class="dealt-card">🎒 <b>School path</b> — every school-age life starts here: enroll, attend, graduate by 18. The adult paths (🎓 College, 💼 Job Hunting, ⭐ Fame, ✍️ Author, 🏠 Family) open at 18.</div>';
-    CF.path = "school"; return;
-  }
-  if (["home","school"].indexOf(CF.path) >= 0) CF.path = "job";
-  el.innerHTML = '<p class="muted" style="margin:0 0 8px">Pick what this life is about — it sets your opening objective and first Day Card prompts. It can evolve later.</p>' +
-    PATHS43.filter(function(p){ return p.adult; }).map(function(p){
-      return '<button type="button" class="pick-card' + (CF.path === p.id ? " on" : "") + '" data-path="' + p.id + '"><span class="who">' + p.icon + '</span><span><b>' + esc(p.label) + "</b><br><span class=\"muted\">" + esc(p.desc) + "</span></span></button>";
-    }).join("");
-}
+/* h323: cfRenderPath is REMOVED with the creator's path panel —
+   with the creator's age pinned at 0 (h291) it only ever painted
+   the Home-path information card, and nothing read CF.path
+   (createFromForm hardcodes pathId "home", exactly as shipped).
+   PATHS43 / pathDef43 stand untouched — the game's own path
+   surfaces (My Story, the path-set announce) still read them. */
 function cfRenderKids(){
   document.getElementById("cf-kids-sec").hidden = CF.age < 13;
   document.getElementById("cf-kids-body").hidden = !CF.kidsOn;
@@ -59231,9 +60923,10 @@ function cfAgeChanged(){
   // newborn, on the home path, in the shipped baby grain.
   CF.age = 0;
   var av291 = document.getElementById("cf-age-val"); if (av291) av291.textContent = "0";
-  var lv291 = document.getElementById("cf-living");
-  if (lv291) lv291.textContent = "🏠 Home — a newborn baby • carried everywhere, sleeping in the crib, with your family — whoever they turn out to be";
-  cfRenderPath(); cfRenderKids(); cfRenderLookRows(); cfPaint();
+  // h323: the Home line (cf-living) and the path card (cfRenderPath)
+  // are gone with the creator's beginning information panels — the
+  // age pin itself is byte-identical: every life still starts at 0.
+  cfRenderKids(); cfRenderLookRows(); cfPaint();
 }
 function initCreateForm(){
   // the deal + the place roll happen as the creator opens (the file
@@ -59245,8 +60938,6 @@ function initCreateForm(){
   var nameEl = document.getElementById("cf-name");
   if (!nameEl.value) nameEl.value = "Alex";
   cfSyncNick209();   // h209: the dealt default name lands in the nickname field too — the two fields open as one name
-  document.getElementById("cf-mom-name").value = pick(GIRL_NAMES);
-  document.getElementById("cf-dad-name").value = pick(BOY_NAMES);
   document.getElementById("cf-country-custom").value = "";
   document.getElementById("cf-state-custom").value = "";
   document.getElementById("cf-city").value = CF.city;
@@ -59259,7 +60950,7 @@ function initCreateForm(){
     wireCreator();
   }
   document.querySelectorAll("#cf-gender-cards .pick-card").forEach(function(b){ b.classList.toggle("on", b.dataset.g === CF.gender); });
-  cfRenderLookRows(); cfRenderDealt(); cfRenderPlace();
+  cfRenderLookRows(); cfRenderPlace();   // h323: no cfRenderDealt — the dealt-family card is removed with the creator's beginning panels; CF.dealt above still rolls exactly as shipped
   cfAgeChanged();
 }
 function segWire(id, fn){
@@ -59298,7 +60989,6 @@ function wireCreator(){
   document.getElementById("cf-rand-all").addEventListener("click", cfRandomAll152);
   document.getElementById("cf-name").addEventListener("input", cfSyncNick209);   // h209: registered ahead of the card painter, so each keystroke syncs the nickname first, then paints
   ["cf-name","cf-last","cf-nickname"].forEach(function(id){ document.getElementById(id).addEventListener("input", cfIdCard152); });
-  document.getElementById("cf-prefix").addEventListener("change", cfIdCard152);
   document.getElementById("cf-eyecolor").addEventListener("change", function(){ CF.look.eyeColor = this.value; cfPaint(); });
   document.getElementById("cf-build").addEventListener("change", function(){ CF.look.build = this.value; cfPaint(); });
   document.getElementById("cf-height").addEventListener("change", function(){ CF.look.height = this.value; cfPaint(); });
@@ -59349,11 +61039,9 @@ function wireCreator(){
   document.getElementById("cf-age").addEventListener("input", cfAgeChanged);
   document.getElementById("cf-age-min").addEventListener("click", function(){ document.getElementById("cf-age").value = 1; cfAgeChanged(); });
   document.getElementById("cf-age-max").addEventListener("click", function(){ document.getElementById("cf-age").value = 100; cfAgeChanged(); });
-  document.getElementById("cf-path").addEventListener("click", function(e){
-    var b = e.target.closest("[data-path]"); if (!b) return;
-    CF.path = b.dataset.path;
-    cfRenderPath();
-  });
+  /* h323: the cf-path click door is removed with the path panel —
+     nothing rendered a [data-path] pick in the creator any more
+     (createFromForm's pathId stays "home", as shipped). */
   document.getElementById("cf-kid-add").addEventListener("click", function(){
     if (CF.kids.length >= 3) return;
     CF.kids.push({ age: 0, gender: "boy", link: "bio" });
@@ -59402,7 +61090,7 @@ function createFromForm(){
   var name = document.getElementById("cf-name").value.trim();
   if (!name) name = pick(CF.gender === "girl" ? GIRL_NAMES : BOY_NAMES);
   var cfg = {
-    name: name, prefix: document.getElementById("cf-prefix").value, lastName: document.getElementById("cf-last").value.trim(), nickname: document.getElementById("cf-nickname").value.trim(),   // h152: form D's identity fields ride the cfg into buildWorld
+    name: name, lastName: document.getElementById("cf-last").value.trim(), nickname: document.getElementById("cf-nickname").value.trim(),   // h152: form D's identity fields ride the cfg into buildWorld (h322: no prefix — the pick is removed)
     age: age, gender: CF.gender, orientation: CF.orientation,
     look: Object.assign({}, CF.look), placeRec: cfPlaceSelection(),
     origin: CF.dealt,
