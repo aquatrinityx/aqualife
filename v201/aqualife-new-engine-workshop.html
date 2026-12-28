@@ -273,7 +273,93 @@
          the other way round. Presentation only: the Announce lane's
          queue, lifetime, pacing and journal are untouched (see the
          h335 header at renderToasts). */
-      #toasts{ flex:0 1 auto; min-height:0; pointer-events:auto; display:flex; flex-direction:column; gap:5px; padding:2px 12px; margin:0 0 2px; max-height:38dvh; overflow-y:auto; overflow-x:hidden; position:relative; z-index:1; -webkit-overflow-scrolling:touch; }
+      /* h349 — 🔔 MENU IN FRONT, NOTIFICATIONS BEHIND IT, ALL THE WAY
+         UP TO THE TOP (the owner's order, Dec 28 2026, from live play
+         on h348 — his screenshot: a fresh Day 1 life, the Actions
+         panel open showing the sitter card + Eat + Sleep folds, and
+         BELOW the panel the h335 stack printing five cards in a row.
+         His words: "I want the menu items to show up on the bottom
+         still, but to be on top of the notifications, like behind it.
+         Make the menu the first row, but always have the notifications
+         behind it, all the way up to the top.")
+         CENSUS (read from the shipped h348 code, never assumed):
+         (1) h335's seat as shipped — #toasts sits in the flex column
+             after #sheet and directly above #dockwrap60: flex:0 1
+             auto, max-height 38dvh, overflow-y:auto,
+             pointer-events:auto, position:relative, z-index:1 against
+             #sheet z-index:20 and #dockwrap60 z-index:30; cards stand
+             newest first, snapshotted at presentation by
+             Announce.present335 (h313 live-balance reads), runtime
+             stack capped at 200 (stack335). In that seat the stack
+             prints as a separate block BELOW an open panel — the
+             owner's screenshot state (measured on the shipped page,
+             see the h349 header at renderToasts).
+         (2) THE COLUMN — #screen-game is the play column: #hud,
+             #call-root, #scene-head, #stage, then the leftover column
+             under the scene (#spacer, the sheet seat, the stack's old
+             seat), then #dockwrap60 at the foot. "THE TOP" IS NAMED
+             HERE: the top of the leftover column under the scene —
+             the bottom edge of #stage. The stack's new box starts
+             exactly there and runs DOWN the whole leftover column to
+             the column's foot: it is the column's flex grower
+             (flex:1 1 auto, taking the open space #spacer used to
+             hold — while it is non-empty #spacer yields to it, see
+             the h349 block after the h200 block below), and a
+             self-compensating negative bottom margin (the sheet's
+             54dvh cap + the dock's height) extends its box behind
+             the sheet and the dock to the foot WITHOUT moving either
+             one — a flex item's negative margin is absorbed by its
+             own grow, so the sheet and the dock keep their exact
+             shipped seats while the stack's box passes behind them.
+         (3) LAYERING — unchanged values, now load-bearing: the stack
+             rides z-index:1 while the menu sheet (z-index:20) and the
+             dock stack (z-index:30) layer ABOVE it, so the menu is
+             the front row at the bottom and the notifications stand
+             BEHIND it: cards fill the open space above the menu all
+             the way up to the scene, the cards the column runs out of
+             room for slide behind the sheet and the dock (simply
+             behind them, exactly as the owner described), and the
+             stack scrolls inside itself so a standing card can be
+             scrolled up into the open space. The stack never covers
+             the menu, the scene's interactive figures (it starts
+             below #stage and never overlaps it), or the dock.
+             Pointer behaviour: pointer-events:auto as shipped, for
+             its own scroll — the band it visibly occupies held only
+             #spacer's empty flex before, and every surface it passes
+             behind hit-tests above it, so it never eats a tap meant
+             for the menu, the scene, or the dock. The shipped stack
+             was scrollable display; it stays scrollable display.
+         (4) THE SHEET'S SEATS — openSheet seats the panel in-flow
+             under the scene (h317); on the phone layout the ⚡
+             Actions panel is .inflow184 (flex:1, cap lifted, h184 /
+             h200) and every other sheet is classic (the h158 guard:
+             stage aspect, #spacer flexes). While the stack stands,
+             the inflow sheet would flex against the stack for the
+             same leftover — so at this one seat, while #toasts is
+             non-empty, the inflow sheet keeps the exact content
+             height it had under h348 (flex:0 1 auto, the 54dvh cap;
+             the h349 block after the h200 block below) and the stack
+             takes the leftover. The phone seat (.phone230, h317 /
+             h333) keeps its shipped geometry exactly: while it owns
+             the panel the stack rides its h335 cap in its new seat
+             above the sheet, so the sheet's height is the shipped
+             height to the pixel (the same h349 block).
+         BUILD — one system: the stack's seat and layer ONLY (see
+         the h349 header at renderToasts). In the DOM #toasts moves
+         to directly after #spacer, before #sheet — the head of the
+         leftover column. Presentation semantics byte-identical:
+         Announce.present335 snapshot-at-presentation, h313
+         live-balance reads, newest-first order, the 200 cap,
+         held245 flush order and the pacing law all stand — only
+         WHERE the stack paints changed. When no sheet/menu is open
+         the stack still shows in its column space exactly as this
+         seat defines (it fills the leftover column above the dock —
+         the layer doesn't vanish with the menu). An empty stack
+         still takes no room at all (:empty), and with an empty
+         stack every yield rule below disengages, so the rest-state
+         column is byte-identical to h348. */
+      #toasts{ flex:1 1 auto; min-height:0; pointer-events:auto; display:flex; flex-direction:column; gap:5px; padding:2px 12px; margin:0 0 calc(-54dvh - 100px); overflow-y:auto; overflow-x:hidden; position:relative; z-index:1; -webkit-overflow-scrolling:touch; }
+      #toasts .toast{ flex:none; }
       #toasts:empty{ display:none; }
       #sheet{ position:relative; z-index:20; }
       #dockwrap60{ position:relative; z-index:30; }
@@ -1463,6 +1549,26 @@
         #sheet.inflow184{ flex:1 1 auto; max-height:none; }
         #sheet.inflow184 #panel{ flex:1 1 auto; }
       }
+      /* h349 (phone layout only, the h200 block's own scope) — the
+         yield rules of the stack's new seat (see the h349 header at
+         #toasts): while the notification stack holds standing cards,
+         (a) #spacer yields the leftover column to it (flex:0) — the
+         stack is the column's flex grower at this seat, on every
+         sheet state and with no sheet open; (b) the in-flow ⚡
+         Actions sheet keeps the exact content height it had under
+         h348 (flex:0 1 auto, the 54dvh cap) instead of flexing
+         against the stack for the same leftover; (c) while the
+         .phone230 phone seat owns the panel, the stack rides its
+         h335 cap (flex:0 1 auto, max-height 38dvh, no negative
+         margin), so the phone sheet's height is its shipped height
+         to the pixel. With an empty stack (:empty, display:none)
+         every rule here disengages and the h200 geometry stands
+         exactly as shipped. */
+      @media (max-width: 1023px){
+        #screen-game:has(#toasts:not(:empty)) #spacer{ flex:0 0 auto; }
+        #screen-game:has(#toasts:not(:empty)) #sheet.inflow184{ flex:0 1 auto; max-height:54dvh; }
+        #screen-game:has(#sheet.phone230:not([hidden])) #toasts{ flex:0 1 auto; max-height:38dvh; margin:0 0 2px; }
+      }
       @media (min-width: 1024px){
         #app:has(#screen-game:not([hidden])){ max-width:1560px; }
         #screen-game{
@@ -1479,7 +1585,7 @@
           grid-column:2; grid-row:4 / 7; min-height:0; max-height:none;
           margin:0 8px 4px 0; border:2px solid var(--line); border-radius:20px;
         }
-        #toasts{ grid-column:1; grid-row:5 / 7; align-self:stretch; max-height:none; }   /* h335: on the wide layout the stack fills the open column under the stage (rows 5–6), above the dock (row 7), scrolling inside itself; the rail sheet (column 2) and the dock layer above it exactly as on the phone seat */
+        #toasts{ grid-column:1; grid-row:5 / 7; align-self:stretch; max-height:none; margin:0; }   /* h335: on the wide layout the stack fills the open column under the stage (rows 5–6), above the dock (row 7), scrolling inside itself; the rail sheet (column 2) and the dock layer above it exactly as on the phone seat · h349: this grid seat stands as shipped — it already IS the h349 seat on this layout (the head of the leftover column under the scene, the rail sheet and the dock in front of / below it in their own columns and rows); only the phone seat’s negative bottom margin is retired here, since a grid row needs no extension to pass behind the dock */
         /* h207: the #ticker grid seat (column 1, row 6) is retired with the ticker — the row is auto-sized and collapses empty; the dock keeps row 7 exactly as before. */
         #spacer{ display:none; }
         #dockwrap60{ display:contents; }
@@ -1882,18 +1988,28 @@
              #sheet, directly above #dockwrap60 (see its seat
              below); this under-scene band now stands empty. -->
         <div id="spacer"></div>
+        <!-- h335 (owner's order, Dec 27 2026): the ONE notification
+             stack (#toasts) sat after #sheet — in the bottom open
+             space between the sheet zone and the bottom dock — as a
+             vertically scrollable stack the player can scroll
+             through; the sheet above it and the dock below it layer
+             over it (see the h335 CSS at #toasts). It left the
+             under-scene band it held since h84. h349 (owner's order,
+             Dec 28 2026): the element moves HERE — to the head of the
+             leftover column under the scene, directly after #spacer
+             and before #sheet — where it is the column's flex grower
+             BEHIND the menu: its cards fill the open space above the
+             menu all the way up to the scene, and its box extends
+             behind the sheet and the dock to the column's foot (see
+             the h349 CSS header at #toasts). The menu is the front
+             row; the notifications stand behind it, all the way up
+             to the top. -->
+        <div id="toasts" aria-live="polite"></div>
         <div id="sheet" hidden>
           <button id="sheet-handle" aria-label="Close menu"><i></i></button>
           <div id="panel"></div>
         </div>
-        <!-- h335 (owner's order, Dec 27 2026): the ONE notification
-             stack (#toasts) sits HERE — in the bottom open space
-             between the sheet zone and the bottom dock — as a
-             vertically scrollable stack the player can scroll
-             through; the sheet above it and the dock below it layer
-             over it (see the h335 CSS at #toasts). It left the
-             under-scene band it held since h84. -->
-        <div id="toasts" aria-live="polite"></div>
+
         <!-- h207 (owner's order, Dec 21 2026): the HEADLINES ticker
              is DELETED — the strip that sat here (above the money
              strip) is gone, its posting lane is closed, and no
@@ -1934,7 +2050,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h348";
+var BUILD_STAMP = "v201-h350";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -3918,6 +4034,225 @@ function liveBalance313(txt){
    18+ <dialog> gate) — attested over, never "fixed".
    (stamp v201-h335)
    ===================================================================== */
+
+/* =====================================================================
+   h349 — 🔔 MENU IN FRONT, NOTIFICATIONS BEHIND IT, ALL THE WAY UP
+   TO THE TOP (the owner's order, Dec 28 2026, from live play on
+   h348 — his screenshot: a fresh Day 1 life, the Actions panel open
+   showing the sitter card + Eat + Sleep folds, and BELOW the panel
+   the h335 stack printing five cards in a row — the sitter watch
+   line, the knock line, the $20 sitter payment, the FIRST
+   BABYSITTER card, the +$10 daily bonus. His words: "I want the
+   menu items to show up on the bottom still, but to be on top of
+   the notifications, like behind it. Make the menu the first row,
+   but always have the notifications behind it, all the way up to
+   the top.")
+
+   CENSUS (read from the shipped h348 code, never assumed):
+   (1) h335's SEAT AS SHIPPED — #toasts sits in the flex column
+       after #sheet, directly above #dockwrap60: flex:0 1 auto,
+       max-height 38dvh, overflow-y:auto, pointer-events:auto,
+       position:relative, z-index:1 against #sheet z-index:20 and
+       #dockwrap60 z-index:30; the stack is vertically scrollable,
+       newest first, cards snapshotted at presentation via
+       Announce.present335 (h313 live-balance reads), runtime stack
+       capped at 200 (Announce.stack335). Measured on the shipped
+       page at 412×915 with the owner's state staged (Actions panel
+       open, the five-card sitter burst standing): stage 80–295,
+       sheet 295–511, #toasts 511–830 as a separate block BELOW the
+       panel (its content scrolling, 428 over a 319 box), dock
+       832–915 — the screenshot's layout, exactly.
+   (2) THE LAYOUT COLUMN — #screen-game (position:relative,
+       height:100%, overflow:hidden) stacks #hud, #call-root,
+       #scene-head, #stage, #spacer, #sheet, #toasts, #dockwrap60.
+       The scene's seat: #stage under the HUD rows; the panel seat:
+       h317's in-flow sheet under the scene (on the phone layout
+       the ⚡ Actions panel is .inflow184 — flex:1, cap lifted,
+       h184/h200 — and every other sheet is classic under the h158
+       guard, stage aspect + #spacer flexing; the phone seat is
+       #sheet.phone230, h317/h333). "THE TOP" IS NAMED HERE: the
+       top of the leftover column under the scene — the bottom
+       edge of #stage. The stack's new box starts exactly there
+       and runs down the whole leftover column to the column's
+       foot, behind the sheet (z-index:20) and the dock
+       (z-index:30) at the shipped z-order values.
+   (3) HOW THE SHEET OPENS OVER THAT COLUMN — openSheet seats the
+       panel in-flow at the leftover column's foot, above the dock;
+       an open classic sheet leaves #spacer flexing between the
+       stage and the sheet (the column's open space), while an open
+       inflow Actions sheet flexes to fill the leftover itself. At
+       the stack's new seat the yield rules keep every seat honest
+       (the h349 block after the h200 block, phone layout only):
+       while #toasts is non-empty, #spacer yields the leftover to
+       the stack (flex:0), the inflow sheet keeps the content
+       height it had under h348 (flex:0 1 auto, the 54dvh cap), and
+       while the .phone230 phone seat owns the panel the stack
+       rides its h335 cap so the phone sheet's height is its
+       shipped height to the pixel. Taps: the stack is
+       pointer-events:auto for its own scroll, but every surface it
+       passes behind paints AND hit-tests above it (the sheet at
+       z-index:20, the dock at z-index:30, the stack at z-index:1),
+       so it never eats a tap meant for the menu, the scene, or the
+       dock; the band it visibly occupies held only #spacer's empty
+       flex before. The shipped stack was scrollable display; it
+       stays scrollable display.
+
+   BUILD — one system: the notification stack's seat and layer.
+   #toasts moves in the DOM to the head of the leftover column
+   (directly after #spacer, before #sheet) and renders as a layer
+   BEHIND the sheet/menu within the play column: it is the
+   column's flex grower (flex:1 1 auto, z-index:1), its box
+   starting at the named top — the scene's bottom edge — and a
+   self-compensating negative bottom margin (the sheet's 54dvh
+   cap + the dock's height) extends that box behind the sheet and
+   the dock all the way to the column's foot, without moving
+   either one (a flex item's negative margin is absorbed by its
+   own grow, so the sheet and dock keep their exact shipped
+   seats). Cards flow newest-first from the named top: they fill
+   the open space above the menu all the way up to the scene, the
+   cards the column runs out of room for pass behind the menu —
+   any part of a card hidden behind the menu is simply behind it,
+   exactly as the owner described — and the stack scrolls inside
+   itself so a standing card can be scrolled up into the open
+   space. The menu/sheet renders IN FRONT of the stack at all
+   times; the stack never covers the menu, the scene's
+   interactive figures (its box starts below #stage and never
+   overlaps it), or the dock. On the wide layout the stack's h335
+   grid seat already is this seat (the open column under the
+   stage, the rail sheet and the dock in front of / below it), so
+   it stands as shipped with only the negative margin retired.
+   When no sheet/menu is open, the stack still shows in its
+   column space exactly as this seat defines — it fills the
+   leftover column above the dock; the layer doesn't vanish with
+   the menu. An empty stack still takes no room (:empty), and
+   with an empty stack every yield rule disengages, so the
+   rest-state column is byte-identical to h348.
+   Presentation semantics byte-identical: Announce.present335
+   snapshot-at-presentation, h313 live-balance reads, newest-first
+   order, the 200 cap, held245 flush order and the pacing law all
+   stand — renderToasts, present335 and the whole Announce lane are
+   untouched; only WHERE the stack paints changed. No other surface
+   moves: scene, dock, phone seat (h317/h333), PopQ sheets and
+   modals are byte-identical in seat and z-order relative to each
+   other except the stack's own placement. NO new saved fields.
+
+   PROOF (driven on the real page in the build rig, __err201 empty,
+   zero console errors): (a) the h348 control above — the staged
+   burst prints BELOW the panel as a separate block; (b) on h349
+   the same burst with the panel open: the stack's box starts at
+   the named top (its top = the scene's bottom edge) and extends
+   behind the sheet and the dock to the column's foot, the
+   sheet's box overlaps the stack's lower cards with the sheet
+   painted in front, and the newest cards stand visible in the
+   open space above the menu, up to the scene; (c) the same burst
+   with NO panel open: the stack fills the leftover column above
+   the dock, per the no-menu rule above; (d) card CONTENT
+   byte-identical to the control for the same burst (same snapshot
+   text, same order, same live balances — #toasts innerHTML equal
+   across the two builds); (e) taps still land: elementFromPoint at
+   the sheet's centre returns the sheet, at the dock's centre the
+   dock, at the scene's centre the scene, with the stack full;
+   (f) an existing save loads and plays clean (the page boots to
+   the start screen with the stamp reading v201-h349 and __err201
+   empty; the save doors are untouched by this build).
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings →
+   Data & Save toggle ON by default, explicit OFF = zero pings
+   (owner, Nov 9 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is
+   named and attested over, never acted on. (2) GAME_VERSION 201
+   and SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved
+   fields. (3) BUILD_STAMP bumps exactly once, h348 → h349
+   (BUILD_STAMP + this changelog entry; the Settings version row is
+   dynamic — it reads BUILD_STAMP and so reads h349). (4) ONE
+   MOVING PART — the notification stack's seat + layer only;
+   everything h316–h348 stands as built and LIVE on the test copy
+   (h329's residence-shelf gate, h335's notification CONTENT and
+   presentation semantics — only its seat/layer moves here —
+   h336's auto-open Actions, h338's post-fight choices incl.
+   dead338, h340's named deals + email incl. dealBrand340, h341's
+   Fame star incl. star341, h343's Creator Life app, h344's
+   one-status read, h345's dorm section, h346's Crew & Guards move,
+   h347's setup asks incl. lockType, h348's dorm fridge restock).
+   The audit's "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed".
+   (stamp v201-h349)
+   ===================================================================== */
+/* =====================================================================
+   h350 — 🔕 THE "WHY:" LINE COMES OFF THE NOTIFICATION CARDS (the
+   owner's order, Dec 28 2026, 10:16 AM, from live play on h348 —
+   his screenshot: three notification cards in a row — "🤲 Mika Ali
+   picks you up and carries you to the Kitchen." / "…to the
+   Bedroom." / "…to the Bathroom." — each carrying a second sub-line
+   "↳ Why: 🚪 Change Rooms". His words: "Remove the why under the
+   notifications.")
+
+   CENSUS (read from the shipped h349 code, never assumed): (1) the
+   notification card's Why sub-line is composed in ONE place —
+   renderToasts, from the stack snapshot's cause field (sc335.cause,
+   copied from the announcement's cause by Announce.present335 at
+   its presentation moment). (2) The same "↳ Why:" wording renders
+   on OTHER surfaces through SEPARATE renders, none of them shared
+   with renderToasts: the Journal (journalLineHTML102 and the two
+   inline journal renders, reading j.cause off S.journal entries),
+   the SceneMoment106 on-scene pop-up card (reading e.cause — h143
+   folded the line into that surface on purpose), and the Wywo
+   "While You Were Out" modal (reading it.why). All are OUT of
+   scope and stand byte-identical. (3) What remains of the card once
+   the line is gone: the headline (annLine75 icon + text, with the
+   h313 live-balance tail already resolved into the snapshot text
+   by present335) inside the shipped .toast box — its padding
+   (7px 12px) never assumed the sub-line; the .why span was
+   display:block with a 1px top margin, so removing the span closes
+   the card up with no residual gap.
+
+   BUILD — one system: the notification card render. renderToasts
+   no longer appends the "↳ Why: …" span. The announcement DATA is
+   untouched — present335 still snapshots cause onto stack335,
+   Announce.post callers still pass cause, the journal still
+   records it, and every other consumer (Journal, SceneMoment106,
+   Wywo) reads it exactly as shipped; only the toast card stops
+   printing it. Card headline, live-balance line, order,
+   snapshot-at-presentation semantics (present335), and h349's
+   seat/layer are byte-identical apart from the removed line. NO
+   new saved fields.
+
+   PROOF: (a) the h349 control renders the owner's burst (room-change
+   carries + a money announcement) WITH the Why line; (b) on h350
+   the same burst renders headline (+ balance line where one stands)
+   with NO Why line anywhere in the #toasts stack and the card boxes
+   closed up (no .why element, no residual sub-line space); (c) the
+   Journal still prints its ↳ Why lines from the same entries,
+   byte-identical to the control; (d) h349's layering unchanged
+   (#toasts seat/layer CSS untouched — stack behind the menu, top at
+   the scene's bottom edge); (e) an existing save loads and plays
+   clean, __err201 empty, zero console errors.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings →
+   Data & Save toggle ON by default, explicit OFF = zero pings
+   (owner, Nov 9 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is
+   named and attested over, never acted on. (2) GAME_VERSION 201
+   and SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved
+   fields. (3) BUILD_STAMP bumps exactly once, h349 → h350
+   (BUILD_STAMP + this changelog entry; the Settings version row is
+   dynamic — it reads BUILD_STAMP and so reads h350). (4) ONE
+   MOVING PART — the notification card's printed lines only;
+   everything h316–h349 stands as built (h329's residence-shelf
+   gate, h335's presentation semantics, h349's stack seat/layer,
+   h338's post-fight choices incl. dead338, h340's named deals +
+   email incl. dealBrand340, h341's Fame star incl. star341,
+   h347's setup asks incl. lockType, h348's dorm fridge restock).
+   The audit's "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed".
+   (stamp v201-h350)
+   ===================================================================== */
 function renderToasts(){
   var el = document.getElementById("toasts");
   if (!el) return;
@@ -3930,8 +4265,11 @@ function renderToasts(){
   var html335 = "";
   for (var si335 = 0; si335 < Announce.stack335.length; si335++){
     var sc335 = Announce.stack335[si335];
-    html335 += '<div class="toast">' + esc(annLine75(sc335.icon, sc335.text)).replace(/\n/g, "<br>") +
-      (sc335.cause ? '<span class="why">↳ Why: ' + esc(sc335.cause) + "</span>" : "") + "</div>";
+    /* h350: headline only — the ↳ Why sub-line no longer renders on
+       notification cards (the snapshot still carries sc335.cause;
+       the journal and every other consumer read it exactly as
+       shipped — see the h350 header above renderToasts). */
+    html335 += '<div class="toast">' + esc(annLine75(sc335.icon, sc335.text)).replace(/\n/g, "<br>") + "</div>";
   }
   el.innerHTML = html335;
 }
