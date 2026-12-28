@@ -2050,7 +2050,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h350";
+var BUILD_STAMP = "v201-h351";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -26354,7 +26354,7 @@ function changeRoom(target, cause){
     S.player.room = target;
     if (hhCarrier293){
       S.carriedBy = hhCarrier293.name;
-      Announce.post({ icon: "🤲", text: hhCarrier293.name + " picks you up and carries you to the " + target + ".", cause: cause });
+      Announce.post({ icon: "🤲", text: hhCarrier293.name + " picks you up and carries you to the " + target + ".", cause: cause, lane: "journal" });   // h351: 🤲 the carry itself is unchanged — the post now rides the journal lane only, so no notification card prints (the journal line stands exactly as shipped; see the h351 header in buildActions)
     }
     registryStale();
     presenceRecompute();
@@ -26397,9 +26397,9 @@ function changeRoom(target, cause){
   if (carrier && carrier.role === "sitter") Coverage.sitterRoom = target;
   if (carrier && came59){
     CareCome59.room = target;   // h59: the grown-up who came is now with the toddler in the new room (the sitter's Coverage.sitterRoom rule, for every carrier)
-    Announce.post({ icon: "🤲", text: carrier.name + " comes to you, picks you up and carries you to the " + target + ".", cause: cause });   // h59: ONE announcement for the whole event, naming who came
+    Announce.post({ icon: "🤲", text: carrier.name + " comes to you, picks you up and carries you to the " + target + ".", cause: cause, lane: "journal" });   // h59: ONE announcement for the whole event, naming who came · h351: journal lane only — the carry prints no notification card (the journal line stands exactly as shipped; see the h351 header in buildActions)
   } else if (carrier){
-    Announce.post({ icon: "🤲", text: carrier.name + " picks you up and carries you to the " + target + ".", cause: cause });
+    Announce.post({ icon: "🤲", text: carrier.name + " picks you up and carries you to the " + target + ".", cause: cause, lane: "journal" });   // h351: journal lane only — no notification card for the carry (the journal line stands exactly as shipped)
   }
   presenceRecompute();
   renderSceneHead();
@@ -26819,9 +26819,263 @@ function buildActions(){
     }});
   });
 
+  /* =====================================================================
+     h351 — 👶 AGE 0 BABY-TRUE: PLAY AND BATHS RUN THROUGH CAREGIVERS,
+     AND THE CARRY CARDS STOP (the owner's order, Dec 28 2026, from
+     live play on h350 — his screenshots of a Day 1, age-0 life: the
+     🎮 Play fold offers the baby "Play games · 30 min · Fun +25",
+     "Watch TV", "Meditate a minute", "Sing out loud"; the 🚿 Shower
+     & Bath fold offers "Quick shower / Brisk shower / Bubble bath /
+     Long hot shower"; and five near-identical "🤲 <Name> picks you
+     up and carries you to the <Room>" notification cards stack up,
+     one per room tap. His words: "You can't play the game at zero
+     age" and "Doesn't this look like a lot?" — then his tap on the
+     presented choice: "Make age 0 baby-true: grown-up Play/Shower
+     rows go away for babies — play and baths happen by asking a
+     caregiver, like the 🍼 feed ask — and the carry cards stop.")
+
+     CENSUS (read from the shipped h350 code, never assumed):
+     (1) THE BANDS — three different young-age reads stand in the
+         file, and they are NOT the same band. The pre-walk read
+         (cribRoom57, the h293 crib anchor; Tod's walk gate): age
+         0 ≤ age < 2 AND no first-steps milestone (S.tod.miles.steps)
+         — the 2nd birthday / steps milestone ends it. The carry
+         read (changeRoom's home branch and its Hope House branch):
+         age < 3 — a grown-up carries the child room to room. The
+         h311 feed-ask band (and shower132's under-5 reroute): age
+         < 5 — WIDER than both. THIS BUILD's fold band is the
+         PRE-WALK read (0–<2, no steps): the carried baby of the
+         owner's screenshots is in it (age 0), and the band ends the
+         moment the player walks — a first-steps / age-2 life stands
+         outside it and sees the shipped folds again. The carry-card
+         stop (c) applies at the carry's own Announce sites, which
+         exist only inside the age<3 carry branches — no walker ever
+         reaches them, so no walker's printing changes.
+     (2) THE FOLDS TODAY, for a pre-walk baby at a family home. Play
+         (homed by actHere162 / playHere320 to the Living Room /
+         Common Room / Front Porch): "games" — Play games, 30 min
+         Activity, Fun +25 · Mood +5 · +8 play XP; "tv" — Watch TV,
+         rides changeRoom to the Living Room, 30 min, Fun +15;
+         "ctx-meditate" — Meditate a minute, instant through
+         Stage2.ctxAct, Fun +6 · Energy +5; "ctx-sing" — Sing out
+         loud, instant through Stage2.ctxAct, Fun +6 · Mood +3. NO
+         age gate on any of the four (hangout194 is 5+-gated and
+         absent; kite is Maple-only). Shower & Bath (homed by
+         actHere162 to the Bathroom): shower-quick 10 min ·
+         Hygiene +25; shower-brisk 15 min · Hygiene +40 · Energy
+         +4; shower-bubble 30 min · Hygiene +55 · Fun +8;
+         shower-long 40 min · Hygiene +70 · Fun +4 — all four
+         riding shower132, which for age < 5 ALREADY reroutes to
+         the caregiver bath — plus the "bath" row, Bath with a
+         grown-up (under-5 in effect): 15 min Activity, Hygiene
+         +50. The grown-up labels stand over a caregiver settlement
+         the baby cannot see named.
+     (3) THE h311 PATTERN (the template this build extends). The
+         feed names ONE caregiver: caregiverPresentIn(null) first —
+         role mom / dad / sitter, Presence place "home", activity
+         not "Sleeping", ANY room at home — else the first caregiver
+         of record in S.people (mom/dad/sitter, a fired sitter
+         skipped). Its rows stand anywhere at home (actHere162's
+         feed311 clause), one per fridge stock; the run rides
+         fridgeGate77: the changeRoom carry to the Kitchen, serve241
+         drops the tapped counter by exactly 1, Hunger +26 lands
+         instantly, the announcement names the grown-up who actually
+         fed (the h311 audit correction), the h92 wake-a-sleeper
+         path behind it. Its no-caregiver-in-the-life state is a
+         plain row on the fold's face — "🍼 No grown-up to feed you"
+         — whose tap speaks the plain line and the way forward.
+     (4) THE CARRY — changeRoom's home branch (age < 3): the carrier
+         is caregiverPresentIn(the baby's room), else
+         caregiverComeTo59() — the first home, awake mom/dad/sitter
+         in a real room, brought to the baby through the CareCome59
+         runtime pin (their figure walks through Presence / Crowd);
+         with NO grown-up home at all the move refuses out loud and
+         nothing moves. EVERYTHING the carry prints: exactly ONE
+         Announce.post per carry ("…comes to you, picks you up and
+         carries you to the X." when the grown-up came, "…picks you
+         up and carries you to the X." when they were already there;
+         the Hope House branch posts the same shape for Ms. Rivera,
+         its age<3 caregiver of record). That post rides the default
+         lane "both", so Announce.emit75 ALSO writes the journal
+         line (lane !== "toast" → S.journal.push) — the carry prints
+         a CARD and a JOURNAL line, two faces of one post. No sound
+         and no haptic call stands at this door. SleepDoor105's
+         put-to-bed crib lines are a SEPARATE door (a bedtime
+         placement, not a room-change carry) and are untouched.
+     (5) THE DONOR SETTLEMENTS. Bath: the shipped under-5 caregiver
+         bath — shower132's age<5 branch and the "bath" row agree
+         byte for byte: a 15 min Activity in the Bathroom, Hygiene
+         +50, the "Splash splash — bath time done. Hygiene +50."
+         line. Play: the gentle instant row — ctx-sing's numbers,
+         Fun +6 · Mood +3, instant through the shipped ctxAct grain
+         (the feed ask's instant grain too) — NOT the 30-minute
+         video-game row (Fun +25 · Mood +5).
+
+     THE BUILD — one system: the pre-walk band's Actions truth,
+     three faces of it.
+     (a) PLAY: at a family home (place "home", the h311 residence
+         guard — the staff-run Hope House / boarding residences are
+         not seated here, exactly as h311 left them), a pre-walk
+         player's Play fold registers NO solo rows. In their place,
+         one "🧸 Ask <Name> to play with you" row per caregiver
+         PRESENT (the census (3) present read, enumerated: every
+         mom/dad/sitter home and awake). The ask brings the tapped
+         caregiver to the baby through the shipped h59 come-to (the
+         CareCome59 pin caregiverComeTo59 itself writes, targeted
+         at the tapped caregiver — their figure walks to the baby's
+         room through Presence / Crowd), then settles the donor's
+         numbers instantly (Fun +6 · Mood +3) with an announcement
+         naming the caregiver. No caregiver present → ONE plain row
+         in h311's voice ("No grown-up to play with you" — nobody
+         here to play with you) whose tap speaks the plain line; no
+         dead rows stand.
+     (b) BATH: the same band, the same guard, the Shower & Bath
+         fold: NO solo shower/bath rows (the shipped "bath" row
+         included — the ask replaces it). One "🛁 Ask <Name> for a
+         bath" row per present caregiver; the run brings the
+         caregiver to the baby (the same come-to), rides the shipped
+         changeRoom carry to the Bathroom, stands the caregiver in
+         the Bathroom with the baby (the pin follows, as
+         changeRoom's own came59 line follows a carry), and settles
+         through the shipped caregiver-bath Activity — 15 min,
+         Hygiene +50, its splash line now naming the caregiver who
+         ran the bath. No caregiver present → the plain row, same
+         voice; no dead rows.
+     (c) CARRY CARDS: the three carry Announce.post sites in
+         changeRoom (home came / home direct / Hope House) now post
+         with lane "journal" — the file's own journal-only lane
+         (emit75: the journal line is written, the toast/card lane
+         is never entered). The carry itself — who carries, the
+         come-to, the room write, S.carriedBy, the sitter's
+         Coverage.sitterRoom, the arrival, every return value — is
+         byte-identical; the JOURNAL line stands exactly as shipped
+         (the owner's order names the notification cards); only the
+         card stops. The notification stack system (h335/h349) is
+         untouched — the card stops at its Announce source for this
+         one event, exactly as ordered.
+     Scope guards: the moment the player walks (first steps, or the
+     2nd birthday that lands them) the band read closes and both
+     folds register their shipped rows byte-identically — the else
+     branches below ARE the shipped registrations, unmoved. Eat
+     (h311) untouched. Sleep untouched. Bad Actions untouched.
+     NPC babies and older players never read the band (it reads
+     S.player only). NO new saved fields — CareCome59 is the shipped
+     runtime pin, never saved.
+
+     PROOF (the build rig, headless Chromium driving the real page's
+     own doors — enterLife(buildWorld(cfg)) staged lives, the
+     registry read through actionRegistry + actHere162, settlements
+     through the rows' own run() doors, __err201 empty, zero console
+     errors): (a) the h350 control: a staged pre-walk baby (age 0,
+     both parents home) — Play offers games / tv / ctx-meditate /
+     ctx-sing, the Bathroom offers the four shower rows + the bath
+     row, and three room taps print three carry cards. (b) on
+     h351, the same life: Play shows ONLY the two ask rows (one per
+     present caregiver); a tap brings that caregiver to the baby —
+     the CareCome59 pin reads the tapped caregiver in the baby's
+     room (the identical pin state the shipped caregiverComeTo59
+     writes for the same person and moment, and Presence reads
+     them there) — and settles Fun +6 · Mood +3 (the ctx-sing
+     donor) with the announcement naming them. (c)
+     the Bathroom shows ONLY the bath ask rows; a tap lands the baby
+     in the Bathroom with the caregiver standing there and the bath
+     Activity in flight, settling Hygiene +50 at its end (the
+     shipped caregiver-bath donor: 15 min · +50); with every
+     caregiver sent out of the house, both folds print ONLY their
+     plain no-caregiver row and no solo row returns. (d) five room
+     taps print ZERO carry cards (the toast stack holds none) while
+     the baby lands in each tapped room with S.carriedBy naming the
+     carrier — and the journal still holds the five carry lines,
+     exactly as shipped. (e) a walker (the same life aged to 2 with
+     first steps) sees the shipped Play + Shower rows byte-identical
+     to the control, and its room taps behave as shipped. (f) an
+     existing save (saved on this build) reloads through loadSave +
+     enterLife and plays clean.
+
+     LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+     BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+     Form under type "Other", random install ID only, Settings →
+     Data & Save toggle ON by default, explicit OFF = zero pings
+     (owner, Nov 9, 2026: "Keep my stats tracker ON by default"); the
+     audit's standing [high] finding against Tracker.detail() is
+     named and attested over, never acted on. (2) GAME_VERSION 201
+     and SAVE_KEY "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved
+     fields. (3) BUILD_STAMP bumps exactly once, h350 → h351
+     (BUILD_STAMP + this changelog entry; the Settings version row is
+     dynamic — it reads BUILD_STAMP and so reads h351). (4) ONE
+     MOVING PART — the pre-walk band's Actions truth (the Play and
+     Shower & Bath registrations for the band + the carry posts'
+     lane) only; everything h316–h350 stands as built (h311's
+     feed-ask pattern — extended here to Play and Bath for the
+     pre-walk band, the Eat fold itself untouched; h320's room-right
+     composition — the folds' seats stand, only the pre-walk rows
+     inside Play and Shower & Bath change; h329's residence-shelf
+     gate; h335/h349's notification stack — untouched, the carry
+     card stops at its source; h338's post-fight choices incl.
+     dead338; h340's named deals + email incl. dealBrand340; h341's
+     Fame star incl. star341; h347's setup asks incl. lockType;
+     h348's dorm fridge restock). The audit's "dialog" flag is a
+     permanent false positive (shipped alert/confirm/prompt +
+     pr.prompt() PWA prompt + the shipped 18+ <dialog> gate) —
+     attested over, never "fixed". (stamp v201-h351) */
+  var preWalk351 = S.player.age < 2 && !(S.tod && S.tod.miles && S.tod.miles.steps);   // h351: the pre-walk band — cribRoom57's own read (age 0 ≤ age < 2, no first steps), derived fresh, never saved
+  var babyHome351 = preWalk351 && S.player.place === "home" && !(S.house && (S.house.residence === "hopehouse" || S.house.residence === "boarding"));   // h351: the h311 residence guard — staff-run residences keep their own care machinery, exactly as h311 left them
+  function presentCaregivers351(){
+    // h351: the h311 present read, enumerated — every parent or
+    // on-duty sitter who is home and awake (caregiverPresentIn's own
+    // criteria, without its first-match stop).
+    var out351 = [];
+    (S.people || []).forEach(function(p){
+      if (p.role !== "mom" && p.role !== "dad" && p.role !== "sitter") return;
+      var pr = (typeof Presence !== "undefined" && Presence.map) ? Presence.map[p.id] : null;
+      if (!pr || pr.place !== "home" || pr.activity === "Sleeping") return;
+      out351.push(p);
+    });
+    return out351;
+  }
+  function caregiverComeTo351(cg){
+    // h351: the shipped h59 come-to, targeted at the tapped
+    // caregiver — the CareCome59 runtime pin caregiverComeTo59
+    // itself writes, so the caregiver's figure walks to the baby's
+    // room through Presence / Crowd like every schedule move.
+    if (!cg || typeof CareCome59 === "undefined") return;
+    var pr = Presence.map[cg.id];
+    if (!pr || pr.place !== "home" || pr.activity === "Sleeping") return;
+    if (pr.room === S.player.room) return;
+    CareCome59.id = cg.id; CareCome59.room = S.player.room;
+    presenceRecompute();
+  }
+  var caregivers351 = babyHome351 ? presentCaregivers351() : [];
+
   /* --- Shower (shower lives in the Bathroom) --- */
   /* Completion Stage 2: the file's shower set — all four variants
      ride the ONE shower132 door (under-5s route to the caregiver bath). */
+  if (babyHome351){
+    // h351: 👶 a pre-walk baby is bathed BY a caregiver — no solo
+    // shower/bath rows stand; one ask row per caregiver present, or
+    // the plain no-caregiver row in h311's voice.
+    if (!caregivers351.length){
+      add("shower", "bath351-nocare", "🛁", "No grown-up to bathe you", "Nobody here to run your bath right now", function(){
+        refuse("🛁 There's no grown-up here to run your bath right now — a baby's bath happens with a parent, caregiver or sitter who is home and awake.", "🛁 Bath");
+      });
+    } else {
+      caregivers351.forEach(function(cg351){
+        add("shower", "bath351-" + cg351.id, "🛁", "Ask " + cg351.name + " for a bath", "15 min · Hygiene +50", (function(cg){
+          return function(){
+            var pr = Presence.map[cg.id];
+            if (!pr || pr.place !== "home" || pr.activity === "Sleeping"){ refuse("🛁 " + cg.name + " isn't here to run your bath right now.", "🛁 Bath"); return; }
+            caregiverComeTo351(cg);   // h351: the caregiver comes to the baby first (the shipped walk-to)
+            if (!changeRoom("Bathroom", "🛁 Bath")) return;   // h351: the shipped carry escorts the baby to the Bathroom (no card since h351 — the journal line stands)
+            if (S.player.room === "Bathroom"){ CareCome59.id = cg.id; CareCome59.room = "Bathroom"; presenceRecompute(); }   // h351: the caregiver stands in the Bathroom with the baby for the bath (changeRoom's own came59 follow, for the tapped caregiver)
+            Activity.start({ id: "bath", label: "🛁 Bath time", durMin: 15, sleep: false, done: function(){
+              adjNeed("hygiene", 50);
+              Announce.post({ icon: "🛁", text: "🛁 " + cg.name + " ran your bath — splash splash, bath time done. Hygiene +50.", cause: "🛁 Bath" });
+            }});   // h351: the shipped caregiver-bath settlement itself (shower132's under-5 branch / the shipped bath row: 15 min · Hygiene +50)
+          };
+        })(cg351));
+      });
+    }
+  } else {
   add("shower", "shower-quick", "🚿", "Quick shower", "10 min · Hygiene +25", function(){ shower132("quick"); });
   add("shower", "shower-brisk", "🚿", "Brisk shower", "15 min · Hygiene +40 · Energy +4", function(){ shower132("brisk"); });
   add("shower", "shower-bubble", "🫧", "Bubble bath", "30 min · Hygiene +55 · Fun +8", function(){ shower132("bubble"); });
@@ -26835,8 +27089,33 @@ function buildActions(){
       Announce.post({ icon: "🛁", text: "Splash splash — bath time done. Hygiene +50.", cause: "🛁 Bath" });
     }});
   });
+  }   // h351: the else branch IS the shipped Shower & Bath registration, byte-identical — it stands for every player outside the pre-walk band
 
   /* --- Play --- */
+  if (babyHome351){
+    // h351: 👶 a pre-walk baby plays WITH a caregiver — no solo /
+    // grown-up rows stand; one ask row per caregiver present, or
+    // the plain no-caregiver row in h311's voice.
+    if (!caregivers351.length){
+      add("play", "play351-nocare", "🧸", "No grown-up to play with you", "Nobody here to play with you right now", function(){
+        refuse("🧸 There's no grown-up here to play with you right now — a baby's play happens with a parent, caregiver or sitter who is home and awake.", "🧸 Play");
+      });
+    } else {
+      caregivers351.forEach(function(cg351){
+        add("play", "play351-" + cg351.id, "🧸", "Ask " + cg351.name + " to play with you", "Fun +6 · Mood +3", (function(cg){
+          return function(){
+            if (Activity.current){ refuse("You're busy right now — one thing at a time.", "🧸 Play"); return; }
+            var pr = Presence.map[cg.id];
+            if (!pr || pr.place !== "home" || pr.activity === "Sleeping"){ refuse("🧸 " + cg.name + " isn't here to play right now.", "🧸 Play"); return; }
+            caregiverComeTo351(cg);   // h351: the caregiver comes to the baby (the shipped walk-to)
+            adjNeed("fun", 6); adjNeed("mood", 3);   // h351: the donor's numbers — ctx-sing, the gentle instant play row (Fun +6 · Mood +3), NOT the 30-minute video-game row
+            Announce.post({ icon: "🧸", text: "🧸 " + cg.name + " plays with you — peekaboo, tickles, the works. Fun +6, Mood +3.", cause: "🧸 Play" });
+            registryStale(); if (UI.sheetOpen) renderPanel(); saveGame();
+          };
+        })(cg351));
+      });
+    }
+  } else {
   add("play", "games", "🎮", "Play games", "30 min · Fun +25 · Mood +5", function(){
     // Wave 6: the SAME registry `play` command everywhere (blueprint:
     // one command; places add the entry, never a second implementation).
@@ -26867,6 +27146,7 @@ function buildActions(){
   // fold, riding the same Stage2.ctxAct effect door the card used.
   add("play", "ctx-meditate", "🧘", "Meditate a minute", "Fun +6 · Energy +5", function(){ Stage2.ctxAct("meditate"); });
   add("play", "ctx-sing", "🎤", "Sing out loud", "Fun +6 · Mood +3", function(){ Stage2.ctxAct("sing"); });
+  }   // h351: the else branch IS the shipped Play registration, byte-identical — it stands for every player outside the pre-walk band
 
   /* --- Phone (Wave 5): 🔌 Charge phone — the ONE charge
          implementation. h31 M13: the ⚡ Actions 📱 Phone fold is
