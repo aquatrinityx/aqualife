@@ -2050,7 +2050,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h351";
+var BUILD_STAMP = "v201-h352";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -10087,6 +10087,116 @@ function deathCauseLine315(rec){
   return def315.icon + " " + def315.title.toUpperCase() + " — " + rec.name + ", age " + rec.age + ". The journal holds the whole story, right up to the last page.";
 }
 
+/* =====================================================================
+   h352 — 📱 NO PHONE BEFORE ITS AGE: EVERY ACQUISITION DOOR RESPECTS
+   THE OWN-AGE GATE (the owner's order, Dec 28 2026, from live play on
+   h351 — his screenshot: Day 1, 11:51 PM, the age-0 baby in the crib,
+   a notification card reading "📱 Leona and Jonah bought you a Kid
+   Phone — $15" and the phone's "Set your unlock code" setup sheet
+   open over the game. His words: "You can't buy a kid's phone at
+   age 0.")
+
+   CENSUS (read from the shipped h351 code, never assumed):
+   (1) THE OWN-AGE LAW — PHONE_OWN_AGE166 = 5, the ONE read. Doors
+       that already check it, each refusing in place in its own
+       shipped voice before any record or money: claimBasic (the free
+       AquaBasic claim — "📱 Phones start at age 5 — you're a little
+       young for a phone of your own yet.", cause "📱 Phones &
+       Plans"), buyPhone (the phone shop — the same line, same cause;
+       Mall.buyPhone routes through it and carries its own gate line
+       besides), Mall.buyPhone ("📱 Phones start at age 5 — a little
+       young for one of your own yet, same as the store and the pawn
+       counter.", cause "📱 Phone Store — The Mall"), Pawn.buyPhone
+       ("📱 'Too young, kid — phones start at 5.' The counter guy
+       shakes his head.", cause "🏪 Pawn Shop"). openPhoneSurface
+       also reads it: a phoneless under-5 is routed to the "🙏 Ask Mom
+       for a phone" ask sheet instead of the shop.
+   (2) EVERY DOOR THAT CREATES A PHONE RECORD (each writes through
+       setPhoneState, the ONE writer): claimBasic, buyPhone (incl.
+       Mall.buyPhone), Pawn.buyPhone — all gated, see (1) — and the
+       two gift doors below, NEITHER gated in h351: giftKidPhone and
+       giftAddService. (The load-time setPhoneState(rec) restore is
+       not an acquisition door and is untouched.)
+   (3) THE OWNER'S CARD DOOR, NAMED EXACTLY: giftKidPhone — the built
+       kid gift flow, NOT a WorldEv/population beat and NOT a
+       birthday/occasion flow. The PLAYER asks: either the Care
+       group's "gift-kidphone" button (kidDeviceBtnsHTML, shown at
+       ages 2–3) or the ask-mom sheet's "ask-mom-phone" command (the
+       sheet openPhoneSurface routes every phoneless under-5 to). The
+       BUYERS are the parents: they pay the $15 narratively — the
+       card's cause reads "🎁 Gift — <parents> paid $15" and NO money
+       ever moves through the child's cash (no money() call stands in
+       the door; the canon note below). Its h351 gates were exactly
+       two: no phone already held, and a caregiver home
+       (anyCaregiverHome). NO age gate — so an age-0 ask landed a Kid
+       Phone, posted the "📱 <Parents> bought you a Kid Phone — $15"
+       card, and the phone's setup sheet followed (the ask-mom handler
+       opens the phone surface on a landed "kid" model). giftAddService
+       is its sibling: it converts a held Kid Phone into a real
+       AquaBasic (model "kid" → "basic", household plan,
+       startPhoneSetup) — an acquisition of a real phone — gated in
+       h351 only by the held model and a caregiver home, never by age.
+
+   THE BUILD — one system: the phone own-age gate, applied at
+   acquisition. giftKidPhone and giftAddService now read the ONE
+   PHONE_OWN_AGE166 first, before any record is created or money
+   settles, and refuse in place in the shipped claim/buy gate voice
+   ("📱 Phones start at age 5 — you're a little young for a phone of
+   your own yet.") under each door's own shipped cause ("🧒 Kid
+   devices" / "📶 Add service") — no record, no "bought you" card, no
+   charge, and the ask-mom handler's follow-on phone open never fires
+   because no "kid" model lands. With this, EVERY census door checks
+   the one read: no door can put a phone in the hands of a player
+   under 5. A phone ALREADY in a save (the owner's current baby has
+   one) is untouched — no confiscation, no record surgery; the gate
+   governs acquisition only (a legacy under-5 Kid Phone keeps
+   standing; its Add-service conversion simply waits for age 5, like
+   every other door). Everything else about phones stands: h347's
+   setup asks (a phone legitimately acquired at 5+ sets up exactly as
+   shipped — setup itself is NOT gated here), h212's parent plan
+   pick, h258's data rules, models/prices byte-identical. NO new
+   saved fields.
+
+   PROOF (the build rig, headless Chromium driving the real page's own
+   doors with staged lives, __err201 empty, zero console errors):
+   (a) the h351 control: giftKidPhone staged for an age-0 child (and
+   an age-3 child) with a caregiver home — the Kid Phone arrives, the
+   "📱 Leona and Jonah bought you a Kid Phone — $15" card posts, the
+   child's money is unmoved (the parents pay). (b) on h352: the same
+   staged conditions at age 0 and age 3 — the door refuses in place,
+   no phone record, no purchase card, no charge; at age 5 the same
+   door fires exactly as the control (Kid Phone arrives, card text
+   byte-identical). (c) every other census door at under-5 refuses in
+   place with no charge and no record (claim, Pawn, store/Mall — as
+   shipped in h351 — and giftAddService staged on a held Kid Phone);
+   at 5+ each works byte-identical to the control. (d) a save that
+   already holds an under-5 Kid Phone (the owner's shape) loads and
+   plays clean, the phone record untouched. (e) an ordinary existing
+   save loads and plays clean.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to the owner's Google
+   Form under type "Other", random install ID only, Settings → Data
+   & Save toggle ON by default, explicit OFF = zero pings (owner,
+   Nov 9, 2026: "Keep my stats tracker ON by default"); the audit's
+   standing [high] finding against Tracker.detail() is named and
+   attested over, never acted on. (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved fields. (3)
+   BUILD_STAMP bumps exactly once, h351 → h352 (BUILD_STAMP + this
+   changelog entry; the Settings version row is dynamic — it reads
+   BUILD_STAMP and so reads h352). (4) ONE MOVING PART — the own-age
+   gate at the two ungated acquisition doors only; everything
+   h316–h351 stands as built (h347's setup asks incl. lockType —
+   setup itself is NOT gated here, acquisition is; h351's baby-true
+   folds and carry-card stop; h329's residence-shelf gate — the eight
+   residence-only items stay where h329 left them; h338's post-fight
+   choices incl. dead338; h340's named deals + email incl.
+   dealBrand340; h341's Fame star incl. star341; h348's dorm fridge
+   restock). The audit's "dialog" flag is a permanent false positive
+   (shipped alert/confirm/prompt + pr.prompt() PWA prompt + the
+   shipped 18+ <dialog> gate) — attested over, never "fixed".
+   (stamp v201-h352) */
+
 /* ---------------- kid devices: the gift line (Me tab) ----------------
    Canon: parents buy & give at ages 2–3; the PARENTS pay (the money
    never touches the child's cash — the sitter-$20 payer pattern).
@@ -10095,6 +10205,7 @@ function deathCauseLine315(rec){
 function giftKidPhone(){
   if (!S) return;
   var r = S.phoneRec || defaultPhoneRec();
+  if (S.player.age < PHONE_OWN_AGE166){ refuse("📱 Phones start at age 5 — you're a little young for a phone of your own yet.", "🧒 Kid devices"); return; }   // h352: the own-age gate at the parents-buy gift door — under 5 the gift does not land: no record, no "bought you" card, no charge (the shipped claim/buy refusal voice, this door's cause)
   if (r.model){ refuse("You already have a " + (PHONE_MODELS[r.model] ? PHONE_MODELS[r.model].name : "phone") + ".", "🧒 Kid devices"); return; }
   if (!anyCaregiverHome()){ refuse(parentsNotHome315(), "🧒 Kid devices"); return; }
   setPhoneState({ model: "kid", plan: "none", battery: 100, wallpaper: "midnight", fingerprint: false, face: false });
@@ -10114,6 +10225,7 @@ function giftKidTablet(){
 function giftAddService(dataPick166){
   if (!S) return;
   var r = S.phoneRec || defaultPhoneRec();
+  if (S.player.age < PHONE_OWN_AGE166){ refuse("📱 Phones start at age 5 — you're a little young for a phone of your own yet.", "📶 Add service"); return; }   // h352: the own-age gate at the gift-service door — converting a Kid Phone into a real phone is an acquisition, so under 5 it refuses in place and the Kid Phone record stands untouched
   if (r.model !== "kid"){ refuse("There's no Kid Phone waiting for service.", "📶 Add service"); return; }
   if (!anyCaregiverHome()){ refuse(parentsNotHome315(), "📶 Add service"); return; }
   if (S.player.age < 18 && typeof dataPick166 !== "number"){ DataAge166.ask(function(age){ giftAddService(age); }); return; }   // h166: the Kid Phone has no data surface of its own — the moment it becomes a real phone, the data age is set ONCE at this door, like every buy/claim door
