@@ -469,6 +469,8 @@
       .p357-row{ display:flex; gap:8px; align-items:flex-start; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:700; line-height:1.35; }
       .p357-row.major{ background:var(--card2); font-weight:800; }
       .p357-ic{ flex:none; }
+      .p357-tx{ flex:1 1 auto; min-width:0; overflow-wrap:break-word; }   /* h358 FIX 6b: the row text wraps to its FULL length at word boundaries — the flex min-width:0 lets it shrink and wrap instead of clipping mid-sentence */
+      .p357-when{ display:block; margin-top:2px; font-size:11px; font-weight:700; opacity:.6; }   /* h358 FIX 6a: the day · time stamp line */
       .p357-empty{ padding:16px 14px; font-size:13.5px; font-weight:700; opacity:.75; }
       @media (prefers-reduced-motion: reduce){ #panel357{ animation:none; } }
 
@@ -2235,7 +2237,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h357";
+var BUILD_STAMP = "v201-h358";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -3754,6 +3756,7 @@ try { document.addEventListener("pointerdown", function(){ Pace144.lastTapAt144 
    v201-h313). */
 var Announce = {
   queue: [],   // h75: WAITING toast-lane entries {id, icon, text, cause} — the lane shows ONE at a time (showing75)
+  covers358: [], gen358: 0,   // h358: the FIX-1 cover registry (runtime-only, never saved — {fam, at} for every sheet/modal presentation door, see noteCover358) + the reset generation the deferred pop-up check reads
   nextId: 1,
   /* h75 — ONE MOMENT, ONE NOTIFICATION + ONE TOAST AT A TIME (Howard:
      one potty success showed FIVE times — spotlight, milestone card,
@@ -3784,6 +3787,7 @@ var Announce = {
   post: function(o){
     if (!S) return null;
     var e = { id: Announce.nextId++, icon: o.icon || "•", text: String(o.text == null ? "" : o.text), cause: o.cause || "", lane: o.lane || "both" };
+    e.at358 = Date.now();   // h358: the post's real-time stamp (runtime-only, never saved) — the FIX-1 cover read compares presentation records against it at the routing door
     /* h298: a post may carry a PRESENTATION-TIME read — liveText298
        (a function the toast render resolves when the banner actually
        shows) and liveGate298 (a function the toast pump reads when
@@ -3843,7 +3847,7 @@ var Announce = {
   merged75: function(head, lines, members){
     var hasToast = false, hasJournal = false;
     members.forEach(function(m){ if (m.lane !== "journal") hasToast = true; if (m.lane !== "toast") hasJournal = true; });
-    return { id: head.id, icon: head.icon, text: head.text + (lines.length ? "\n" + lines.join("\n") : ""), cause: head.cause,
+    return { id: head.id, icon: head.icon, text: head.text + (lines.length ? "\n" + lines.join("\n") : ""), cause: head.cause, at358: head.at358 || 0,
       lane: hasToast && hasJournal ? "both" : (hasToast ? "toast" : "journal"),
       paced144: members.some(function(m){ return !!m.paced144; }), liveText298: head.liveText298 || null, liveGate298: head.liveGate298 || null };   // h144: a grouped moment is paced if any facet of it arrived uninvited · h298: a grouped head keeps its presentation-time reads
   },
@@ -3898,6 +3902,7 @@ var Announce = {
         else emitted.push(e);
       }
     }
+    emitted = foldBatch358(emitted);   // h358 FIX 2: ONE EVENT = ONE NOTIFICATION — duplicate pairs inside this one resolution fold into a single entry before anything emits (see foldBatch358 at the h358 header)
     for (i = 0; i < emitted.length; i++) Announce.emit75(emitted[i]);
     /* an achievement whose journal line folded into a grouped moment
        does NOT also pop — its 🏆 line rides the one showing; a
@@ -3948,7 +3953,7 @@ var Announce = {
       try { if (typeof SceneMoment106 !== "undefined") SceneMoment106.card(e); } catch(err143){}
       return;
     }
-    Announce.queue.push({ id: e.id, icon: e.icon, text: e.text, cause: e.cause, paced144: !!e.paced144, held245: Announce.heldNow245(), liveText298: e.liveText298 || null, liveGate298: e.liveGate298 || null });   // h245: posted while a presentation is up = backlog from birth — its wait counts at the gate · h298: the entry carries its presentation-time reads into the lane
+    Announce.queue.push({ id: e.id, icon: e.icon, text: e.text, cause: e.cause, at358: e.at358 || 0, paced144: !!e.paced144, held245: Announce.heldNow245(), liveText298: e.liveText298 || null, liveGate298: e.liveGate298 || null });   // h245: posted while a presentation is up = backlog from birth — its wait counts at the gate · h298: the entry carries its presentation-time reads into the lane
     Announce.pump75();
   },
   /* h143: the routing read — headline-class by its cause; personal
@@ -4070,19 +4075,40 @@ var Announce = {
     if (cls357 === "quiet") return;
     if (cls357 === "major"){
       panel357add(t.icon, txt335, t.cause, true);
-      var snap357 = { icon: t.icon, text: txt335, cause: t.cause };
-      if (typeof PopQ !== "undefined" && PopQ.queueSheet){
-        PopQ.queueSheet("major357-" + t.id, function(){
-          var lines357 = annLine75(snap357.icon, snap357.text).split("\n");
-          var head357 = lines357.shift() || "";
-          var body357 = lines357.length ? ("<p>" + lines357.map(function(x357){ return esc(x357); }).join("<br>") + "</p>") : "";
-          openModal("major357",
-            '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
-            '<div style="font-size:30px;text-align:center;line-height:1.1">⭐</div>' +
-            '<h2 style="text-align:center;margin:2px 0 10px">' + esc(head357) + "</h2>" + body357 +
-            '<button class="big-btn" data-cmd="modal-x">✓ Got it</button>', true);
-        });
-      }
+      /* h358 FIX 1 — POP-UPS FIRE AT THE EVENT, NEVER AS LATE
+         REPEATS: the ⭐ pin above always stands (it is the record,
+         exactly like a dismissed pop-up's). The pop-up itself is
+         checked against the cover registry (covered358): if the
+         event's own decision sheet / modal / briefing was recorded
+         at or after this post (the wish sheet, the sick ask, the
+         knock sheet, the CPS visit/removal informs), the Announce
+         copy does NOT queue a pop-up — the presentation the player
+         already answered was the event's showing. The check runs
+         once here and again after ONE presentation beat (1000 ms —
+         the file's own beat grain; the birthday wish sheet itself
+         queues at +800 ms), so a covering sheet that seats a breath
+         after the post still registers before the pop-up can queue.
+         A major with NO covering presentation queues its pop-up on
+         the PopQ door exactly as h357 shipped. */
+      if (covered358(t.icon, txt335, t.cause, t.at358)) return;
+      var snap357 = { icon: t.icon, text: txt335, cause: t.cause, at358: t.at358 || 0 };
+      var gen358 = Announce.gen358 || 0;
+      setTimeout(function(){
+        if (!S || (Announce.gen358 || 0) !== gen358) return;   // the life turned over while the beat ran — the pin stands, no pop-up crosses lives
+        if (covered358(snap357.icon, snap357.text, snap357.cause, snap357.at358)) return;
+        if (typeof PopQ !== "undefined" && PopQ.queueSheet){
+          PopQ.queueSheet("major357-" + t.id, function(){
+            var lines357 = annLine75(snap357.icon, snap357.text).split("\n");
+            var head357 = lines357.shift() || "";
+            var body357 = lines357.length ? ("<p>" + lines357.map(function(x357){ return esc(x357); }).join("<br>") + "</p>") : "";
+            openModal("major357",
+              '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
+              '<div style="font-size:30px;text-align:center;line-height:1.1">⭐</div>' +
+              '<h2 style="text-align:center;margin:2px 0 10px">' + esc(head357) + "</h2>" + body357 +
+              '<button class="big-btn" data-cmd="modal-x">✓ Got it</button>', true);
+          });
+        }
+      }, 1000);
       return;
     }
     panel357add(t.icon, txt335, t.cause, false);
@@ -4090,12 +4116,368 @@ var Announce = {
   reset75: function(){
     Announce.queue = []; Announce.batch75 = []; Announce.achPops75 = [];
     Announce.showing75 = null; Announce.lastKey75 = ""; Announce.stack335 = [];
+    Announce.covers358 = []; Announce.gen358 = (Announce.gen358 || 0) + 1;   // h358: a new life starts the cover registry empty, and any major pop-up deferred from the old life reads the generation bump and never queues
     if (typeof Panel357 !== "undefined"){ Panel357.items = []; Panel357.open = false; }   // h357: the side panel is runtime-only — a new life starts it empty, like the stack335 it replaces
     if (Announce.batchTimer75){ clearTimeout(Announce.batchTimer75); Announce.batchTimer75 = null; }
     if (Announce.toastTimer75){ clearTimeout(Announce.toastTimer75); Announce.toastTimer75 = null; }
     renderToasts();
   }
 };
+/* =====================================================================
+   h358 — 🔔 NOTIFICATION FIX ROUND (owner-approved in full, from the
+   Dec 28, 2026 audit-bot run on live h357: the three-lane skeleton
+   PROVED — majors pin ⭐, routine news stacks silently, care settles
+   and +1/+2 bond ticks are Journal-only, the retired #toasts never
+   renders, the badge always matches the panel — and six faults were
+   found INSIDE that skeleton. This build fixes the six, all inside
+   the ONE h357 system: ONE classification door (class357), extended,
+   never a second system stacked beside it.)
+
+   FIX 1 — POP-UPS FIRE AT THE EVENT, NEVER AS LATE REPEATS (the
+   birthday pop-up ~42 min after the wish sheet covered the birthday;
+   a sickness pop-up 13 min and a full day late; the +$500 ~14 min
+   late — all queued behind the decision sheet/briefing that had
+   already presented the same event). THE MECHANISM: a runtime-only
+   COVER REGISTRY at the routing door. Every presentation door —
+   PopQ.queueSheet, PopQ.queueArrival296, openModal (the ONE sheet
+   lane and the ONE modal door; the hooks only RECORD, the sheets
+   and modals themselves are byte-identical) — notes the FAMILY of
+   what it presents (noteCover358 / coverFam358: birthday ·
+   sickness · knock · childservices · milestone, read off the sheet
+   key / modal id). An announcement stamps its post time at the
+   Announce door (e.at358, runtime-only). At present335 a major's
+   ⭐ pin stands FIRST (always — it is the record); the pop-up then
+   checks covered358 twice — at presentation and again after one
+   1000 ms presentation beat (the wish sheet itself queues at
+   +800 ms) — and if a same-family presentation was recorded at or
+   after the post, the pop-up NEVER queues: the sheet the player
+   already answered was the event's showing. Uncovered majors queue
+   on the PopQ door exactly as h357 shipped. A life turnover bumps
+   Announce.gen358 (reset75) and a deferred pop-up never crosses
+   lives. NAMED EXEMPTION (the brief's own FIX 4a word): the Child
+   Services FIRST WARNING pops even though the cps1 call sheet
+   exists — the brief rules "(no sheet covers it)" and orders the
+   pop-up; covered358 exempts cause "📞 Child services" by name.
+   FIX 2 — ONE EVENT = ONE NOTIFICATION (a knock = sheet + pop-up +
+   side entry + journal line; one $8 coin = two side entries; one
+   walk home = pop-up + side entry; Spring Fair = three entries).
+   THREE MECHANISMS, all at the doors above: (i) the knock's
+   Announce copy is covered by the knock sheet itself (FIX 1) —
+   sheet + exactly ONE pinned line, no pop-up copy; the walk home
+   dies with FIX 3c (journal-only). (ii) THE BATCH FOLD
+   (foldBatch358, inside flush75 — one synchronous resolution IS
+   one event in this engine's grain): within one flush, entries
+   sharing an EXACT cause fold into one when the group carries a
+   money headline or a lane:"toast" short copy (the town-day and
+   holiday long/short pairs; money()'s own piggy-draw / bank-cover
+   / headline lines of ONE money move), and any entry whose cause
+   is a word-prefix of a money headline's cause — or shares its
+   " — "-root — folds into that headline (the $8 coin: the 🪙
+   LUCKY card folds into money()'s "+$8 — 🍀 Lucky moment — a coin
+   on the pavement"; the Spring Fair gift money folds into the
+   holiday card's family the same way). The survivor is the more
+   informative entry (the money headline — amount + cause — else
+   the longest text); folded entries ride as its lines through the
+   shipped merged75, so the Journal keeps every word as lines of
+   the ONE entry, exactly h75's grouping grain. Conservative by
+   construction: two same-cause entries with no money headline and
+   no toast copy (two children's CPS stages in one day chain) do
+   NOT fold — they are two events. (iii) Spring Fair after: the
+   town-day pair folds to one entry, the holiday pair + gift-money
+   line fold to one — the day's two distinct facets (the town day,
+   the holiday) stand as two entries where five posts stood.
+   FIX 3 — DEMOTIONS. (a) MONEY ROUTES BY AMOUNT FIRST: in
+   class357, an entry whose text OPENS with a signed $ figure (the
+   money-headline shape) routes by that amount before any family
+   read — under $100 → SIDE even on a birthday (the $24 gifts, the
+   $10 wish), $100+ → MAJOR as shipped; the birthday itself (no
+   money headline) still pops. The wish-made line (cause
+   "🕯️ Birthday wish", text "🕯️ Wish made: …", and the +8 XP facet
+   that folds into it in flush75) → JOURNAL-ONLY (quiet). (b) PLACE
+   LABELS → JOURNAL-ONLY: the Places.enter card, read by its shape
+   (text opens with its own cause + " — " and closes with ".", no
+   $ figure) — "🏥 Regional Hospital — checkups & treatment." never
+   surfaces again; the name is on the scene. (c) TRAVEL NARRATION
+   → JOURNAL-ONLY: "You headed home from …" / "You headed to …"
+   and "… carried you to …" / "… took you to the …" (the h353
+   visible carry/travel already shows it; the Sick73 and sick-escort
+   carried-you lines ride the same read).
+   FIX 4 — PROMOTIONS. (a) CHILD SERVICES: the First Warning (cause
+   "📞 Child services") → MAJOR ⭐ POP-UP; the Taken lines (cause
+   "🚨 Child services", takeKid + takeSelf — SIDE in h357) →
+   MAJOR, and covered by their own removal modals (FIX 1) they PIN
+   ⭐ with no second pop-up — a removal is never Journal-only or
+   buried again; the Visit (cause "🚪 Child services") was already
+   major and now likewise pins without re-popping behind its modal.
+   (b) FIRST STEPS → MAJOR ⭐ POP-UP (text read: "FIRST STEPS" —
+   both posts of the pair, Tod.mile's 🎉 Milestone card and
+   Tod.onBirthday's 👣 card; on the 2nd birthday the shipped h75
+   milestone merge already folds the pair into ONE entry, which
+   this read promotes whole).
+   FIX 5 — NAG DEDUPE + EMPTY LINES CUT. (a) HUNGER: panel357add
+   reads a hunger family (hungerFam358: cause "🍗 Hunger" — the
+   three NeedsSys tier warnings — plus the toddler hungry-cry card,
+   cause "🧸 Toddler cry" with a hungry text) and a new hunger item
+   REPLACES the standing one: one warning stands, escalating tier
+   by tier, never a stack; NeedsSys' shipped crossing flags
+   (warned20/10/0) already stop repeats while the state stands.
+   (b) CUT FROM THE PANEL (Journal lines stand untouched): the
+   daily "Day N — …brand new day!" (cause "📅 New day" → quiet),
+   and the flavour/setup family → quiet: "🌈 … rainbow arched …",
+   "✨ A good little moment landed today" (cause "✨ Daily delight"
+   + the addXp facet cause of the same words), "🧭 PATH SET — …",
+   "Welcome to AquaLife! …" (text read; no shipped post carries it
+   today — the read stands so the family is closed), "🐷 … FIRST
+   PIGGY BANK — …" (the money()-door grant post).
+   FIX 6 — PANEL HYGIENE. (a) Every panel item carries its day +
+   time stamp ("Day 3 · 7:42 AM", fmtTime — stamped by panel357add
+   at post time from S.clock; runtime-only, NO saved field) and
+   renders it as a quiet second line (.p357-when) — identical texts
+   from different days are distinguishable. (b) NO MID-SENTENCE
+   TRUNCATION: the row text span (.p357-tx) now takes flex's
+   min-width:0 + overflow-wrap and wraps to the FULL text at word
+   boundaries — nothing is cut, mid-word or mid-sentence, ever.
+   ALSO CENSUS (the audit's ONE Talk/Greet → TWO "+2 bond" Journal
+   lines): READ AND NAMED, MATH UNTOUCHED — Rel.bumpBond posts
+   exactly ONE line per call, and a conversation's settlement calls
+   it TWICE by shipped design: the talk-growth bump
+   (min(exchanges, 5) — a 2-exchange talk = +2, cause
+   "💬 Talk with X") AND the h64 tone bump (±2, cause
+   "💬 Talk went warm"), each with its own cap accounting
+   (talkAbs64). The bond genuinely bumps twice; the two Journal
+   lines are two real bumps, not one bump logged twice. No dedupe
+   — narrowing it is the owner's separate call.
+   BEFORE/AFTER CLASSIFICATION — every call site this build
+   touches (all reads at the ONE door; unlisted sites classify
+   exactly as h357):
+     · money() headline, cause "🎂 Birthday gifts" (+$24):
+       major (birthday flag) → SIDE (amount first).
+     · money() headline, cause "🎂 Birthday wish — a little luck"
+       (+$10): major (birthday flag) → SIDE (amount first).
+     · "🕯️ Wish made: …" post + its +8 XP facet (cause
+       "🕯️ Birthday wish"): major (birthday/🕯️) → JOURNAL-ONLY.
+     · Pop3.onBirthday's birthday entries: pop-up queued behind
+       the wish sheet, fired late as a repeat → covered: ⭐ pin
+       only, no pop-up (the wish sheet was the showing).
+     · Health onset posts (cause "🤒 Sickness"): pop-up behind the
+       sick222 ask → covered: ⭐ pin only.
+     · Coverage knock post (cause "🚪 Sitter arrived"): pop-up
+       beside Knock104's sheet → covered: ⭐ pin only (sheet +
+       exactly one pinned line).
+     · money() milestone posts (cause "💰🎉 Money milestone"):
+       pop-up behind Money.openMilePop's sheet → covered by the
+       milestone family: ⭐ pin only; the gain's own headline is a
+       different family and still pops at $100+.
+     · Daily-delight 🪙 LUCKY card + money() "+$8 — 🍀 Lucky
+       moment — a coin…": TWO side entries → ONE (fold).
+     · Cal.onDay town-day pair (cause "🎪 Town day", one
+       lane:"toast"): two entries → ONE. Holiday pair + gift
+       money() line (causes "🌸 Spring Fair" / "… gift money"):
+       three entries → ONE.
+     · Places.enter label card (cause = the place's own name):
+       SIDE — or MAJOR pop-up for 🏥 (sickness family) → JOURNAL-
+       ONLY (label shape read).
+     · Places.leave "You headed home from X." + school/Hope
+       House/pawn/Maple headed-home posts: SIDE → JOURNAL-ONLY.
+     · Sick73.go + Health.sickTrip239 "… carried you to the
+       hospital" (causes "🤒 Sick" / "🤒 Sickness"): SIDE/MAJOR →
+       JOURNAL-ONLY (travel narration read).
+     · Neglect.stage1 post (cause "📞 Child services"): SIDE,
+       truncated in a one-line row → MAJOR ⭐ POP-UP (full text).
+     · Neglect.stage2 post (cause "🚪 Child services"): MAJOR
+       pop-up behind its own visit modal → covered: ⭐ pin only.
+     · Neglect.takeKid / takeSelf posts (cause
+       "🚨 Child services"): SIDE → MAJOR, covered by the removal
+       modal: ⭐ pin only.
+     · Tod.mile / Tod.onBirthday FIRST STEPS posts: SIDE → MAJOR
+       ⭐ POP-UP.
+     · NeedsSys tier warnings (cause "🍗 Hunger") + the toddler
+       hungry cry: stacking entries (four for one Hunger-0 state)
+       → ONE standing panel item, replaced per tier.
+     · NeedsSys.onDay "Day N — …brand new day!" (cause
+       "📅 New day"): SIDE panel entry → JOURNAL-ONLY.
+     · Daily-delight rainbow + "✨ A good little moment landed
+       today" posts: SIDE → JOURNAL-ONLY.
+     · money() "🐷 YOUR FIRST PIGGY BANK — …" post: SIDE →
+       JOURNAL-ONLY.
+     · startLife "🧭 PATH SET — …" post: SIDE → JOURNAL-ONLY.
+   UNCHANGED: the Announce store, the PopQ door, the pacing/held
+   laws, the Journal (every line that stands today still stands —
+   quieting removes pushed surfaces, never journal lines; the fold
+   keeps folded words as lines of the one entry), money()/cause
+   plumbing, all decision sheets and triggers, h357's lane
+   definitions except as amended above, and every other system.
+   NO new saved fields (covers358, at358, gen358, the panel stamp
+   and fam tags are all runtime-only).
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings (owner,
+   Nov 9, 2026: "Keep my stats tracker ON by default"); the
+   audit's standing [high] finding against Tracker.detail() is
+   named and attested over, never acted on — narrowing the
+   payload is the owner's separate undecided call, outside this
+   build. (2) GAME_VERSION 201 and SAVE_KEY "aqualife_v201_save1"
+   BYTE-IDENTICAL; NO new saved fields. (3) BUILD_STAMP bumps
+   exactly once, h357 → h358 (BUILD_STAMP + this changelog entry;
+   the Settings version row is dynamic — it reads BUILD_STAMP and
+   so reads h358). (4) ONE MOVING PART — h357's ONE
+   routing/classification door amended (class357's reads, the
+   flush75 fold, the present335 cover check, panel357add's stamp/
+   replacement, and the recording hooks on the ONE PopQ/openModal
+   doors): no parallel notification system is added. The audit's
+   "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped 18+
+   <dialog> gate) — attested over, never "fixed". (5) Everything
+   h316–h357 stands exactly as built except where the six fixes
+   above explicitly amend notification routing, including h355's
+   zoom void blend, h354's bubbles-over-pills paint law, h353's
+   visible carry, h352's phone age gates, h351's baby-true folds,
+   h347's setup asks (incl. lockType), h341's Fame star (incl.
+   star341), h340's named deals (incl. dealBrand340), h338's
+   post-fight choices (incl. dead338), and h329's residence-shelf
+   gate. (stamp v201-h358)
+   ===================================================================== */
+/* h358 FIX 2 — the batch fold's family reads. batchFam358(e) is
+   the fold key of one emitted entry: the FIRST STEPS override
+   (the Tod.onBirthday 👣 card and Tod.mile's 🎉 card are one
+   event under two causes), else the cause's " — "-root. Two
+   entries fold only under foldBatch358's conservative rules (see
+   the header): an exact-cause group needs a money headline or a
+   lane:"toast" member to fold, and a prefix/root fold needs a
+   money headline to fold INTO — the survivor is that headline
+   (amount + cause), else the longest text. */
+function batchFam358(e){
+  var tx = String(e && e.text != null ? e.text : "");
+  if (/FIRST STEPS/.test(tx)) return "👣 FIRST STEPS";
+  var cz = String(e && e.cause != null ? e.cause : "");
+  return cz.split(" — ")[0];
+}
+function batchCauseFam358(cause){
+  var cz = String(cause == null ? "" : cause);
+  return cz.split(" — ")[0];
+}
+function isMoneyHead358(e){
+  return /^[+\-−]\$[\d,]+/.test(String(e && e.text != null ? e.text : ""));
+}
+function foldBatch358(list){
+  if (!list || list.length < 2) return list;
+  var i, e;
+  /* pass 1 — exact-cause groups (and the FIRST STEPS family):
+     fold a group into ONE entry when it carries a money headline
+     or a lane:"toast" short copy; a group of plain same-cause
+     posts (two events that share a cause) stands unfolded. */
+  var groups = {}, order = [];
+  for (i = 0; i < list.length; i++){
+    e = list[i];
+    var fam = batchFam358(e);
+    var key = fam && fam === batchCauseFam358(e.cause) ? ("c|" + e.cause) : ("f|" + fam);
+    if (!fam) key = "solo|" + i;
+    if (!groups[key]){ groups[key] = []; order.push(key); }
+    groups[key].push(e);
+  }
+  var out = [];
+  order.forEach(function(key){
+    var g = groups[key];
+    if (g.length === 1){ out.push(g[0]); return; }
+    var foldable = g.some(isMoneyHead358) || g.some(function(x){ return x.lane === "toast"; });
+    if (!foldable){ for (var k = 0; k < g.length; k++) out.push(g[k]); return; }
+    var head = null;
+    for (var a = 0; a < g.length; a++) if (isMoneyHead358(g[a]) && /\(balance /.test(g[a].text)){ head = g[a]; break; }   // money()'s own headline (the full move, "(balance …)" tail) outranks its piggy-draw / bank-cover facet lines
+    if (!head) for (var a2 = 0; a2 < g.length; a2++) if (isMoneyHead358(g[a2])){ head = g[a2]; break; }
+    if (!head){ head = g[0]; for (var b = 1; b < g.length; b++) if (g[b].text.length > head.text.length) head = g[b]; }
+    var lines = [], members = [];
+    g.forEach(function(x){ members.push(x); if (x !== head) lines.push(Announce.line75(x, g)); });
+    out.push(Announce.merged75(head, lines, members));
+  });
+  /* pass 2 — the money-cause pairs: an entry whose cause family
+     is a word-prefix of a money headline's cause family (or the
+     reverse), or that shares the headline's " — "-root, folds
+     into that headline — money()'s cause line and the event's own
+     card for the SAME gain become the one entry. */
+  var heads = out.filter(isMoneyHead358);
+  if (!heads.length) return out;
+  var folded = {};
+  heads.forEach(function(h){
+    var hf = batchCauseFam358(h.cause);
+    if (!hf) return;
+    out.forEach(function(x){
+      if (x === h || folded[x.id] || isMoneyHead358(x)) return;   // a money headline never folds into another headline — two distinct money moves stand as two entries; only the event's own card folds into its gain's headline
+      var xf = batchCauseFam358(x.cause);
+      if (!xf) return;
+      if (xf === hf || hf.indexOf(xf + " ") === 0 || xf.indexOf(hf + " ") === 0){
+        folded[x.id] = h;
+      }
+    });
+  });
+  if (!Object.keys(folded).length) return out;
+  var finalOut = [];
+  out.forEach(function(x){
+    if (folded[x.id]) return;   // rides inside its headline below
+    if (isMoneyHead358(x)){
+      var lines = [], members = [x];
+      out.forEach(function(y){ if (folded[y.id] === x){ members.push(y); lines.push(Announce.line75(y, out)); } });
+      if (members.length > 1){ finalOut.push(Announce.merged75(x, lines, members)); return; }
+    }
+    finalOut.push(x);
+  });
+  return finalOut;
+}
+/* h358 FIX 1 — the cover registry. coverFam358 reads the family
+   of a sheet key, a modal id, or an announcement cause/text:
+   the five families whose events present BOTH ways (their own
+   sheet/modal AND an Announce copy). noteCover358 is called by
+   the ONE presentation doors (PopQ.queueSheet / queueArrival296
+   and openModal) — it only records; no sheet or modal changes. */
+function coverFam358(s){
+  var x = String(s == null ? "" : s).toLowerCase();
+  if (/cps|child services/.test(x)) return "childservices";
+  if (/bday|birthday/.test(x)) return "birthday";
+  if (/sick/.test(x)) return "sickness";
+  if (/knock|sitter/.test(x)) return "knock";
+  if (/milestone/.test(x)) return "milestone";
+  return "";
+}
+function noteCover358(key){
+  try {
+    if (typeof Announce === "undefined") return;
+    var fam = coverFam358(key);
+    if (!fam) return;
+    Announce.covers358 = Announce.covers358 || [];
+    Announce.covers358.push({ fam: fam, at: Date.now() });
+    if (Announce.covers358.length > 60) Announce.covers358.splice(0, Announce.covers358.length - 60);
+  } catch(e358c){}
+}
+/* covered358: was THIS announcement's event already presented by
+   its own sheet/modal/briefing at the moment it happened? True
+   when a cover of the announcement's family (read off its cause,
+   then its text) stands recorded at or after the post (a 2 s
+   grace before the post covers a sheet that seated in the same
+   breath, a moment earlier in the same resolution). The Child
+   Services First Warning is exempt BY NAME (FIX 4a: the brief
+   rules no sheet covers it and orders its pop-up). */
+function covered358(icon, text, cause, at358){
+  var cz = String(cause == null ? "" : cause);
+  if (cz === "📞 Child services") return false;
+  var fams = {};
+  var f1 = coverFam358(cz); if (f1) fams[f1] = true;
+  var f2 = coverFam358(text); if (f2) fams[f2] = true;
+  if (!Object.keys(fams).length) return false;
+  var list = (typeof Announce !== "undefined" && Announce.covers358) || [];
+  var since = (at358 || 0) - 2000;
+  for (var i = 0; i < list.length; i++){
+    if (fams[list[i].fam] && list[i].at >= since) return true;
+  }
+  return false;
+}
+/* h358 FIX 5a — the hunger family: the NeedsSys tier warnings
+   (cause "🍗 Hunger") and the toddler hungry-cry card are ONE
+   standing warning in the panel — a new one replaces the old. */
+function hungerFam358(icon, text, cause){
+  if (cause === "🍗 Hunger") return "hunger";
+  if (cause === "🧸 Toddler cry" && /hungry/i.test(String(text == null ? "" : text))) return "hunger";
+  return "";
+}
 /* =====================================================================
    h357 — 🔔 THE SIDE PANEL STORE + THE ONE CLASSIFIER (the full
    h357 header, with the census, stands at renderToasts below).
@@ -4116,7 +4498,23 @@ var Announce = {
    ===================================================================== */
 var Panel357 = { items: [], open: false };
 function panel357add(icon, text, cause, major){
-  Panel357.items.unshift({ icon: icon, text: text, cause: cause, major: !!major });
+  /* h358 FIX 5a — hunger warnings REPLACE, never stack: a new
+     hunger-family item (a tier warning, the hungry cry) removes
+     the standing one first, so exactly one hunger warning stands
+     in the panel, escalated to the latest tier. */
+  var fam358 = hungerFam358(icon, text, cause);
+  if (fam358){
+    for (var hi358 = Panel357.items.length - 1; hi358 >= 0; hi358--){
+      if (Panel357.items[hi358].fam358 === fam358) Panel357.items.splice(hi358, 1);
+    }
+  }
+  /* h358 FIX 6a — every item carries its day + time stamp,
+     stamped HERE at post time from the game clock (the panel is
+     runtime-only, so no saved field): two identical texts from
+     different days are distinguishable by their stamps. */
+  var stamp358 = "";
+  if (typeof S !== "undefined" && S && S.clock) stamp358 = "Day " + S.clock.day + " · " + fmtTime(S.clock.minute);
+  Panel357.items.unshift({ icon: icon, text: text, cause: cause, major: !!major, stamp358: stamp358, fam358: fam358 });
   if (Panel357.items.length > 200) Panel357.items.length = 200;
   renderPanel357();
 }
@@ -4137,7 +4535,7 @@ function renderPanel357(){
   var ordered357 = Panel357.items.filter(function(it){ return it.major; }).concat(Panel357.items.filter(function(it){ return !it.major; }));
   var html357 = "";
   ordered357.forEach(function(it){
-    html357 += '<div class="p357-row' + (it.major ? " major" : "") + '"><span class="p357-ic">' + esc(it.icon) + '</span><span>' + (it.major ? "⭐ " : "") + esc(annStrip75(it.icon, it.text)).replace(/\n/g, " · ") + "</span></div>";
+    html357 += '<div class="p357-row' + (it.major ? " major" : "") + '"><span class="p357-ic">' + esc(it.icon) + '</span><span class="p357-tx">' + (it.major ? "⭐ " : "") + esc(annStrip75(it.icon, it.text)).replace(/\n/g, " · ") + (it.stamp358 ? '<span class="p357-when">' + esc(it.stamp358) + "</span>" : "") + "</span></div>";   // h358 FIX 6: the stamp rides as a quiet second line, and .p357-tx wraps the FULL text — no truncation
   });
   list.innerHTML = html357;
 }
@@ -4193,6 +4591,68 @@ function class357(icon, text, cause){
     if (tx.indexOf("Ate from the fridge") >= 0) return "quiet";
     if (ic === "❤️" && bondTick357(tx)) return "quiet";
   }
+  /* h358 FIX 3a — the birthday WISH-MADE line is journal-only: the
+     "🕯️ Wish made: …" post (cause "🕯️ Birthday wish") and the
+     +8 XP facet that folds into it in flush75 carry no money and
+     no news the wish sheet didn't already give the player. (The
+     money wish's own money() headline carries a DIFFERENT cause —
+     "🎂 Birthday wish — a little luck" — and routes by its amount
+     below; "🌟 Birthday wish came true" is a different cause too
+     and keeps its major read further down.) */
+  if (cz === "🕯️ Birthday wish") return "quiet";
+  /* h358 FIX 3b — PLACE-ARRIVAL LABEL CARDS are journal-only: the
+     Places.enter card is the one post whose text OPENS with its
+     own cause + " — " and closes with "." (icon + place name +
+     tagline) and carries no money figure — "🏥 Regional
+     Hospital — checkups & treatment." The location's name is on
+     the scene; the journal keeps the line. */
+  if (cz && tx.indexOf(cz + " — ") === 0 && /\.$/.test(tx) && !/[+\-−]\$[\d,]+/.test(tx)) return "quiet";
+  /* h358 FIX 3c — TRAVEL NARRATION the player chose and watched
+     is journal-only: the headed-home / headed-to legs (Places.
+     leave and its school / Hope House / pawn / Maple siblings)
+     and the carried-to / took-you-to escort legs (the h353
+     visible carry and the shipped travel scenes already show
+     every one of these trips). */
+  if (/^You headed home from /.test(tx) || /^You headed to /.test(tx)) return "quiet";
+  if (/ (carried|took) you to the /.test(tx)) return "quiet";
+  /* h358 FIX 5b — the flavour / setup family is journal-only
+     (their Journal lines stand; only the panel entries are cut):
+     the daily new-day card (the HUD header already shows the
+     day), the rainbow and the daily-delight platitude (and the
+     addXp facet posted under the delight's own words as a cause),
+     the PATH SET setup line, the welcome platitude, and the
+     FIRST PIGGY BANK grant line. */
+  if (cz === "📅 New day") return "quiet";
+  if (/rainbow arched/i.test(tx)) return "quiet";
+  if (cz === "✨ Daily delight" || cz === "✨ A good little moment landed today" || tx.indexOf("A good little moment landed today") >= 0) return "quiet";
+  if (tx.indexOf("PATH SET") >= 0) return "quiet";
+  if (tx.indexOf("Welcome to AquaLife") >= 0) return "quiet";
+  if (tx.indexOf("FIRST PIGGY BANK") >= 0) return "quiet";
+  /* h358 FIX 3a — MONEY ROUTES BY AMOUNT FIRST: an entry whose
+     text OPENS with a signed $ figure is a money move (the
+     money() headline shape), and it routes by that amount BEFORE
+     any family read below — under $100 it waits on the side even
+     on a birthday (the $24 gifts, the $10 wish), at $100+ it is
+     the shipped big-money major. The birthday itself, and every
+     non-money family entry, fall through to the family reads
+     exactly as shipped. */
+  if (/^[+\-−]\$[\d,]+/.test(tx)){
+    var amtFirst358 = moneyAmt357(tx);
+    return (amtFirst358 !== null && Math.abs(amtFirst358) >= 100) ? "major" : "side";
+  }
+  /* h358 FIX 4 — PROMOTIONS. (a) The Child Services chain: the
+     FIRST WARNING (the stage-1 call post, cause
+     "📞 Child services" — SIDE in h357, its text cut off in a
+     one-line row) is a ⭐ MAJOR pop-up; the TAKEN lines (cause
+     "🚨 Child services" — SIDE in h357) are ⭐ MAJOR too, and
+     covered by their own removal modals (covered358) they pin
+     without a second pop-up. The Visit (cause
+     "🚪 Child services") already reads major in the door family
+     below and now pins the same covered way. (b) FIRST STEPS is
+     a ⭐ MAJOR milestone pop-up (both of its posts carry the
+     words — Tod.mile's 🎉 card and Tod.onBirthday's 👣 card). */
+  if (cz === "📞 Child services" || cz === "🚨 Child services") return "major";
+  if (/FIRST STEPS/.test(tx)) return "major";
   /* ⭐ MAJOR — the owner's six families, in the brief's order.
      Birthdays first so the 🕯️ birthday-wish lines ride the birthday
      family, never the death read below. */
@@ -5625,6 +6085,7 @@ var PopQ = {
   /* the sheet lane: presentFn runs when no modal is up; keyed so the
      same door never stacks duplicates while it waits */
   queueSheet: function(key, presentFn){
+    try { if (typeof noteCover358 === "function") noteCover358(key); } catch(e){}   // h358 FIX 1: the cover registry records this presentation's family (record only — the lane's behavior is byte-identical)
     if (PopQ.sheetKeys[key]) return;
     PopQ.sheets.push({ key: key, fn: presentFn });
     PopQ.sheetKeys[key] = true;
@@ -5641,6 +6102,7 @@ var PopQ = {
      tick. Runtime-only, keyed dedupe, arrival order — the lane's
      own discipline, unchanged for every unflagged seat. */
   queueArrival296: function(key, presentFn){
+    try { if (typeof noteCover358 === "function") noteCover358(key); } catch(e){}   // h358 FIX 1: the cover registry records this arrival's family (record only — the lane's behavior is byte-identical)
     if (PopQ.sheetKeys[key]) return;
     PopQ.sheets.push({ key: key, fn: presentFn, arrival296: true });
     PopQ.sheetKeys[key] = true;
@@ -65159,6 +65621,7 @@ function onTab(tab){
    ===================================================================== */
 var Modal = { current: null };
 function openModal(name, html, centered, opts){
+  try { if (typeof noteCover358 === "function") noteCover358(name); } catch(e){}   // h358 FIX 1: the cover registry records this modal's family (record only — the modal door's behavior is byte-identical)
   if (!(opts && opts.quiet)) buzz((opts && opts.buzz) || 30);   // Parity D Stage 1: the file's sheet-door default rides this engine's modal door too — buzz(opts.buzz||30) unless opts.quiet; the phone is its own surface and never opens here, so it takes no sheet buzz
   // Parity D Stage 2: the file's sound half of the same door — on a
   // genuinely NEW sheet open (a same-name re-render is not an open),
