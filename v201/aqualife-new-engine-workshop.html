@@ -2237,7 +2237,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h358";
+var BUILD_STAMP = "v201-h360";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -4496,6 +4496,61 @@ function hungerFam358(icon, text, cause){
    only known at presentation time is classified there, from the
    snapshot's own data (the h298/h313 pattern).
    ===================================================================== */
+/* =====================================================================
+   h360 — 🔔 THE BELL BADGE COUNTS UNREAD (the owner, Dec 29 2026,
+   1:17 AM, from his live h358 screenshot — the 🔔 bell standing
+   with a red badge "8": "As the notifications get read. Make the
+   number go away.")
+   THE LAW AFTER THIS BUILD: the badge shows the count of UNREAD
+   panel items only. Opening the 🔔 panel marks every item
+   standing at that moment as read — the badge clears (hidden at
+   zero, not a "0"). Items that arrive AFTER the panel was opened
+   are unread and bump the badge again, including ⭐ pinned majors
+   (a dismissed major's pinned line is unread until the panel is
+   opened, like everything else). Items that arrive WHILE the
+   panel stands open are seen — they count as read, so the badge
+   never shows a number for items the player is literally looking
+   at. READ STATE: runtime-only, riding the panel's existing
+   runtime store (the panel is runtime-only since h357 — a reload
+   starts it empty, so read state needs no save). Each panel item
+   gains a runtime read flag (read360); the badge renders from the
+   unread count through the ONE existing badge/panel render path
+   (renderPanel357) — no second badge or parallel counter is
+   added. UNCHANGED: what enters the panel (h357 lanes + h358
+   fixes — majors pin ⭐, dedupe, stamps, full text), item order,
+   the panel's open/close behavior, pop-ups, the Journal, and
+   every other system. No item is ever REMOVED by reading — read
+   items stay listed exactly as before; only the number changes.
+   No new saved fields.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner in his own words Nov 9, 2026: "Keep
+   my stats tracker ON by default". It ships byte-identical in
+   this build; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on;
+   narrowing the payload is the owner's separate undecided call,
+   outside this build. (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved fields
+   (read state is runtime-only). (3) BUILD_STAMP bumps exactly
+   once, h359 → h360 (BUILD_STAMP + this changelog entry; the
+   Settings version row is dynamic — it reads BUILD_STAMP and so
+   reads h360). (4) ONE MOVING PART — the badge's read only (the
+   side panel's read state and the badge's read of it). The
+   audit's "dialog" flag is a permanent false positive (shipped
+   alert/confirm/prompt + pr.prompt() PWA prompt + the shipped
+   18+ <dialog> gate) — attested over, never "fixed". (5)
+   Everything h316–h359 stands exactly as built, including h359's
+   alone-baby fast-forward pop-up, h358's notification fixes,
+   h357's three notification lanes, h355's zoom void blend,
+   h354's bubbles-over-pills paint law, h353's visible carry,
+   h352's phone age gates, h351's baby-true folds, h347's setup
+   asks (incl. lockType), h341's Fame star (incl. star341),
+   h340's named deals (incl. dealBrand340), h338's post-fight
+   choices (incl. dead338), and h329's residence-shelf gate.
+   (stamp v201-h360)
+   ===================================================================== */
 var Panel357 = { items: [], open: false };
 function panel357add(icon, text, cause, major){
   /* h358 FIX 5a — hunger warnings REPLACE, never stack: a new
@@ -4514,7 +4569,7 @@ function panel357add(icon, text, cause, major){
      different days are distinguishable by their stamps. */
   var stamp358 = "";
   if (typeof S !== "undefined" && S && S.clock) stamp358 = "Day " + S.clock.day + " · " + fmtTime(S.clock.minute);
-  Panel357.items.unshift({ icon: icon, text: text, cause: cause, major: !!major, stamp358: stamp358, fam358: fam358 });
+  Panel357.items.unshift({ icon: icon, text: text, cause: cause, major: !!major, stamp358: stamp358, fam358: fam358, read360: !!Panel357.open });   // h360: an item arriving while the panel stands open is seen — it counts as read; otherwise it is unread until the panel is opened
   if (Panel357.items.length > 200) Panel357.items.length = 200;
   renderPanel357();
 }
@@ -4524,7 +4579,9 @@ function renderPanel357(){
   bell.hidden = !((typeof inLife !== "undefined" && inLife) && typeof S !== "undefined" && S);
   var badge = document.getElementById("bellBadge357");
   var n357 = Panel357.items.length;
-  if (badge){ badge.hidden = n357 === 0; badge.textContent = n357 > 99 ? "99+" : String(n357); }
+  var unread360 = 0;
+  for (var ui360 = 0; ui360 < Panel357.items.length; ui360++){ if (!Panel357.items[ui360].read360) unread360++; }   // h360: the badge counts UNREAD only — read items stay listed, only the number changes
+  if (badge){ badge.hidden = unread360 === 0; badge.textContent = unread360 > 99 ? "99+" : String(unread360); }
   var panel = document.getElementById("panel357");
   if (!panel) return;
   panel.hidden = !Panel357.open;
@@ -4539,7 +4596,7 @@ function renderPanel357(){
   });
   list.innerHTML = html357;
 }
-function openPanel357(){ Panel357.open = true; renderPanel357(); }
+function openPanel357(){ Panel357.open = true; for (var oi360 = 0; oi360 < Panel357.items.length; oi360++) Panel357.items[oi360].read360 = true; renderPanel357(); }   // h360: opening the panel marks every standing item as read — the badge clears
 function closePanel357(){ Panel357.open = false; renderPanel357(); }
 (function(){
   var b357 = document.getElementById("bell357");
@@ -42750,6 +42807,246 @@ var SkipAsk234 = {
 Bus.on("minute", function(){ SkipAsk234.onMinute(); });   // h234: the 9 PM ask rides the ONE Bus minute line, beside every other clock reaction
 
 /* =====================================================================
+   h359 — ⏩ ALONE BABY FAST-FORWARD POP-UP (the owner, Dec 29 2026,
+   1:17 AM, from his live h358 screenshot — Day 6, 1:49 AM, Aqua
+   age 2 on the HUD, alone in the Living Room at night, Hunger 35 —
+   verbatim: "If none is there to feed you or to take you to bed at
+   age 0-2 then you can fast forward to the next day by a pop up.")
+   THE PROBLEM: a pre-walk baby whose caregivers are all absent or
+   asleep has no way forward — the fridge is a big-kid thing (age
+   5+), the shipped feed/bath/play asks need a caregiver home and
+   awake, and there is no solo sleep door for a baby alone. The
+   night just stalls.
+   CENSUS (read from the shipped h358 code, never assumed):
+   (1) THE BAND — the h351 pre-walk read (preWalk351, in
+       buildActions): S.player.age < 2 AND no first steps
+       (!(S.tod && S.tod.miles && S.tod.miles.steps)) — cribRoom57's
+       own band read, the same one the h353 visible carry uses.
+       BabyFF359.preWalk359 is that read, derived fresh, never
+       saved. A walker (first steps taken) or any age ≥ 2 is
+       outside the band and plays exactly as shipped.
+   (2) AVAILABILITY — caregiverPresentIn(null), the h351 read
+       itself: role mom/dad/sitter, Presence home, activity not
+       "Sleeping". A caregiver home but ASLEEP is NOT available —
+       the baby can't wake them; that is the owner's screenshot.
+       HOPE HOUSE CENSUS: at the Hope House residence the shipped
+       care machinery is the residence's own (h311/h351's
+       babyHome351 guard excludes hopehouse/boarding precisely
+       because staff-run residences keep their own care machinery),
+       and no mom/dad/sitter-role figure is present there for
+       caregiverPresentIn to find — so the availability read finds
+       nobody and the offer CAN present at Hope House, honestly:
+       the shipped read is applied as-is, no residence is
+       special-cased in either direction.
+   (3) THE JUMP — the h328 settlement seat both shipped skip
+       doors ride (SkipAsk234.skip): the family's OWN once-a-day
+       stamp (S.skipAskDay234, h234's shipped field) written for
+       the day being left BEFORE the jump, then Sleep71.jump with
+       the 🌅 settle (Energy 100, Health +6, the 🌅 announcement).
+       NO parallel rollover is invented: needs settlement, day
+       rollover, Neglect/CPS resolution and the morning flow are
+       the shipped ones, so the morning after a fast-forward is
+       indistinguishable from the morning after a slept night.
+       Caregivers' overnight states resolve by the shipped rules.
+       NOTHING blocks the shipped jump for the baby-alone state:
+       Sleep71.jump's only refusal is a standing Activity, and
+       stuck359 excludes a standing Activity (and a conversation,
+       jail, and a ride in flight — the SkipAsk234.free family's
+       own busy reads). ONE BRIDGE AT THE OFFER DOOR ONLY, named
+       here per the brief: SkipAsk234.skip's dur computation
+       (minutes to the next 7:00 AM, wrapping past midnight) lands
+       the SAME calendar morning when the tap comes before
+       7:00 AM — at the owner's 1:49 AM that is this morning's
+       7:00 AM, day unchanged, which is not the "fast forward to
+       the next day" the owner ordered. go359 therefore keeps
+       skip's stamp, jump door and settle body verbatim and
+       bridges ONLY the duration: a pre-7 AM tap adds the
+       remaining full day, so the landing is 7:00 AM of the next
+       calendar day at every hour — one fast-forward = exactly
+       one day, and the mid-jump 21:00 trigger of the day being
+       left reads the already-written stamp and stands down
+       (the h328 discipline, unchanged).
+   THE BUILD — ONE MOVING PART: one new offer on the ONE
+   PopQ/presentation door (BabyFF359), riding the shipped rollover.
+   (a) THE CHECK rides the ONE Bus "minute" line beside
+       SkipAsk234.onMinute — no new timer, no poller. On each
+       minute, stuck359() re-reads the band + availability: pre-walk
+       AND caregiverPresentIn(null) finds nobody AND none of the
+       busy reads stand. The FIRST minute the state stands, the
+       offer queues on the PopQ sheet lane (key "babyff359",
+       keyed dedupe, arrival order — it never presents while
+       another presentation holds the door; it waits in the lane
+       exactly like every shipped decision sheet, and the h228
+       clock hold means minutes only flow while no surface is up).
+   (b) WITHDRAWAL: if the state clears while the offer still waits
+       un-presented in the lane (a caregiver comes home or wakes,
+       the baby takes first steps, a busy state begins), check359
+       pulls the seat out of the lane and clears its key — the
+       offer is withdrawn. If the pop-up is ALREADY on screen when
+       a caregiver arrives, it stays until dismissed (chosen
+       behavior, named per the brief): minutes do not flow under a
+       modal (h228), so no re-check can run beneath it anyway, and
+       the ⏩ tap re-rides the shipped settlement whose own doors
+       settle whatever the morning brings.
+   (c) THE POP-UP names the situation plainly — "Nobody's here to
+       feed you or take you to bed" — and offers ONE action:
+       ⏩ Fast-forward to the next day (data-cmd babyff359-go →
+       closeModal + SkipAsk234.skip()). 🚼 Not now (babyff359-stay)
+       is a bare closeModal: nothing changes, no rollover. The ✕
+       is the same decline.
+   (d) NO NAG LOOP: the presentation stamps a runtime-only pacing
+       pair (lastDay359 / lastMin359 — never saved): after a
+       presentation, the offer cannot re-present for 60 game
+       minutes, and then only if the alone-and-stuck state still
+       stands at that later check. The present function re-checks
+       stuck359() at the moment the lane frees, so a stale seat
+       whose state cleared while it waited never shows.
+   (e) RE-ENTRANCY: the ⏩ tap sets the runtime-only jumping359
+       flag around SkipAsk234.skip() (synchronous), so the stepped
+       minutes inside Sleep71.jump never queue a second offer
+       mid-jump; the flag clears when the settlement returns.
+   This pop-up is a DECISION OFFER on the PopQ door, NOT a
+   notification — it does not enter the h357 panel or lanes.
+   NEW SAVED FIELDS: NONE — the settlement writes only h234's
+   shipped S.skipAskDay234, at its family's own seat; every h359
+   state (queued359, jumping359, lastDay359, lastMin359) is
+   runtime-only.
+   PROOF (the build rig, headless Chromium on the real page,
+   staged lives driven through the shipped doors, __err201
+   empty, zero page errors): (a) the owner's case staged — a
+   pre-walk baby at night, every caregiver's Presence Sleeping —
+   the pop-up presents on the PopQ door naming the situation;
+   (b) ⏩ tapped at 1:50 AM → exactly one day rolls over through
+   the shipped settlement: clock at 7:00 AM the NEXT day (Day
+   1 → Day 2), S.skipAskDay234 written for the day left, Energy
+   100 / Health +6 settlement, morning flow as shipped; the
+   same accept at 23:00 lands Day +1 at 7:00 AM identically, and
+   no second offer stands or queues on the landing morning;
+   (c) 🚼 Not now → day, minute and
+   needs byte-identical, no rollover, and no re-present within
+   the 60-game-minute pacing window while the state stands;
+   (d) a caregiver home and AWAKE → no offer on any minute; a
+   caregiver's Presence flipped home-and-awake while the offer
+   waited un-presented → the seat is withdrawn from the lane and
+   never presents; (e) a walker (S.tod.miles.steps standing)
+   alone at night → no offer, shipped behavior; (f) clean boot +
+   save/reload with the offer live, __err201 empty.
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner in his own words Nov 9, 2026: "Keep
+   my stats tracker ON by default". It ships byte-identical in
+   this build; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on;
+   narrowing the payload is the owner's separate undecided call,
+   outside this build. (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved fields.
+   (3) BUILD_STAMP bumps exactly once, h358 → h359 (BUILD_STAMP +
+   this changelog entry; the Settings version row is dynamic —
+   it reads BUILD_STAMP and so reads h359). (4) ONE MOVING PART —
+   the one offer door (BabyFF359) riding the shipped rollover;
+   no second sleep/skip system is added. The audit's "dialog"
+   flag is a permanent false positive (shipped alert/confirm/
+   prompt + pr.prompt() PWA prompt + the shipped 18+ <dialog>
+   gate) — attested over, never "fixed". (5) Everything
+   h316–h358 stands exactly as built, including h358's
+   notification fixes, h357's three notification lanes (this
+   pop-up is a decision offer on the PopQ door, NOT a
+   notification — it does not enter the panel), h355's zoom void
+   blend, h354's bubbles-over-pills paint law, h353's visible
+   carry, h352's phone age gates, h351's baby-true folds, h347's
+   setup asks (incl. lockType), h341's Fame star (incl. star341),
+   h340's named deals (incl. dealBrand340), h338's post-fight
+   choices (incl. dead338), and h329's residence-shelf gate.
+   (stamp v201-h359)
+   ===================================================================== */
+var BabyFF359 = {
+  queued359: false,     // runtime-only: the offer seat stands in the PopQ lane, un-presented
+  jumping359: false,    // runtime-only: the ⏩ settlement is mid-jump (its stepped minutes never re-queue the offer)
+  lastDay359: -1,       // runtime-only pacing: the day of the last presentation
+  lastMin359: -1e9,     // runtime-only pacing: the absMin of the last presentation
+  preWalk359: function(){
+    // h359: the h351 pre-walk band read, verbatim — age 0 ≤ age < 2, no first steps
+    return !!(S && S.player && S.player.age < 2 && !(S.tod && S.tod.miles && S.tod.miles.steps));
+  },
+  alone359: function(){
+    // h359: the h351 availability read itself — a caregiver home but asleep is NOT available
+    return (typeof caregiverPresentIn === "function") ? !caregiverPresentIn(null) : false;
+  },
+  stuck359: function(){
+    if (!S || !inLife) return false;
+    if (!BabyFF359.preWalk359()) return false;
+    if (typeof Conv !== "undefined" && Conv.active) return false;               // a conversation is open
+    if (typeof Activity !== "undefined" && Activity.current) return false;     // mid-activity (Sleep71.jump's own refusal)
+    if (typeof SleepDoor105 !== "undefined" && SleepDoor105.busy) return false; // a sleep entry is resolving
+    if (typeof Jail !== "undefined" && Jail.isIn && Jail.isIn()) return false;  // jail serves its own days
+    if (typeof Travel !== "undefined" && Travel._ff167) return false;           // a ride is in flight
+    return BabyFF359.alone359();
+  },
+  withdraw359: function(){
+    // h359: pull the un-presented seat out of the PopQ lane — a caregiver came home / woke, or the band was left
+    if (!BabyFF359.queued359) return;
+    BabyFF359.queued359 = false;
+    if (typeof PopQ === "undefined") return;
+    for (var i = PopQ.sheets.length - 1; i >= 0; i--){
+      if (PopQ.sheets[i] && PopQ.sheets[i].key === "babyff359") PopQ.sheets.splice(i, 1);
+    }
+    if (PopQ.sheetKeys) delete PopQ.sheetKeys["babyff359"];
+    PopQ.band122();
+  },
+  check359: function(){
+    if (!S || !inLife) return;
+    if (BabyFF359.jumping359) return;                       // mid-settlement — the jump's own minutes never re-queue
+    if (!BabyFF359.stuck359()){ BabyFF359.withdraw359(); return; }   // the state cleared — an un-presented offer is withdrawn
+    if (BabyFF359.queued359) return;                        // already standing in the lane
+    if (typeof PopQ === "undefined" || !PopQ.queueSheet) return;
+    if (BabyFF359.lastDay359 === S.clock.day && (absMin201() - BabyFF359.lastMin359) < 60) return;   // h359 pacing: no re-present within 60 game minutes of the last showing
+    BabyFF359.queued359 = true;
+    PopQ.queueSheet("babyff359", function(){
+      BabyFF359.queued359 = false;
+      if (!BabyFF359.stuck359()) return;                    // the state cleared while the seat waited — never show a stale offer
+      BabyFF359.lastDay359 = S.clock.day;                   // PRESENTED — the pacing stamp stands (runtime-only)
+      BabyFF359.lastMin359 = absMin201();
+      openModal("babyff359",
+        '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
+        "<h2>🌙 Nobody's here to feed you or take you to bed</h2>" +
+        "<p>You're just a baby, and everyone who could feed you or put you to bed is asleep or away. You can wait here, or fast-forward to the next day.</p>" +
+        '<div class="col-btns"><button class="big-btn" data-cmd="babyff359-go">⏩ Fast-forward to the next day</button>' +
+        '<button class="big-btn alt" data-cmd="babyff359-stay">🚼 Not now</button></div>', true);
+    });
+  },
+  go359: function(){
+    // h359: ⏩ — the shipped skip settlement (Sleep71.jump + the 🌅
+    // settle body + the h328 stamp, exactly SkipAsk234.skip's own
+    // three parts), with ONE bridge at this offer door only, named
+    // in the census above: SkipAsk234.skip's dur computation lands
+    // the NEXT 7:00 AM, which before 7:00 AM is the SAME calendar
+    // morning — the owner's fast-forward is to the next DAY, so
+    // when the tap comes before 7:00 AM the dur carries one more
+    // full day and the landing is 7:00 AM of the next calendar
+    // day, exactly one day on, at every hour. The jump door, the
+    // settle body and the stamp are the shipped ones verbatim;
+    // only the duration is bridged, here and nowhere else.
+    if (!S || !inLife) return;
+    BabyFF359.jumping359 = true;
+    try {
+      if (typeof S.skipAskDay234 !== "number") S.skipAskDay234 = 0;   // pre-h234 save — the loader idiom, at the family's own door
+      S.skipAskDay234 = S.clock.day;                                  // h328: the stamp for the day being LEFT, written before the jump
+      var now = S.clock.minute, target = 7 * 60;
+      var dur = target - now; if (dur <= 0) dur += 1440;              // SkipAsk234.skip's own dur computation
+      if (now < target) dur += 1440;                                  // h359 bridge: a pre-7 AM tap lands the NEXT day's 7:00 AM, not this morning's
+      Sleep71.jump(dur, function(){
+        S.needs.energy = 100; updateHudNeeds();
+        adjNeed("health", 6);
+        Announce.post({ icon: "🌅", text: "You slept until the next day. Energy is full, Health +6.", cause: "🌅 Sleep until next day" });
+      });
+    } finally { BabyFF359.jumping359 = false; }
+  }
+};
+Bus.on("minute", function(){ BabyFF359.check359(); });   // h359: the alone-baby check rides the ONE Bus minute line — no new timer, no poller
+
+/* =====================================================================
    h294 — 🕛 THE SKIP PROMPT WAITS FOR THE DAY (the owner's order,
    Dec 24, 2026, verbatim: "The 'skip the next day' prompt: I want
    it to show up after a certain time frame, not as soon as the day
@@ -68069,6 +68366,8 @@ function handleCmd(cmd){
     case "sick222-ask239": closeModal(); if (typeof Health !== "undefined" && Health.sickAskParent239) Health.sickAskParent239(); break;   // h239: 📞 Ask a parent to take you — the grown-up of record comes and takes him (Health.sickAskParent239)
     case "sick222-ride": closeModal(); break;   // h222: ride it out — the sickness runs its shipped course exactly as before; nothing else changes
     case "skip234-skip": closeModal(); SkipAsk234.skip(); break;   // h234: ⏭️ — the 🌅 Sleep until next day settlement through Sleep71.jump (see SkipAsk234)
+    case "babyff359-go": closeModal(); BabyFF359.go359(); break;   // h359: ⏩ — the alone baby's fast-forward rides the shipped 🌅 settlement through Sleep71.jump, its duration bridged at the offer door to land 7:00 AM next day (see BabyFF359)
+    case "babyff359-stay": closeModal(); break;   // h359: 🚼 Not now — a bare close; nothing changes, and the runtime pacing stamp keeps the offer from nagging
     case "skip234-keep": closeModal(); break;   // h234: 🎮 — a bare close; nothing changes, and the day-stamp already stands so the ask never repeats today
     case "summer274-school": closeModal(); Summer274.choose("school"); break;   // h274: ☀️ summer school — the week's weekdays run the shipped school day (Summer274.schoolRuns through School.isSchoolDay)
     case "summer274-push": closeModal(); Summer274.choose("push"); break;   // h274: 🚀 the push — the same school days, plus the extra-study settlement at each attended day's rollover
