@@ -447,32 +447,29 @@
          header stands at renderToasts) ----------
          The #toasts stack is RETIRED: it renders nothing, forever, so
          the h349/h356 yield rules keyed on #toasts:not(:empty) never
-         engage again and every panel keeps its natural size. The bell
-         is a fixed side tab on the screen's right edge — it never
-         covers the scene; the panel slides in from the right over
-         part of the screen, lists the standing items as slim one-line
-         rows (⭐ majors pinned on top, newest first), and never holds
-         the clock (it is NOT a presentationOpen228 member — opening
-         or closing it changes no game time). Both ride the theme
-         variables, so every theme skins them like the dock/cards. */
+         engage again and every panel keeps its natural size.
+         h361: the bell side tab and slide-in panel this comment
+         once described are RETIRED — their styles are replaced by
+         the #fade361 fade-card layer directly below. */
       #toasts{ display:none !important; }
-      #bell357{ position:fixed; right:0; top:42%; z-index:55; background:var(--dock); color:var(--dock-ink); border:2px solid var(--line); border-right:none; border-radius:14px 0 0 14px; padding:10px 9px 10px 11px; font-size:20px; line-height:1; box-shadow:var(--shadow); cursor:pointer; }
-      #bell357[hidden]{ display:none; }
-      #bellBadge357{ position:absolute; top:-7px; left:-7px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#dc2626; color:#fff; font-size:11.5px; font-weight:900; line-height:20px; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.35); }
-      #bellBadge357[hidden]{ display:none; }
-      #panel357{ position:fixed; top:0; right:0; z-index:56; width:min(330px,88vw); height:100dvh; background:var(--card); color:var(--ink); border-left:2px solid var(--line); box-shadow:-10px 0 30px rgba(0,0,0,.35); display:flex; flex-direction:column; padding-bottom:max(env(safe-area-inset-bottom, 0px), 0px); animation:panelIn357 .26s cubic-bezier(.22,1,.36,1); }
-      #panel357[hidden]{ display:none; }
-      @keyframes panelIn357{ from{ transform:translateX(48px); opacity:.4; } to{ transform:translateX(0); opacity:1; } }
-      .p357-head{ display:flex; align-items:center; justify-content:space-between; padding:13px 14px; font-size:16px; font-weight:900; border-bottom:2px solid var(--line); }
-      #panel357-x{ width:34px; height:34px; border-radius:50%; border:2px solid var(--line); background:var(--card2); color:var(--ink); font-weight:900; font-size:14px; cursor:pointer; }
-      #panel357-list{ overflow-y:auto; overflow-x:hidden; flex:1 1 auto; -webkit-overflow-scrolling:touch; }
-      .p357-row{ display:flex; gap:8px; align-items:flex-start; padding:8px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:700; line-height:1.35; }
-      .p357-row.major{ background:var(--card2); font-weight:800; }
-      .p357-ic{ flex:none; }
-      .p357-tx{ flex:1 1 auto; min-width:0; overflow-wrap:break-word; }   /* h358 FIX 6b: the row text wraps to its FULL length at word boundaries — the flex min-width:0 lets it shrink and wrap instead of clipping mid-sentence */
-      .p357-when{ display:block; margin-top:2px; font-size:11px; font-weight:700; opacity:.6; }   /* h358 FIX 6a: the day · time stamp line */
-      .p357-empty{ padding:16px 14px; font-size:13.5px; font-weight:700; opacity:.75; }
-      @media (prefers-reduced-motion: reduce){ #panel357{ animation:none; } }
+      /* h361: the bell tab, badge and slide-in panel styles are
+         RETIRED with their elements. The fade layer below is the
+         ONE announcement surface: fixed over the scene, centered,
+         pointer-events:none (taps pass to the game, the clock is
+         never held — it is NOT a presentationOpen228 member), a
+         soft dim behind the card while one stands, and the card
+         fades out on opacity (~0.8 s) before it is removed. It
+         rides the theme variables like the dock/cards. z-index 57
+         keeps it above the scene and dock, below the modal layer
+         (60) and the call card (80), so decision sheets still
+         present over a fading card exactly as shipped. */
+      #fade361{ position:fixed; inset:0; z-index:57; display:flex; align-items:center; justify-content:center; pointer-events:none; background:rgba(0,0,0,0); transition:background .45s ease; }
+      #fade361.on361{ background:rgba(0,0,0,.30); }
+      .fade361-card{ max-width:min(430px,88vw); background:var(--card); color:var(--ink); border:2px solid var(--line); border-radius:18px; box-shadow:var(--shadow); padding:20px 22px; text-align:center; opacity:1; transition:opacity .8s ease; }
+      .fade361-card.out361{ opacity:0; }
+      .fade361-head{ font-size:21px; font-weight:900; line-height:1.3; overflow-wrap:break-word; }
+      .fade361-body{ margin-top:8px; font-size:15px; font-weight:700; line-height:1.45; opacity:.85; overflow-wrap:break-word; }
+      @media (prefers-reduced-motion: reduce){ #fade361{ transition:none; } .fade361-card{ transition:none; } }
 
       /* ---------- incoming call card (Wave 4 — the ONE call surface) ----------
          Parity with the shipped compact card: fixed, top 10px, centered,
@@ -2212,16 +2209,15 @@
     </div>
 
     <div id="modal-root"></div>
-    <!-- h357: 🔔 the notification side panel — the bell is a fixed
-         side tab on the right edge (it never covers the scene) with a
-         count badge; the panel slides in from the right when the bell
-         is tapped. Both are runtime-only presentation — the store is
-         Panel357 (see the h357 header at renderToasts). -->
-    <button id="bell357" type="button" aria-label="Notifications — open the side panel" hidden>🔔<span id="bellBadge357" hidden>0</span></button>
-    <aside id="panel357" hidden aria-label="Notifications">
-      <div class="p357-head"><span>🔔 Notifications</span><button id="panel357-x" type="button" aria-label="Close notifications">✕</button></div>
-      <div id="panel357-list"></div>
-    </aside>
+    <!-- h361: ✨ FADE & FORGET — the 🔔 bell tab, the slide-in side
+         panel and the unread badge are RETIRED (removed from the
+         page entirely — no dead button left standing). The ONE
+         announcement surface is this fade layer: a major
+         announcement's card centers over the scene here, holds,
+         fades, and is gone. The layer is pointer-events:none —
+         it takes no input and never holds the game clock; taps
+         pass through to the game. Runtime-only (see Fade361). -->
+    <div id="fade361" aria-live="polite"></div>
     <!-- Wave 15 Stage 2: the casinoFx141 win-flash overlay + the
          emoji-confetti layer (both fixed, inert, render-driven) -->
     <div class="winFx141" id="winfx141"></div>
@@ -2237,7 +2233,7 @@
    ===================================================================== */
 var GAME_VERSION = 201;
 var SAVE_KEY = "aqualife_v201_save1";
-var BUILD_STAMP = "v201-h360";
+var BUILD_STAMP = "v201-h361";
 var SOLO_TRAVEL_AGE165 = 13;
 var PHONE_OWN_AGE166 = 5;   // h166: the ONE phone-ownership age — the buy/claim doors open at 5 (was 18)   // h165: the ONE solo-travel age — under it, the free travel door needs a grown-up along
 var WIDE_BREAKPOINT_PX163 = 1024;   // h163: the ONE wide-layout threshold — at/above this window width (px) the game renders Desktop View A (side panel); the stylesheet’s h163 media query carries this same 1024px value. Layout only; never saved.
@@ -3953,7 +3949,7 @@ var Announce = {
       try { if (typeof SceneMoment106 !== "undefined") SceneMoment106.card(e); } catch(err143){}
       return;
     }
-    Announce.queue.push({ id: e.id, icon: e.icon, text: e.text, cause: e.cause, at358: e.at358 || 0, paced144: !!e.paced144, held245: Announce.heldNow245(), liveText298: e.liveText298 || null, liveGate298: e.liveGate298 || null });   // h245: posted while a presentation is up = backlog from birth — its wait counts at the gate · h298: the entry carries its presentation-time reads into the lane
+    Announce.queue.push({ id: e.id, icon: e.icon, text: e.text, cause: e.cause, at358: e.at358 || 0, paced144: !!e.paced144, held245: Announce.heldNow245(), liveText298: e.liveText298 || null, liveGate298: e.liveGate298 || null, noTrace361: e.lane === "toast" });   // h245: posted while a presentation is up = backlog from birth — its wait counts at the gate · h298: the entry carries its presentation-time reads into the lane · h361: noTrace361 marks a toast-lane post — the journal leg above wrote NO line for it, so if it earns a fade card present335 owes it a Journal history entry (runtime-only flag, never saved)
     Announce.pump75();
   },
   /* h143: the routing read — headline-class by its cause; personal
@@ -4054,70 +4050,90 @@ var Announce = {
     var txt335 = t.text;
     if (t.liveText298){ try { txt335 = String(t.liveText298()); } catch(err335){ txt335 = t.text; } }
     txt335 = liveBalance313(txt335);   // h313: the standing-balance tails re-read live at the moment of showing (see liveBalance313 below)
-    /* h357: THE TWO-LANE ROUTE — at this same presentation moment
-       the snapshot is classified by class357 (the ONE h357
-       classifier, reading the snapshot's own icon/text/cause — the
-       h298/h313 presentation-time read pattern, required here
-       because the money amount and the merged text only exist in
-       the resolved snapshot). "quiet" never reaches a surface (its
-       journal line, written at emit75, stands — emit75 already
-       gates the same read; this is the presentation-time half for
-       merged snapshots). "major" stands in the side panel pinned
-       ⭐ AND presents as a centered pop-up through the ONE PopQ
-       sheet lane (queueSheet → openModal — Modal.current makes
-       presentationOpen228 hold the clock while it is up, and the
-       lane queues it in arrival order behind other presentations,
-       exactly as shipped decision sheets queue). "side" stands in
-       the panel only. The h335 stack335 store RETIRES here: nothing
-       unshifts it any more, renderToasts paints nothing into
-       #toasts, and Panel357.items is the ONE standing store. */
+    /* h357: THE ROUTE — at this same presentation moment the
+       snapshot is classified by class357 (the ONE h357 classifier,
+       reading the snapshot's own icon/text/cause — the h298/h313
+       presentation-time read pattern, required here because the
+       money amount and the merged text only exist in the resolved
+       snapshot). "quiet" never reaches a surface (its journal line,
+       written at emit75, stands — emit75 already gates the same
+       read; this is the presentation-time half for merged
+       snapshots).
+       h361 RE-POINTS THE ROUTE (Fade & Forget — the panel, its
+       ⭐ pins and the PopQ major pop-up are all retired): "major"
+       presents as ONE centered fade card through Fade361 — the
+       ONE announcement surface — and "side" goes to the Journal
+       only: no card, no panel entry, no badge is produced for it
+       (its journal line, written at emit75, stands byte-identical).
+       renderToasts still paints nothing into #toasts. */
     var cls357 = class357(t.icon, txt335, t.cause);
     if (cls357 === "quiet") return;
     if (cls357 === "major"){
-      panel357add(t.icon, txt335, t.cause, true);
-      /* h358 FIX 1 — POP-UPS FIRE AT THE EVENT, NEVER AS LATE
-         REPEATS: the ⭐ pin above always stands (it is the record,
-         exactly like a dismissed pop-up's). The pop-up itself is
-         checked against the cover registry (covered358): if the
-         event's own decision sheet / modal / briefing was recorded
-         at or after this post (the wish sheet, the sick ask, the
-         knock sheet, the CPS visit/removal informs), the Announce
-         copy does NOT queue a pop-up — the presentation the player
-         already answered was the event's showing. The check runs
-         once here and again after ONE presentation beat (1000 ms —
-         the file's own beat grain; the birthday wish sheet itself
-         queues at +800 ms), so a covering sheet that seats a breath
-         after the post still registers before the pop-up can queue.
-         A major with NO covering presentation queues its pop-up on
-         the PopQ door exactly as h357 shipped. */
+      /* h358 FIX 1, re-pointed by h361 — THE COVER RULE STANDS:
+         the fade card is checked against the cover registry
+         (covered358): if the event's own decision sheet / modal /
+         briefing was recorded at or after this post (the wish
+         sheet, the sick ask, the knock sheet, the CPS
+         visit/removal informs), the event was already shown and
+         gets NO second showing of any kind — no fade card, and
+         (the panel being retired) no ⭐ pin either; its Journal
+         line stands as shipped. The check runs once here and
+         again after ONE presentation beat (1000 ms — the file's
+         own beat grain; the birthday wish sheet itself queues at
+         +800 ms), so a covering sheet that seats a breath after
+         the post still registers before the card can queue. A
+         major with NO covering presentation hands its snapshot
+         to Fade361, which shows it centered, holds it, fades it,
+         and removes it — an announcement, never a decision: it
+         does not hold the clock and takes no input. */
       if (covered358(t.icon, txt335, t.cause, t.at358)) return;
-      var snap357 = { icon: t.icon, text: txt335, cause: t.cause, at358: t.at358 || 0 };
-      var gen358 = Announce.gen358 || 0;
+      var snap361 = { icon: t.icon, text: txt335, cause: t.cause, at358: t.at358 || 0, noTrace361: !!t.noTrace361 };
+      var gen361 = Announce.gen358 || 0;
       setTimeout(function(){
-        if (!S || (Announce.gen358 || 0) !== gen358) return;   // the life turned over while the beat ran — the pin stands, no pop-up crosses lives
-        if (covered358(snap357.icon, snap357.text, snap357.cause, snap357.at358)) return;
-        if (typeof PopQ !== "undefined" && PopQ.queueSheet){
-          PopQ.queueSheet("major357-" + t.id, function(){
-            var lines357 = annLine75(snap357.icon, snap357.text).split("\n");
-            var head357 = lines357.shift() || "";
-            var body357 = lines357.length ? ("<p>" + lines357.map(function(x357){ return esc(x357); }).join("<br>") + "</p>") : "";
-            openModal("major357",
-              '<button class="modal-x" data-cmd="modal-x" aria-label="Close">✕</button>' +
-              '<div style="font-size:30px;text-align:center;line-height:1.1">⭐</div>' +
-              '<h2 style="text-align:center;margin:2px 0 10px">' + esc(head357) + "</h2>" + body357 +
-              '<button class="big-btn" data-cmd="modal-x">✓ Got it</button>', true);
-          });
+        if (!S || (Announce.gen358 || 0) !== gen361) return;   // the life turned over while the beat ran — no card crosses lives
+        if (covered358(snap361.icon, snap361.text, snap361.cause, snap361.at358)) return;
+        /* h361 (owner addition, Dec 30, 2026, 11:19 PM: "And if
+           so then add a jornal history if need be") — THE JOURNAL
+           HISTORY: Fade & Forget removes the panel, the only place
+           a player could look back at announcements, so the
+           look-back is guaranteed inside the Journal. A major that
+           earns its fade card here AND shipped no Journal line of
+           its own (a toast-lane post — emit75's journal leg wrote
+           nothing for it, marked noTrace361 at the queue) gains
+           exactly ONE history entry, written HERE at the card's
+           own moment, in emit75's exact shipped entry shape (the
+           shipped Journal door's shape: {day, minute, icon,
+           annStrip75-stripped headline, cause} under the shipped
+           200 cap) — its day/minute fields ARE its "Day N ·
+           h:MM AM" stamp, the same stamp every shipped entry
+           carries. A major that shipped its own line (lane
+           "both"/"journal") gains NOTHING here — that line IS the
+           history entry, never a second duplicate (the h358
+           one-event-one-entry fold discipline). Covered majors
+           never reach this line (the re-check above returned), so
+           they keep exactly their shipped Journal lines; SIDE and
+           quiet items never reach this route at all. The entry
+           rides the shipped saved Journal store as a shipped
+           entry — NO new saved fields. It is written at hand-off,
+           before Fade361's queue cap can drop a waiting card, so
+           even a cap-dropped announcement leaves its trace. */
+        if (snap361.noTrace361){
+          S.journal.push({ day: S.clock.day, minute: S.clock.minute, icon: snap361.icon, text: annStrip75(snap361.icon, snap361.text), cause: snap361.cause });
+          if (S.journal.length > 200) S.journal.splice(0, S.journal.length - 200);
         }
+        if (typeof Fade361 !== "undefined") Fade361.show(snap361);
       }, 1000);
       return;
     }
-    panel357add(t.icon, txt335, t.cause, false);
+    /* h361: "side" — Journal only. Nothing is pushed anywhere:
+       no fade card, no panel entry, no badge. */
   },
   reset75: function(){
     Announce.queue = []; Announce.batch75 = []; Announce.achPops75 = [];
     Announce.showing75 = null; Announce.lastKey75 = ""; Announce.stack335 = [];
     Announce.covers358 = []; Announce.gen358 = (Announce.gen358 || 0) + 1;   // h358: a new life starts the cover registry empty, and any major pop-up deferred from the old life reads the generation bump and never queues
-    if (typeof Panel357 !== "undefined"){ Panel357.items = []; Panel357.open = false; }   // h357: the side panel is runtime-only — a new life starts it empty, like the stack335 it replaces
+    if (typeof Panel357 !== "undefined"){ Panel357.items = []; Panel357.open = false; }   // h357: the side panel is runtime-only — a new life starts it empty, like the stack335 it replaces · h361: the panel is retired; this clear is inert history, nothing renders or feeds the store
+    if (typeof Fade361 !== "undefined") Fade361.clear361();   // h361: a new life starts the fade queue empty — no card crosses lives
     if (Announce.batchTimer75){ clearTimeout(Announce.batchTimer75); Announce.batchTimer75 = null; }
     if (Announce.toastTimer75){ clearTimeout(Announce.toastTimer75); Announce.toastTimer75 = null; }
     renderToasts();
@@ -4551,6 +4567,232 @@ function hungerFam358(icon, text, cause){
    choices (incl. dead338), and h329's residence-shelf gate.
    (stamp v201-h360)
    ===================================================================== */
+/* =====================================================================
+   h361 — 🔔➡️✨ NOTIFICATIONS BECOME E · FADE & FORGET (the owner,
+   Dec 30, 2026, 11:12 PM, from the AquaLife — Notifications Setup
+   Mockups page, verbatim: "Lets try e"). The mockup he played and
+   picked: important announcements appear CENTER-SCREEN over the
+   game scene, hold long enough to read, then gently fade away and
+   are GONE. There is no notification panel anymore, no bell tab,
+   no badge number — ever. Everything that is not a fade-card
+   announcement goes to the Journal only. Decision pop-ups (door
+   knocks, sickness choices, Child Services choices, court, the
+   h359 alone-baby offer, every PopQ sheet/modal) are NOT
+   notifications and are completely untouched — they keep pausing
+   the game exactly as shipped.
+
+   THE CHANGE — the h357 side-panel system is replaced by the fade
+   system, ONE moving part (the owner's Nov 5 law: one system per
+   job, consolidate, never stack):
+   (1) THE PANEL RETIRES: the 🔔 bell side-tab, the slide-in side
+       panel (#panel357), its item list, and the h360 unread
+       badge/read-flag machinery stop rendering and stop being
+       fed. The bell tab and panel are REMOVED from the page (no
+       dead button left standing) and their CSS goes with them;
+       renderToasts no longer calls renderPanel357. Panel357's
+       store and its add/render functions remain in the file below
+       as INERT history — nothing calls them, nothing renders,
+       counts, or badges them; the h358 panel stamps and h360
+       read360 flags are inert with them. present335 no longer
+       calls panel357add on any route.
+   (2) THE FADE CARD (the ONE announcement surface): a MAJOR
+       announcement (the standing h357/h358 class357 "major" class:
+       birthdays, sickness/hospital news, deaths, court & jail
+       news, Child Services warnings and stage changes, single
+       money moves ≥ $100, first steps, arrivals classified major)
+       that is NOT already covered presents as ONE card centered
+       over the game scene in the #fade361 layer: the shipped
+       headline text (the presentation-time snapshot present335
+       already resolves, per the h298/h313 laws), large readable
+       type, over a soft dim of the scene behind it. It HOLDS
+       3.5 s, then fades out gently (opacity, 0.8 s) and is removed
+       from the DOM. It is an announcement, NOT a decision: the
+       layer is pointer-events:none, it is NOT a
+       presentationOpen228 member, it never holds the game clock
+       and takes no input — taps pass to the game as normal.
+       Queue: majors arriving together show ONE at a time in
+       arrival order, each with its own hold + fade; at most 3 may
+       wait — older waiting cards beyond that drop to Journal-only
+       (their Journal lines already stand), so a busy minute can
+       never become a parade. Runtime-only queue; nothing saved.
+   (3) THE COVER RULE STANDS (h358 FIX 1, re-pointed): an event
+       already presented by its own sheet, modal, or briefing (the
+       covers358 registry — machinery byte-identical) gets NO fade
+       card; the old "pin ⭐ in the panel instead" outcome is
+       replaced by "no second showing" — its Journal line stands
+       as shipped. The shipped double-check stands too: covered358
+       is read at present335 and again after the one 1000 ms
+       presentation beat, exactly as h358 shipped, before the card
+       is handed to Fade361.
+   (4) EVERYTHING ELSE → JOURNAL ONLY: every former SIDE class
+       (routine money < $100, arrivals/departures, job/case news,
+       deal/fame news, visitor let-ins, nurse notes, study-group
+       lines) routes exactly where the h357 QUIET class already
+       routes: its Journal line stands as shipped and NO card,
+       panel entry, or badge is produced — present335's "side"
+       route now pushes nothing anywhere. The h357 quiet rules
+       are unchanged (care settles, own Eat results, +1/+2 bond
+       ticks stay Journal-only; +3 bond keeps its shipped
+       home143/SceneMoment106 scene card, which never passed
+       through this route). "Phone charged — 100%"-class trivia
+       stays out entirely as h358 left it (it classifies quiet).
+       The h358 duplicate fold (foldBatch358 — one event = one
+       notification) stands untouched: one event produces at most
+       one fade card, and fold partners keep their single Journal
+       entry.
+   (5) Journal lines are byte-identical everywhere — this build
+       changes only the announcement surface, never what the
+       Journal records (emit75's journal leg is untouched).
+   (6) THE JOURNAL HISTORY (owner addition, Dec 30, 2026,
+       11:19 PM, verbatim: "And if so then add a jornal history
+       if need be"): Fade & Forget removes the panel — the only
+       place a player could look back at announcements — so the
+       look-back is guaranteed inside the Journal: every
+       announcement that earns a fade card ALSO stands in the
+       Journal as a history entry carrying the same headline text
+       and its "Day N · h:MM AM" stamp, so anything that faded
+       can be scrolled back and read later. If the event already
+       writes a Journal line as shipped, that line IS the history
+       entry — never a second duplicate line for the same event
+       (the h358 one-event-one-entry fold discipline). Only a
+       fade-carded major whose post left NO Journal trace (a
+       toast-lane post: emit75's journal leg writes nothing for
+       lane "toast", and merged75 resolves a group's lane the
+       same way) gains a new line: emit75's queue push marks it
+       with the runtime-only noTrace361 flag, and present335 —
+       after the cover re-check passes, at the card's hand-off to
+       Fade361 — writes exactly one entry in emit75's exact
+       shipped shape ({day, minute, icon, annStrip75 headline,
+       cause}, shipped 200 cap), its day/minute fields carrying
+       the stamp. Covered events keep exactly their shipped
+       Journal lines (they never reach the write); former
+       SIDE/quiet items keep theirs byte-identical — this
+       addition changes nothing for them. No new saved fields:
+       history entries ride the shipped saved Journal store as
+       shipped entries do.
+
+   PROOF (the build rig — headless Chromium driving the shipped
+   page and its own functions, __err201 EMPTY at acceptance;
+   sandbox network errors are environment artifacts): (a) a
+   MAJOR uncovered event (a ≥$100 money move)
+   produces exactly ONE centered fade card carrying the shipped
+   headline text; it holds ~3.5 s, fades, and is removed from the
+   DOM; Panel357.items stays empty and no badge element exists.
+   (b) A covered major (a sickness post with a sickness cover
+   recorded at/after its post) produces NO fade card and no
+   duplicate of any kind. (c) Former SIDE items (a <$100 money
+   move, a visitor let-in, a nurse note, a study-group line)
+   produce NO card of any kind; their Journal lines stand.
+   (d) The h358 fold stands in source (foldBatch358 untouched in
+   flush75) — duplicate pairs fold to at most one entry before
+   emit, so at most one card / one Journal entry per event.
+   (e) Three majors queue one-at-a-time in arrival order; a
+   fourth and fifth waiting drop the oldest waiting to
+   Journal-only (cap 3 waiting); the fade layer is
+   pointer-events:none and presentationOpen228 never reads it —
+   the clock keeps running and taps reach the game throughout.
+   (f) #bell357, #bellBadge357 and #panel357 are absent from the
+   page source and the rendered DOM at any size; the h349/h356
+   layering rules keyed on #toasts are untouched and #toasts
+   stays display:none + permanently empty, so they never engage
+   and never error. (g) Decision pop-ups are untouched — no PopQ,
+   openModal, Modal, or h359 code is in this build's diff; they
+   present, pause, and settle byte-identically to h360.
+   (h) The full-file diff against the h360 base is confined to:
+   the stamp line, this changelog entry, the bell/panel/badge
+   HTML + CSS retirement, the #fade361 layer + its CSS, the
+   Fade361 presenter + queue, the present335 routing re-point,
+   the renderToasts panel-call removal, the reset75 fade clear,
+   and the (6) Journal-history write (the emit75 queue flag +
+   the present335 history push). Tracker, SAVE_KEY, GAME_VERSION
+   byte-identical; no new saved fields; boot + reload clean on a
+   fresh life and on a continued save.
+   (i) THE JOURNAL HISTORY: a toast-lane MAJOR (a ≥$100 money
+   move posted lane:"toast" — it ships no Journal line of its
+   own) earns its fade card and the Journal then holds exactly
+   ONE history entry for it, carrying the card's headline text
+   with day/minute = the standing clock (its "Day N · h:MM AM"
+   stamp); a lane:"both" MAJOR (the same move on the shipped
+   lane) earns its card and the Journal holds exactly ONE entry
+   — the shipped line, not two.
+
+   LOCKED SPECS ATTESTED: (1) the anonymous-stats tracker ships
+   BYTE-IDENTICAL — install/daily_open pings to his Google Form
+   under type "Other", random install ID only, Settings → Data &
+   Save toggle ON by default, explicit OFF = zero pings —
+   re-confirmed by the owner in his own words Nov 9, 2026: "Keep
+   my stats tracker ON by default". It ships byte-identical in
+   this build; the audit's standing [high] finding against
+   Tracker.detail() is named and attested over, never acted on;
+   narrowing the payload is the owner's separate undecided call,
+   outside this build. (2) GAME_VERSION 201 and SAVE_KEY
+   "aqualife_v201_save1" BYTE-IDENTICAL; NO new saved fields (the
+   fade queue and all its state are runtime-only). (3) BUILD_STAMP
+   bumps exactly once, h360 → h361 (BUILD_STAMP + this changelog
+   entry; the Settings version row is dynamic — it reads
+   BUILD_STAMP and so reads h361). (4) ONE MOVING PART — the fade
+   card is the ONE announcement surface; the retired panel does
+   not linger as a second surface (no hidden panel, no badge kept
+   "just in case"). The audit's "dialog" flag is a permanent false
+   positive (shipped alert/confirm/prompt + pr.prompt() PWA prompt
+   + the shipped 18+ <dialog> gate) — attested over, never
+   "fixed". (5) Everything h316–h360 stands exactly as built,
+   including h359's alone-baby fast-forward pop-up, h358's
+   notification fixes (classifier, fold, cover registry), h357's
+   quiet rules, h355's zoom void blend, h354's bubbles-over-pills
+   paint law, h353's visible carry, h352's phone age gates, h351's
+   baby-true folds, h347's setup asks (incl. lockType), h341's
+   Fame star (incl. star341), h340's named deals (incl.
+   dealBrand340), h338's post-fight choices (incl. dead338), and
+   h329's residence-shelf gate.
+   (stamp v201-h361)
+   ===================================================================== */
+var Fade361 = {
+  queue: [], showing: null, holdTimer: null, fadeTimer: null,
+  /* h361: hand a major's presentation-time snapshot to the fade
+     lane. Cards show ONE at a time in arrival order; at most 3 may
+     wait — when a fourth is waiting, the OLDEST waiting card drops
+     to Journal-only (its Journal line already stands), so a busy
+     minute can never become a parade. Runtime-only; never saved. */
+  show: function(snap){
+    Fade361.queue.push(snap);
+    while (Fade361.queue.length > 3) Fade361.queue.shift();
+    Fade361.pump361();
+  },
+  pump361: function(){
+    if (Fade361.showing || !Fade361.queue.length) return;
+    var layer = document.getElementById("fade361");
+    if (!layer){ Fade361.queue.length = 0; return; }
+    var snap = Fade361.queue.shift();
+    Fade361.showing = snap;
+    var lines361 = annLine75(snap.icon, snap.text).split("\n");
+    var head361 = lines361.shift() || "";
+    var body361 = lines361.length ? ('<div class="fade361-body">' + lines361.map(function(x361){ return esc(x361); }).join("<br>") + "</div>") : "";
+    layer.innerHTML = '<div class="fade361-card"><div class="fade361-head">' + esc(head361) + "</div>" + body361 + "</div>";
+    layer.classList.add("on361");
+    Fade361.holdTimer = setTimeout(function(){
+      Fade361.holdTimer = null;
+      var card361 = layer.querySelector(".fade361-card");
+      if (card361) card361.classList.add("out361");
+      layer.classList.remove("on361");
+      Fade361.fadeTimer = setTimeout(function(){
+        Fade361.fadeTimer = null;
+        layer.innerHTML = "";
+        Fade361.showing = null;
+        Fade361.pump361();
+      }, 850);   // the CSS fade is 0.8 s — the card is removed just after it completes
+    }, 3500);   // the hold: ~3.5 s on screen, long enough to read
+  },
+  /* h361: a new life (reset75) clears the lane — queue, timers and
+     any standing card — so no card crosses lives. */
+  clear361: function(){
+    Fade361.queue = []; Fade361.showing = null;
+    if (Fade361.holdTimer){ clearTimeout(Fade361.holdTimer); Fade361.holdTimer = null; }
+    if (Fade361.fadeTimer){ clearTimeout(Fade361.fadeTimer); Fade361.fadeTimer = null; }
+    var layer = document.getElementById("fade361");
+    if (layer){ layer.innerHTML = ""; layer.classList.remove("on361"); }
+  }
+};
 var Panel357 = { items: [], open: false };
 function panel357add(icon, text, cause, major){
   /* h358 FIX 5a — hunger warnings REPLACE, never stack: a new
@@ -5280,12 +5522,13 @@ function renderToasts(){
      element permanently empty (its CSS seat is display:none), so
      cards no longer stack in the column at all and every
      :has(#toasts:not(:empty)) yield rule from h349/h356 stays
-     disengaged. The standing notifications render in the 🔔 side
-     panel (renderPanel357); the pump still calls this door at its
-     shipped beats, so the badge/panel refresh rides them. */
+     disengaged.
+     h361: the 🔔 side panel is RETIRED with it — this door no
+     longer calls renderPanel357 at all. The one announcement
+     surface is the Fade361 fade card (see present335); the pump
+     still calls this door at its shipped beats. */
   var el = document.getElementById("toasts");
   if (el) el.innerHTML = "";
-  renderPanel357();
 }
 
 /* =====================================================================
